@@ -3,6 +3,7 @@ import { BsTools } from "react-icons/bs";
 import { FcCustomerSupport } from "react-icons/fc";
 import {
   MdAdminPanelSettings,
+  MdEditNote,
   MdEmail,
   MdInsights,
   MdLinkOff,
@@ -22,6 +23,8 @@ export const menusSidebar = [
   { title: "Link Audit", url: "/link-audit", icon: MdLinkOff },
   { title: "Analytics", url: "/analytics", icon: MdInsights },
   { title: "Inbox", url: "/inbox", icon: MdEmail },
+  // Admin only (see isMenuVisible in sidebarDashboard.tsx).
+  { title: "Site Content", url: "/site-content", icon: MdEditNote },
   {
     title: "Oxy Tools",
     url: "/tools",
@@ -53,8 +56,12 @@ export const menusSidebar = [
   },
 ] as const;
 
+// The one entry with a submenu ("Oxy Tools"), wherever it sits in the list.
+type MenuWithChilds = Extract<
+  (typeof menusSidebar)[number],
+  { childs: readonly unknown[] }
+>;
 export type MenuSidebar = (typeof menusSidebar)[number] & {
-  childs?: (typeof menusSidebar)[7]["childs"];
+  childs?: MenuWithChilds["childs"];
 };
-export type OxyClickTools =
-  (typeof menusSidebar)[7]["childs"][number]["params"];
+export type OxyClickTools = MenuWithChilds["childs"][number]["params"];
