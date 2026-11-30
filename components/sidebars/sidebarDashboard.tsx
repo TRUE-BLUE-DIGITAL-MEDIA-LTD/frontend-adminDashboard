@@ -12,6 +12,10 @@ function isMenuVisible(
     return true;
   }
 
+  if (menu.title === "Site Content") {
+    return false;
+  }
+
   if (user.role === "partner" && menu.title === "Control Center") {
     return false;
   }
