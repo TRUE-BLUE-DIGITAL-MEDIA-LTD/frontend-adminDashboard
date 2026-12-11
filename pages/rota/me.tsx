@@ -1,0 +1,116 @@
+import Link from "next/link";
+import { useState } from "react";
+import Swal from "sweetalert2";
+import RotaTabs from "../../components/rota/RotaTabs";
+import BalanceCard from "../../components/rota/me/BalanceCard";
+import MyLeaveList from "../../components/rota/me/MyLeaveList";
+import RequestHolidayForm from "../../components/rota/me/RequestHolidayForm";
+import UpcomingShifts from "../../components/rota/me/UpcomingShifts";
+import { todayIn } from "../../components/rota/me/me.logic";
+import { useOwnShifts } from "../../components/rota/me/useOwnShifts";
+import { ghostBtn, primaryBtn, showRotaError, showRotaSuccess } from "../../components/rota/staff/notify";
+import DashboardLayout from "../../layouts/dashboardLayout";
+import type { RotaLeave, RotaMe, User } from "../../models";
+import { useCancelLeave, useMyLeave, useRotaMe } from "../../react-query/rota";
+import { getRotaServerSideProps } from "../../utils/rota/serverGuard";
+
+export const getServerSideProps = getRotaServerSideProps("any");
+
+type Props = { user: User; me: RotaMe | null };
+
+function MePage({ user, me: serverMe }: Props) {
+  const meQuery = useRotaMe();
+  const me = meQuery.data ?? serverMe;
+  const profile = me?.profile ?? null;
+  const locations = (me?.locations ?? []).filter((l) => !profile || profile.locationIds.includes(l.id));
+  const year = new Date().getUTCFullYear();
+
+  const own = useOwnShifts(locations, profile?.id);
+  const mine = useMyLeave(year);
+  const cancel = useCancelLeave();
+  const [requesting, setRequesting] = useState(false);
+  const [cancellingId, setCancellingId] = useState<string | null>(null);
+
+  // "Today" for Cancel follows the person's first location; the server has the final say.
+  const todayIso = todayIn(locations[0]?.timezone);
+
+  const onCancel = async (leave: RotaLeave) => {
+    const ok = await Swal.fire({
+      title: "Cancel this request?",
+      icon: "question",
+      showCancelButton: true,
+      confirmButtonText: "Cancel it",
+      cancelButtonText: "Keep it",
+    });
+    if (!ok.isConfirmed) return;
+    try {
+      setCancellingId(leave.id);
+      await cancel.mutateAsync({ id: leave.id });
+      showRotaSuccess("Leave cancelled");
+    } catch (err) {
+      showRotaError(err);
+    } finally {
+      setCancellingId(null);
+    }
+  };
+
+  return (
+    <DashboardLayout user={user}>
+      <div className="mx-auto flex w-full max-w-md flex-col gap-5 text-fg">
+        <RotaTabs />
+        {!profile ? (
+          <div className="flex flex-col items-start gap-3 rounded-2xl border border-line bg-panel p-4 text-sm">
+            <p className="text-fg-muted">You have no staff record, so there is nothing to show here.</p>
+            <Link href="/rota" className={`${ghostBtn} min-h-[44px] no-underline`}>
+              Go to the rota
+            </Link>
+          </div>
+        ) : (
+          <>
+            <UpcomingShifts
+              shifts={own.shifts}
+              jobRoles={me?.jobRoles ?? []}
+              showLocation={locations.length > 1}
+              isLoading={own.isLoading}
+              error={own.error}
+              onRetry={own.refetch}
+            />
+            <BalanceCard balance={mine.data?.balance} year={year} />
+            <button type="button" className={`${primaryBtn} min-h-[44px] w-full`} onClick={() => setRequesting(true)}>
+              Request holiday
+            </button>
+            <section aria-label="My leave" className="flex flex-col gap-3">
+              <h2 className="text-xs font-semibold uppercase tracking-wide text-fg-subtle">My leave</h2>
+              {mine.error ? (
+                <div role="alert" className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-panel p-4 text-sm text-rose-500">
+                  <span>Could not load your leave.</span>
+                  <button type="button" className={`${ghostBtn} min-h-[44px]`} onClick={() => mine.refetch()}>
+                    Retry
+                  </button>
+                </div>
+              ) : mine.isLoading ? (
+                <p className="text-sm text-fg-muted">Loading…</p>
+              ) : (
+                <MyLeaveList
+                  records={mine.data?.records ?? []}
+                  todayIso={todayIso}
+                  onCancel={onCancel}
+                  cancellingId={cancellingId}
+                />
+              )}
+            </section>
+          </>
+        )}
+      </div>
+      {requesting && profile && (
+        <RequestHolidayForm
+          staffId={profile.id}
+          remaining={mine.data?.balance.remaining ?? null}
+          onClose={() => setRequesting(false)}
+        />
+      )}
+    </DashboardLayout>
+  );
+}
+
+export default MePage;
