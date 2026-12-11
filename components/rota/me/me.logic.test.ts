@@ -5,6 +5,7 @@ import {
   utcToday,
   dayCountLabel,
   exceedsBalance,
+  exceedsBalanceByYear,
   groupLeaveByMonth,
   mergeOwnShifts,
   splitNextShift,
@@ -98,6 +99,26 @@ describe("canCancel", () => {
   it("never other types", () => {
     expect(canCancel(leave({ type: "sickness" }), today)).toBe(false);
     expect(canCancel(leave({ type: "public_holiday", status: "approved", startDate: "2027-01-01" }), today)).toBe(false);
+  });
+});
+
+describe("exceedsBalanceByYear", () => {
+  const d = (date: string, amount = 1) => ({ date, year: Number(date.slice(0, 4)), amount });
+  const jan = [d("2027-01-04"), d("2027-01-05"), d("2027-01-06"), d("2027-01-07"), d("2027-01-08")];
+  it("compares a January request with next year's balance, not this year's", () => {
+    expect(exceedsBalanceByYear(jan, { 2026: 0, 2027: 10 })).toBe(false);
+  });
+  it("flags it when next year's balance is too small", () => {
+    expect(exceedsBalanceByYear(jan, { 2026: 10, 2027: 1 })).toBe(true);
+  });
+  it("flags a request spanning two years when only the later part exceeds", () => {
+    const span = [d("2026-12-30"), d("2026-12-31"), d("2027-01-01"), d("2027-01-04"), d("2027-01-05")];
+    expect(exceedsBalanceByYear(span, { 2026: 5, 2027: 2 })).toBe(true);
+    expect(exceedsBalanceByYear(span, { 2026: 5, 2027: 3 })).toBe(false);
+  });
+  it("never flags an unknown or unloaded year", () => {
+    expect(exceedsBalanceByYear(jan, { 2027: null })).toBe(false);
+    expect(exceedsBalanceByYear(jan, {})).toBe(false);
   });
 });
 

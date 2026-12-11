@@ -1,5 +1,5 @@
 import moment from "moment-timezone";
-import type { DateStr, RotaLeave, RotaLocation, RotaShift } from "../../../models";
+import type { DateStr, LeaveDay, RotaLeave, RotaLocation, RotaShift } from "../../../models";
 import { formatDays } from "../../../utils/rota/format";
 
 export type OwnShift = { shift: RotaShift; location: RotaLocation };
@@ -83,6 +83,17 @@ export function dayCountLabel(total: number): string {
 
 export function exceedsBalance(total: number, remaining: number | null | undefined): boolean {
   return typeof remaining === "number" && total > remaining;
+}
+
+/** Per-year check: each year's counted days against that year's remaining. Unknown (null/missing) years are never flagged. */
+export function exceedsBalanceByYear(
+  days: Pick<LeaveDay, "year" | "amount">[],
+  remainingByYear: Record<number, number | null | undefined>,
+): boolean {
+  const sums = new Map<number, number>();
+  for (const d of days) sums.set(d.year, (sums.get(d.year) ?? 0) + d.amount);
+  for (const [year, sum] of sums) if (exceedsBalance(sum, remainingByYear[year])) return true;
+  return false;
 }
 
 export const STATUS_LABEL: Record<RotaLeave["status"], string> = {

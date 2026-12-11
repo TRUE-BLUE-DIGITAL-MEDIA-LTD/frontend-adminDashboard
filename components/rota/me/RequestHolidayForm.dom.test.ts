@@ -55,9 +55,9 @@ function setValue(el: HTMLInputElement | HTMLTextAreaElement, value: string) {
     el.dispatchEvent(new Event("input", { bubbles: true }));
   });
 }
-const renderForm = async (remaining: number | null = 5) => {
+const renderForm = async (remaining: number | null = 5, byYear?: Record<number, number | null>) => {
   await asyncAct(async () => {
-    root.render(React.createElement(RequestHolidayForm, { staffId: "s1", remaining, onClose }));
+    root.render(React.createElement(RequestHolidayForm, { staffId: "s1", remainingByYear: byYear ?? { 2026: remaining }, onClose }));
   });
 };
 const fill = async (start = "2026-12-14", end = "2026-12-15") => {
@@ -65,7 +65,7 @@ const fill = async (start = "2026-12-14", end = "2026-12-15") => {
   setValue(q<HTMLInputElement>("#holiday-end")!, end);
   await settle();
 };
-const ok = (totalDays: number) => ({ days: [], totalDays, clashingShifts: [], othersOff: [] });
+const ok = (totalDays: number, year = 2026) => ({ days: [{ date: `${year}-01-01`, year, amount: totalDays }], totalDays, clashingShifts: [], othersOff: [] });
 
 describe("RequestHolidayForm", () => {
   it("shows the counted days from the preview", async () => {
@@ -98,6 +98,17 @@ describe("RequestHolidayForm", () => {
     expect(mocks.request).toHaveBeenCalledWith({
       startDate: "2026-12-14", startHalf: "am", endDate: "2026-12-15", endHalf: "pm",
     });
+  });
+
+  it("checks each year against its own balance, whatever tab the page shows", async () => {
+    mocks.preview.mockResolvedValue(ok(4, 2027));
+    await renderForm(0, { 2026: 0, 2027: 10 });
+    await fill("2027-01-04", "2027-01-08");
+    expect(text()).not.toContain("more than your remaining balance");
+    mocks.preview.mockResolvedValue(ok(4, 2027));
+    await renderForm(10, { 2026: 10, 2027: 1 });
+    await fill("2027-01-05", "2027-01-08");
+    expect(text()).toContain("This is more than your remaining balance");
   });
 
   it("does not warn when remaining is not set", async () => {

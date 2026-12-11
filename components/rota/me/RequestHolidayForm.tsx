@@ -6,7 +6,7 @@ import { rotaErrorMessage } from "../../../utils/rota/format";
 import HalfPick from "./HalfPick";
 import { isValidSpan } from "../leave/leave.logic";
 import { fieldClass, ghostBtn, labelClass, primaryBtn, showRotaError, showRotaSuccess } from "../staff/notify";
-import { dayCountLabel, exceedsBalance } from "./me.logic";
+import { dayCountLabel, exceedsBalanceByYear } from "./me.logic";
 
 const MESSAGE_MAX = 500;
 const DEBOUNCE_MS = 300;
@@ -14,17 +14,18 @@ const DEBOUNCE_MS = 300;
 type Props = {
   /** The viewer's own staff profile id. */
   staffId: string;
-  remaining: number | null;
+  /** Remaining allowance per UTC year; a missing or null year is never flagged. */
+  remainingByYear: Record<number, number | null | undefined>;
   onClose: () => void;
 };
 
 type PreviewState =
   | { kind: "idle" }
   | { kind: "loading" }
-  | { kind: "ready"; total: number }
+  | { kind: "ready"; total: number; days: LeavePreview["days"] }
   | { kind: "error"; message: string };
 
-export default function RequestHolidayForm({ staffId, remaining, onClose }: Props) {
+export default function RequestHolidayForm({ staffId, remainingByYear, onClose }: Props) {
   const request = useRequestLeave();
   const previewMutation = usePreviewLeave();
   const previewRef = useRef(previewMutation.mutateAsync);
@@ -55,7 +56,7 @@ export default function RequestHolidayForm({ staffId, remaining, onClose }: Prop
     setState({ kind: "loading" });
     const timer = setTimeout(() => {
       (previewRef.current({ staffId, startDate, startHalf, endDate, endHalf }) as Promise<LeavePreview>).then(
-        (p) => live && setState({ kind: "ready", total: p.totalDays }),
+        (p) => live && setState({ kind: "ready", total: p.totalDays, days: p.days ?? [] }),
         (err) => live && setState({ kind: "error", message: rotaErrorMessage(err) }),
       );
     }, DEBOUNCE_MS);
@@ -67,7 +68,7 @@ export default function RequestHolidayForm({ staffId, remaining, onClose }: Prop
 
   const tooLong = message.length > MESSAGE_MAX;
   const canSend = valid && state.kind === "ready" && !tooLong && !busy;
-  const over = state.kind === "ready" && exceedsBalance(state.total, remaining);
+  const over = state.kind === "ready" && exceedsBalanceByYear(state.days, remainingByYear);
 
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault();

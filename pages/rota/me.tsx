@@ -116,7 +116,10 @@ function MePage({ user, me: serverMe }: Props) {
       {requesting && profile && (
         <RequestHolidayForm
           staffId={profile.id}
-          remaining={mine.data?.balance.remaining ?? null}
+          remainingByYear={{
+            [thisYear]: thisYearLeave.data?.balance.remaining ?? null,
+            [thisYear + 1]: nextYearLeave.data?.balance.remaining ?? null,
+          }}
           onClose={() => setRequesting(false)}
         />
       )}
