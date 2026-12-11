@@ -143,6 +143,12 @@ export const getServerSideProps: GetServerSideProps = async (
       };
     }
 
+    if (user.role === "staff") {
+      return {
+        redirect: { permanent: false, destination: "/rota/me" },
+      };
+    }
+
     return {
       props: {
         user,

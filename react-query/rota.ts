@@ -77,10 +77,12 @@ function useRotaMutation<TInput, TResult>(
 
 // ---- Me / reference data / staff ----
 
-export function useRotaMe() {
+export function useRotaMe(options: { enabled?: boolean } = {}) {
   return useQuery({
     queryKey: ["rota", "me"],
     queryFn: () => GetRotaMeService(),
+    enabled: options.enabled ?? true,
+    retry: false, // 403 = no rota access; retrying only delays the answer
   });
 }
 
@@ -218,10 +220,11 @@ export function useLeaveRecords(input: InputGetLeaveRecordsService) {
   });
 }
 
-export function usePendingLeave() {
+export function usePendingLeave(options: { enabled?: boolean } = {}) {
   return useQuery({
     queryKey: ["rota", "leave", "pending"],
     queryFn: () => GetPendingLeaveService(),
+    enabled: options.enabled ?? true,
   });
 }
 

@@ -56,7 +56,7 @@ function SignIn() {
       if (!res.user.TOTPsecret || !res.user.TOTPenable) {
         router.push("/auth/setup-totp");
       } else if (res.user.IsResetPassword === false) {
-        router.push("/");
+        router.push(res.user.role === "staff" ? "/rota/me" : "/");
       } else if (res.user.IsResetPassword === true) {
         router.push("/auth/new-password");
       }

@@ -2,14 +2,25 @@ import { useRouter } from "next/router";
 import { forwardRef, useMemo } from "react";
 import { MenuSidebar, menusSidebar } from "../../data/menus";
 import { Partner, User } from "../../models";
+import { useRotaMe } from "../../react-query/rota";
 import SidbarList from "./SidbarList";
 
 function isMenuVisible(
   menu: (typeof menusSidebar)[number],
   user: User & { partner: Partner },
+  hasRotaProfile: boolean,
 ) {
+  // Rota-only accounts see nothing but the Rota entry.
+  if (user.role === "staff") {
+    return menu.title === "Rota";
+  }
+
   if (user.role === "admin") {
     return true;
+  }
+
+  if (menu.title === "Rota") {
+    return hasRotaProfile;
   }
 
   if (menu.title === "Site Content") {
@@ -95,13 +106,18 @@ const SidebarDashboard = forwardRef<
 >(({ user }, ref) => {
   const router = useRouter();
   const pathname = router.pathname;
+  // Staff and admins already know their answer; only the others need /rota/me.
+  const rotaMe = useRotaMe({
+    enabled: user.role !== "staff" && user.role !== "admin",
+  });
+  const hasRotaProfile = !!rotaMe.data?.profile;
 
   const visibleMenus = useMemo(
     () =>
       menusSidebar
-        .filter((menu) => isMenuVisible(menu, user))
+        .filter((menu) => isMenuVisible(menu, user, hasRotaProfile))
         .map((menu) => withFilteredChildren(menu, user)),
-    [user],
+    [user, hasRotaProfile],
   );
 
   const currentMenuIndex = useMemo(() => {
