@@ -15,20 +15,30 @@ import WhoElseIsOff from "./WhoElseIsOff";
 import {
   MESSAGE_MAX,
   MORE_TYPES,
-  PREVIEW_CAP,
+  PREVIEW_BATCH,
+  PREVIEW_MAX,
   VISIBLE_TYPES,
   buildAddPayload,
   canSubmitAdd,
   initialAddValues,
+  addLeaveSubmitState,
   isValidSpan,
   mergePreviews,
-  previewTargets,
   submitLabel,
   validateAddLeave,
   type AddLeaveErrors,
   type AddLeaveValues,
 } from "./leave.logic";
 import { fieldClass, ghostBtn, labelClass, primaryBtn, showRotaError, showRotaSuccess } from "../staff/notify";
+
+type PreviewDone = {
+  key: string;
+  preview: LeavePreview | null;
+  failed: string[];
+  firstError: string | null;
+};
+
+const PREVIEW_DEBOUNCE_MS = 300;
 
 type Props = {
   staff: { id: string; name: string }[];
@@ -61,71 +71,84 @@ export default function AddLeaveDrawer({ staff, locations, onClose }: Props) {
   const [errors, setErrors] = useState<AddLeaveErrors>({});
   const [showMore, setShowMore] = useState(false);
   const [shiftAction, setShiftAction] = useState<ShiftAction | null>(null);
-  const [preview, setPreview] = useState<LeavePreview | null>(null);
-  const [previewing, setPreviewing] = useState(false);
-  const [previewError, setPreviewError] = useState<string | null>(null);
+  const [ack, setAck] = useState(false);
+  const [done, setDone] = useState<PreviewDone | null>(null);
   const [result, setResult] = useState<AddLeaveResult | null>(null);
   const [busy, setBusy] = useState(false);
   const patch = (p: Partial<AddLeaveValues>) => setValues((v) => ({ ...v, ...p }));
 
   const nameOf = useMemo(() => new Map(staff.map((s) => [s.id, s.name])), [staff]);
-  const targets = previewTargets(values.staffIds);
-  const previewKey = isValidSpan(values)
-    ? [targets.join(","), values.startDate, values.startHalf, values.endDate, values.endHalf].join("|")
-    : "";
+  const targets = values.staffIds.slice(0, PREVIEW_MAX);
+  const previewKey =
+    targets.length > 0 && isValidSpan(values)
+      ? [targets.join(","), values.startDate, values.startHalf, values.endDate, values.endHalf].join("|")
+      : "";
 
+  // A new set of people or dates invalidates every earlier answer, then re-checks after a short pause.
   useEffect(() => {
-    if (!previewKey) {
-      setPreview(null);
-      setPreviewError(null);
-      setPreviewing(false);
-      return;
-    }
+    setShiftAction(null);
+    setAck(false);
+    if (!previewKey) return;
     const [ids, startDate, startHalf, endDate, endHalf] = previewKey.split("|");
-    if (!ids) {
-      setPreview(null);
-      return;
-    }
+    const list = ids.split(",");
     let live = true;
-    setPreviewing(true);
-    setPreviewError(null);
-    Promise.allSettled(
-      ids.split(",").map((staffId) =>
-        previewRef.current({
-          staffId,
-          startDate,
-          startHalf: startHalf as "am" | "pm",
-          endDate,
-          endHalf: endHalf as "am" | "pm",
-        }),
-      ),
-    ).then((settled) => {
-      if (!live) return;
-      setPreviewing(false);
+    const timer = setTimeout(async () => {
+      const settled: PromiseSettledResult<LeavePreview>[] = [];
+      for (let i = 0; i < list.length; i += PREVIEW_BATCH) {
+        const batch = list.slice(i, i + PREVIEW_BATCH).map((staffId) =>
+          previewRef.current({
+            staffId,
+            startDate,
+            startHalf: startHalf as "am" | "pm",
+            endDate,
+            endHalf: endHalf as "am" | "pm",
+          }),
+        );
+        settled.push(...(await Promise.allSettled(batch)));
+        if (!live) return;
+      }
       const ok = settled.flatMap((s) => (s.status === "fulfilled" ? [s.value] : []));
+      const failed = list.filter((_, i) => settled[i].status === "rejected");
       const first = settled[0];
+      let firstError: string | null = null;
       if (first.status === "rejected") {
         const reason = first.reason as { message?: string | string[] } | undefined;
-        const m = Array.isArray(reason?.message) ? reason?.message[0] : reason?.message;
-        setPreviewError(m || "Could not count the days");
+        firstError = (Array.isArray(reason?.message) ? reason?.message[0] : reason?.message) || "Could not count the days";
       }
       // Days come from the first person only; if theirs failed the label stays "Add leave".
-      if (ok.length === 0) return setPreview(null);
-      const merged = mergePreviews(ok);
-      setPreview(first.status === "fulfilled" ? merged : { ...merged, totalDays: 0, days: [] });
-    });
+      const merged = ok.length > 0 ? mergePreviews(ok) : null;
+      setDone({
+        key: previewKey,
+        preview: merged && first.status !== "fulfilled" ? { ...merged, totalDays: 0, days: [] } : merged,
+        failed,
+        firstError,
+      });
+    }, PREVIEW_DEBOUNCE_MS);
     return () => {
       live = false;
+      clearTimeout(timer);
     };
   }, [previewKey]);
 
+  // Only an answer for exactly the current people and dates counts.
+  const current = done && done.key === previewKey ? done : null;
+  const previewing = previewKey !== "" && current === null;
+  const preview = current?.preview ?? null;
+  const failed = current?.failed ?? [];
   const clashes = preview?.clashingShifts ?? [];
-  useEffect(() => {
-    if (clashes.length === 0) setShiftAction(null);
-  }, [clashes.length]);
-
+  const selectedCount = values.staffIds.length;
+  const gate = addLeaveSubmitState({
+    previewing,
+    previewComplete: current !== null,
+    failedCount: failed.length,
+    clashCount: clashes.length,
+    shiftAction,
+    acknowledged: ack,
+    selectedCount,
+  });
   const totalDays = preview && preview.totalDays > 0 ? preview.totalDays : null;
-  const canSubmit = canSubmitAdd(values, clashes.length, shiftAction) && !busy;
+  const canSubmit = canSubmitAdd(values, 0, null) && gate.canSubmit && !busy;
+  const overCap = selectedCount > PREVIEW_MAX;
 
   const toggleStaff = (id: string) =>
     patch({
@@ -139,7 +162,7 @@ export default function AddLeaveDrawer({ staff, locations, onClose }: Props) {
     if (Object.keys(found).length > 0 || !canSubmit) return;
     try {
       setBusy(true);
-      const res = await add.mutateAsync(buildAddPayload(values, clashes.length, shiftAction));
+      const res = await add.mutateAsync(buildAddPayload(values, clashes.length, gate.deleteAvailable || shiftAction !== "delete" ? shiftAction : "keep"));
       if (res.skipped.length === 0) {
         showRotaSuccess(`${res.created} leave ${res.created === 1 ? "record" : "records"} added`);
         onClose();
@@ -195,14 +218,15 @@ export default function AddLeaveDrawer({ staff, locations, onClose }: Props) {
     );
   }
 
-  const note =
-    values.staffIds.length > 1
-      ? `Days shown for ${nameOf.get(values.staffIds[0]) ?? "the first person"}.${
-          values.staffIds.length > PREVIEW_CAP
-            ? ` Clashes and who else is off are checked for the first ${PREVIEW_CAP} of ${values.staffIds.length} selected.`
-            : ""
-        }`
-      : undefined;
+  const note = [
+    selectedCount > 1 ? `Days shown for ${nameOf.get(values.staffIds[0]) ?? "the first person"}.` : null,
+    selectedCount > 0 ? "The shift action you choose applies to everyone selected." : null,
+    overCap
+      ? `Only the first ${PREVIEW_MAX} of ${selectedCount} selected were checked for clashing shifts, so shifts can only be kept.`
+      : null,
+  ]
+    .filter(Boolean)
+    .join(" ");
 
   return (
     <PopupLayout title="Add leave" maxWidthClassName="max-w-4xl" onClose={onClose}>
@@ -327,12 +351,38 @@ export default function AddLeaveDrawer({ staff, locations, onClose }: Props) {
               value={shiftAction}
               onChange={setShiftAction}
               name="add-shift-action"
+              deleteDisabled={!gate.deleteAvailable}
             />
           )}
-          {previewError && (
+          {current?.firstError && (
             <p role="alert" className="text-sm text-amber-500">
-              {previewError}
+              {current.firstError}
             </p>
+          )}
+          {gate.needsAcknowledge && current && (
+            <div role="alert" className="flex flex-col gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-sm">
+              {failed.length > 0 && (
+                <p className="text-amber-500">
+                  Clashes could not be checked for {failed.length} {failed.length === 1 ? "person" : "people"}:{" "}
+                  {failed.map((id) => nameOf.get(id) ?? id).join(", ")}. Their shifts can only be kept.
+                </p>
+              )}
+              {overCap && (
+                <p className="text-amber-500">
+                  Only the first {PREVIEW_MAX} of {selectedCount} selected were checked. Shifts can only be kept.
+                </p>
+              )}
+              <label className="inline-flex cursor-pointer items-center gap-2 text-fg">
+                <input
+                  id="leave-ack"
+                  type="checkbox"
+                  className="accent-main-color"
+                  checked={ack}
+                  onChange={(e) => setAck(e.target.checked)}
+                />
+                Continue without checking their shifts
+              </label>
+            </div>
           )}
 
           <div className="flex justify-end gap-3">
@@ -343,6 +393,9 @@ export default function AddLeaveDrawer({ staff, locations, onClose }: Props) {
               {submitLabel(totalDays)}
             </button>
           </div>
+          {canSubmitAdd(values, 0, null) && gate.reason && (
+            <p className="text-right text-xs text-fg-subtle">{gate.reason}</p>
+          )}
         </div>
 
         <WhoElseIsOff

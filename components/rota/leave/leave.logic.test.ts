@@ -3,8 +3,11 @@ import type { LeaveSummaryRow, PendingLeave, RotaLeave, RotaShift } from "../../
 import {
   MESSAGE_MAX,
   MORE_TYPES,
+  PREVIEW_BATCH,
   PREVIEW_CAP,
+  PREVIEW_MAX,
   VISIBLE_TYPES,
+  addLeaveSubmitState,
   buildAddPayload,
   buildDecideBody,
   buildSummaryRow,
@@ -17,6 +20,8 @@ import {
   formatLeaveRange,
   initialAddValues,
   initialEditValues,
+  isAlreadyDecided,
+  remainingClass,
   mergePreviews,
   previewTargets,
   submitLabel,
@@ -257,5 +262,65 @@ describe("edit record", () => {
     expect(validateEdit({ ...init, startDate: "" }).startDate).toBeTruthy();
     expect(validateEdit({ ...init, endDate: "2026-12-01" }).endDate).toBeTruthy();
     expect(validateEdit({ ...init, message: "x".repeat(501) }).message).toBeTruthy();
+  });
+});
+
+describe("addLeaveSubmitState", () => {
+  const base = {
+    previewing: false,
+    previewComplete: true,
+    failedCount: 0,
+    clashCount: 0,
+    shiftAction: null as "keep" | "delete" | null,
+    acknowledged: false,
+    selectedCount: 2,
+  };
+  it("waits for a completed preview of the current inputs", () => {
+    expect(addLeaveSubmitState({ ...base, previewing: true }).canSubmit).toBe(false);
+    expect(addLeaveSubmitState({ ...base, previewComplete: false }).canSubmit).toBe(false);
+    expect(addLeaveSubmitState(base)).toMatchObject({ canSubmit: true, deleteAvailable: true, reason: null });
+  });
+  it("needs a shift choice when shifts clash", () => {
+    expect(addLeaveSubmitState({ ...base, clashCount: 1 }).canSubmit).toBe(false);
+    expect(addLeaveSubmitState({ ...base, clashCount: 1, shiftAction: "delete" }).canSubmit).toBe(true);
+  });
+  it("any failed check makes delete unavailable and needs the acknowledgement", () => {
+    const failed = { ...base, failedCount: 1, clashCount: 1, shiftAction: "keep" as const };
+    expect(addLeaveSubmitState(failed)).toMatchObject({ canSubmit: false, deleteAvailable: false, needsAcknowledge: true });
+    expect(addLeaveSubmitState({ ...failed, acknowledged: true }).canSubmit).toBe(true);
+    expect(addLeaveSubmitState({ ...failed, acknowledged: true, shiftAction: "delete" }).canSubmit).toBe(false);
+    expect(addLeaveSubmitState({ ...base, failedCount: 1 }).canSubmit).toBe(false);
+    expect(addLeaveSubmitState({ ...base, failedCount: 1, acknowledged: true }).canSubmit).toBe(true);
+  });
+  it("more than 25 people: keep only, acknowledgement required", () => {
+    expect(PREVIEW_MAX).toBe(25);
+    expect(PREVIEW_BATCH).toBe(5);
+    const s = addLeaveSubmitState({ ...base, selectedCount: 26 });
+    expect(s).toMatchObject({ canSubmit: false, deleteAvailable: false });
+    expect(addLeaveSubmitState({ ...base, selectedCount: 25 }).deleteAvailable).toBe(true);
+    expect(addLeaveSubmitState({ ...base, selectedCount: 26, acknowledged: true }).canSubmit).toBe(true);
+  });
+});
+
+describe("mergePreviews keeps distinct people with the same name", () => {
+  it("counts a name twice when one preview lists it twice", () => {
+    const p = (off: { name: string; date: string }[]) => ({ days: [], totalDays: 1, clashingShifts: [], othersOff: off });
+    const merged = mergePreviews([
+      p([{ name: "Sam", date: "2026-12-14" }, { name: "Sam", date: "2026-12-14" }]),
+      p([{ name: "Sam", date: "2026-12-14" }]),
+    ]);
+    expect(merged.othersOff).toHaveLength(2);
+  });
+});
+
+describe("misc", () => {
+  it("recognises the lost-race 409", () => {
+    expect(isAlreadyDecided({ statusCode: 409, message: "Already decided" })).toBe(true);
+    expect(isAlreadyDecided({ statusCode: 400, message: "x" })).toBe(false);
+    expect(isAlreadyDecided(new Error("boom"))).toBe(false);
+  });
+  it("a null remaining is muted, not the ok colour", () => {
+    expect(remainingClass(null)).toBe("text-fg-subtle");
+    expect(remainingClass(10)).toBe(toneClass("ok"));
   });
 });

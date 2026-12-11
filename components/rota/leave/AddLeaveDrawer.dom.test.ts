@@ -32,6 +32,7 @@ let root: Root;
 const onClose = vi.fn();
 
 beforeEach(() => {
+  vi.useFakeTimers();
   (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
   container = document.createElement("div");
   document.body.appendChild(container);
@@ -45,9 +46,10 @@ beforeEach(() => {
 afterEach(() => {
   act(() => root.unmount());
   container.remove();
+  vi.useRealTimers();
 });
 
-const flush = () => asyncAct(async () => { await new Promise((r) => setTimeout(r, 0)); });
+const flush = () => asyncAct(async () => { await vi.advanceTimersByTimeAsync(350); });
 const render = async () => {
   await asyncAct(async () => {
     root.render(React.createElement(AddLeaveDrawer, { staff, locations, onClose }));
@@ -154,17 +156,91 @@ describe("AddLeaveDrawer", () => {
     expect(onClose).not.toHaveBeenCalled();
   });
 
-  it("previews at most five people", async () => {
-    const many = Array.from({ length: 7 }, (_, i) => ({ id: `m${i}`, name: `P${i}` }));
+  it("cannot submit until the preview of the current inputs has returned", async () => {
+    await render();
+    pickStaff("s1");
+    setValue(q<HTMLInputElement>("#leave-start")!, "2026-12-14");
+    setValue(q<HTMLInputElement>("#leave-end")!, "2026-12-15");
+    expect(submit().disabled).toBe(true); // typed, preview not yet fired
+    await asyncAct(async () => { await vi.advanceTimersByTimeAsync(100); });
+    expect(mocks.preview).not.toHaveBeenCalled(); // debounced
+    await flush();
+    expect(mocks.preview).toHaveBeenCalledTimes(1);
+    expect(submit().disabled).toBe(false);
+  });
+
+  it("clears a chosen shift action when the dates change, until the new preview resolves", async () => {
+    mocks.preview.mockResolvedValue({
+      ...noClash,
+      clashingShifts: [{ id: "sh", locationId: "l1", startAt: "2026-12-14T02:00:00.000Z", endAt: "2026-12-14T10:00:00.000Z" } as RotaShift],
+    });
+    await render();
+    pickStaff("s1");
+    await setDates();
+    act(() => q<HTMLInputElement>('input[type="radio"][value="delete"]')!.click());
+    expect(submit().disabled).toBe(false);
+    setValue(q<HTMLInputElement>("#leave-end")!, "2026-12-16");
+    expect(submit().disabled).toBe(true); // old preview no longer counts
+    await flush();
+    expect(q<HTMLInputElement>('input[type="radio"][value="delete"]')!.checked).toBe(false);
+    expect(submit().disabled).toBe(true);
+    act(() => q<HTMLInputElement>('input[type="radio"][value="keep"]')!.click());
+    expect(submit().disabled).toBe(false);
+  });
+
+  it("a failed preview for one of two people is reported and blocks delete", async () => {
+    mocks.preview.mockImplementation(async (b: any) =>
+      b.staffId === "s2"
+        ? Promise.reject({ message: "Staff member not found" })
+        : { ...noClash, clashingShifts: [{ id: "sh", locationId: "l1", startAt: "2026-12-14T02:00:00.000Z", endAt: "2026-12-14T10:00:00.000Z" } as RotaShift] },
+    );
+    await render();
+    pickStaff("s1");
+    pickStaff("s2");
+    await setDates();
+    expect(document.body.textContent).toContain("could not be checked for 1 person");
+    expect(document.body.textContent).toContain("Bo");
+    expect(q<HTMLInputElement>('input[type="radio"][value="delete"]')!.disabled).toBe(true);
+    act(() => q<HTMLInputElement>('input[type="radio"][value="keep"]')!.click());
+    expect(submit().disabled).toBe(true); // needs the acknowledgement
+    act(() => q<HTMLInputElement>("#leave-ack")!.click());
+    expect(submit().disabled).toBe(false);
+    await asyncAct(async () => submit().click());
+    expect(mocks.add).toHaveBeenCalledWith(expect.objectContaining({ shiftAction: "keep" }));
+  });
+
+  it("checks every selected person, in batches of five", async () => {
+    const many = Array.from({ length: 12 }, (_, i) => ({ id: `m${i}`, name: `P${i}` }));
     await asyncAct(async () => {
       root.render(React.createElement(AddLeaveDrawer, { staff: many, locations, onClose }));
     });
     many.forEach((m) => pickStaff(m.id));
     await setDates();
-    expect(mocks.preview.mock.calls.length).toBeGreaterThan(0);
-    const lastBatch = mocks.preview.mock.calls.slice(-5).map((c: any) => c[0].staffId);
-    expect(new Set(lastBatch).size).toBe(5);
-    expect(mocks.preview.mock.calls.every((c: any) => !["m5", "m6"].includes(c[0].staffId))).toBe(true);
-    expect(document.body.textContent).toContain("first 5 of 7");
+    const ids = mocks.preview.mock.calls.map((c: any) => c[0].staffId);
+    expect(new Set(ids).size).toBe(12);
+    expect(document.body.textContent).toContain("applies to everyone selected");
+    expect(document.body.textContent).toContain("Days shown for P0");
+  });
+
+  it("over 25 people: previews only 25, says so, keep only", async () => {
+    const many = Array.from({ length: 26 }, (_, i) => ({ id: `m${i}`, name: `P${i}` }));
+    mocks.preview.mockResolvedValue({
+      ...noClash,
+      clashingShifts: [{ id: "sh", locationId: "l1", startAt: "2026-12-14T02:00:00.000Z", endAt: "2026-12-14T10:00:00.000Z" } as RotaShift],
+    });
+    await asyncAct(async () => {
+      root.render(React.createElement(AddLeaveDrawer, { staff: many, locations, onClose }));
+    });
+    many.forEach((m) => pickStaff(m.id));
+    await setDates();
+    const ids = new Set(mocks.preview.mock.calls.map((c: any) => c[0].staffId));
+    expect(ids.size).toBe(25);
+    expect(ids.has("m25")).toBe(false);
+    expect(document.body.textContent).toContain("first 25 of 26");
+    expect(q<HTMLInputElement>('input[type="radio"][value="delete"]')!.disabled).toBe(true);
+    act(() => q<HTMLInputElement>('input[type="radio"][value="keep"]')!.click());
+    expect(submit().disabled).toBe(true);
+    act(() => q<HTMLInputElement>("#leave-ack")!.click());
+    expect(submit().disabled).toBe(false);
   });
 });

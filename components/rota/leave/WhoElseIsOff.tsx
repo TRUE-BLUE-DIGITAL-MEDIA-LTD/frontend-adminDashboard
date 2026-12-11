@@ -23,8 +23,8 @@ export default function WhoElseIsOff({ othersOff, loading, ready, note }: Props)
       )}
       {!loading && othersOff.length > 0 && (
         <ul className="flex max-h-56 flex-col gap-1 overflow-y-auto">
-          {othersOff.map((o) => (
-            <li key={`${o.name}-${o.date}`} className="flex justify-between gap-3 text-fg-muted">
+          {othersOff.map((o, i) => (
+            <li key={`${o.name}-${o.date}-${i}`} className="flex justify-between gap-3 text-fg-muted">
               <span className="font-medium text-fg">{o.name}</span>
               <span>{formatDate(o.date)}</span>
             </li>

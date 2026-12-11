@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { AllowanceOverride, LeaveSummaryRow } from "../../../models";
-import { buildSummaryRow, toneClass } from "./leave.logic";
+import { buildSummaryRow } from "./leave.logic";
 
 type Props = {
   rows: LeaveSummaryRow[];
@@ -77,7 +77,7 @@ export default function LeaveSummaryTable({ rows, overrides, year, isLoading, on
                 <td data-col="used" className={`${num} text-fg-muted`}>
                   {vm.used}
                 </td>
-                <td data-col="remaining" className={`${num} font-semibold ${toneClass(vm.tone)}`}>
+                <td data-col="remaining" className={`${num} font-semibold ${vm.remainingClass}`}>
                   {vm.remaining}
                 </td>
                 {vm.months.map((m, i) => (

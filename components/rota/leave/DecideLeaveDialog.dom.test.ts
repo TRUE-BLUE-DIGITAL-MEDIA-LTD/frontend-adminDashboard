@@ -121,4 +121,29 @@ describe("DecideLeaveDialog", () => {
     expect(onFailed).toHaveBeenCalled();
     expect(onClose).toHaveBeenCalled();
   });
+
+  it("keeps the dialog and the typed message open on any other error", async () => {
+    mocks.preview.mockResolvedValue({ days: [], totalDays: 2, clashingShifts: [], othersOff: [] });
+    mocks.decide.mockRejectedValueOnce({ statusCode: 500, message: "Boom" });
+    await render(true);
+    const box = q<HTMLTextAreaElement>("#decide-message")!;
+    const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!;
+    act(() => {
+      setter.call(box, "typed note");
+      box.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    await asyncAct(async () => confirmBtn().click());
+    expect(onClose).not.toHaveBeenCalled();
+    expect(onFailed).not.toHaveBeenCalled();
+    expect(q<HTMLTextAreaElement>("#decide-message")!.value).toBe("typed note");
+  });
+
+  it("keeps Approve disabled until the preview has loaded", async () => {
+    let release: (v: unknown) => void = () => {};
+    mocks.preview.mockReturnValue(new Promise((r) => (release = r)));
+    await render(true);
+    expect(confirmBtn().disabled).toBe(true);
+    await asyncAct(async () => release({ days: [], totalDays: 2, clashingShifts: [], othersOff: [] }));
+    expect(confirmBtn().disabled).toBe(false);
+  });
 });

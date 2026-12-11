@@ -7,10 +7,12 @@ type Props = {
   value: ShiftAction | null;
   onChange: (a: ShiftAction) => void;
   name: string;
+  /** Delete cannot be chosen (clashes were not fully checked). */
+  deleteDisabled?: boolean;
 };
 
 /** Lists shifts that fall on leave days and asks what to do with them. */
-export default function ClashingShifts({ shifts, locations, value, onChange, name }: Props) {
+export default function ClashingShifts({ shifts, locations, value, onChange, name, deleteDisabled }: Props) {
   const tz = new Map(locations.map((l) => [l.id, l.timezone]));
   return (
     <fieldset className="flex flex-col gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-sm">
@@ -36,6 +38,7 @@ export default function ClashingShifts({ shifts, locations, value, onChange, nam
               value={v}
               className="accent-main-color"
               checked={value === v}
+              disabled={v === "delete" && deleteDisabled}
               onChange={() => onChange(v)}
             />
             {label}

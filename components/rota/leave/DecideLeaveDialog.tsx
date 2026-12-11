@@ -9,6 +9,7 @@ import {
   buildDecideBody,
   decideEnabled,
   formatLeaveRange,
+  isAlreadyDecided,
   type PreviewState,
 } from "./leave.logic";
 import { fieldClass, ghostBtn, labelClass, primaryBtn, showRotaError, showRotaSuccess } from "../staff/notify";
@@ -71,9 +72,12 @@ export default function DecideLeaveDialog({ leave, approve, locations, onClose, 
       showRotaSuccess(approve ? "Leave approved" : "Leave denied", leave.name);
       onClose();
     } catch (err) {
-      showRotaError(err); // e.g. 409 "Already decided": show it, then refresh behind the dialog
-      onFailed?.();
-      onClose();
+      showRotaError(err);
+      if (isAlreadyDecided(err)) {
+        // Lost the race: nothing left to decide here, so refresh behind the dialog and close.
+        onFailed?.();
+        onClose();
+      } // any other error: stay open so the typed message is not lost
     } finally {
       setBusy(false);
     }

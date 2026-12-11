@@ -17,7 +17,11 @@ import { formatDays, remainingTone } from "../../../utils/rota/format";
 
 export const MESSAGE_MAX = 300; // add-leave message ("Visible to the employee")
 export const LONG_MESSAGE_MAX = 500; // server limit; edit dialog and manager reply
-export const PREVIEW_CAP = 5;
+export const PREVIEW_CAP = 5; // legacy: people shown in a short list
+/** Clashes are checked for every selected person up to this many; beyond it shifts can only be kept. */
+export const PREVIEW_MAX = 25;
+/** Preview requests are sent this many at a time. */
+export const PREVIEW_BATCH = 5;
 
 export const VISIBLE_TYPES: LeaveType[] = ["holiday", "sickness", "public_holiday"];
 export const MORE_TYPES: LeaveType[] = [
@@ -43,6 +47,9 @@ const TONE_CLASS: Record<Tone, string> = {
 };
 /** The single remainingTone -> theme colour mapping. */
 export const toneClass = (tone: Tone): string => TONE_CLASS[tone];
+/** Colour for a remaining balance; no allowance (null) is neutral, not "ok". */
+export const remainingClass = (remaining: number | null): string =>
+  remaining === null || remaining === undefined ? "text-fg-subtle" : toneClass(remainingTone(remaining));
 
 export type SummaryRowVM = {
   staffId: string;
@@ -54,6 +61,7 @@ export type SummaryRowVM = {
   used: string;
   remaining: string;
   tone: Tone;
+  remainingClass: string;
   months: string[];
 };
 
@@ -72,6 +80,7 @@ export function buildSummaryRow(
     used: formatDays(b.used),
     remaining: formatDays(b.remaining),
     tone: remainingTone(b.remaining),
+    remainingClass: remainingClass(b.remaining),
     months: Array.from({ length: 12 }, (_, i) => {
       const n = b.months?.[i] ?? 0;
       return n === 0 ? "–" : formatDays(n);
@@ -215,21 +224,74 @@ export function submitLabel(totalDays: number | null): string {
 /** Preview is fetched for the first PREVIEW_CAP selected people only. */
 export const previewTargets = (staffIds: string[]): string[] => staffIds.slice(0, PREVIEW_CAP);
 
-/** Days come from the first person; clashes and colleagues off are the union. */
+/**
+ * Days come from the first person; clashes are the union by shift id. Colleagues off are merged by
+ * (name, date) taking the highest count any one preview reports, so two different people who share
+ * a name on the same day are both kept while the same person seen by several previews appears once.
+ */
 export function mergePreviews(previews: LeavePreview[]): LeavePreview {
   const clashes = new Map<string, RotaShift>();
-  const off = new Map<string, { name: string; date: DateStr }>();
+  const off = new Map<string, { name: string; date: DateStr; n: number }>();
   for (const p of previews) {
     for (const s of p.clashingShifts) clashes.set(s.id, s);
-    for (const o of p.othersOff) off.set(`${o.name}|${o.date}`, o);
+    const seen = new Map<string, number>();
+    for (const o of p.othersOff) {
+      const key = `${o.name}|${o.date}`;
+      const n = (seen.get(key) ?? 0) + 1;
+      seen.set(key, n);
+      const cur = off.get(key);
+      if (!cur) off.set(key, { name: o.name, date: o.date, n });
+      else if (n > cur.n) cur.n = n;
+    }
   }
   const first = previews[0];
+  const others: { name: string; date: DateStr }[] = [];
+  for (const o of off.values()) for (let i = 0; i < o.n; i++) others.push({ name: o.name, date: o.date });
   return {
     days: first?.days ?? [],
     totalDays: first?.totalDays ?? 0,
     clashingShifts: [...clashes.values()],
-    othersOff: [...off.values()].sort((a, b) => a.date.localeCompare(b.date) || a.name.localeCompare(b.name)),
+    othersOff: others.sort((a, b) => a.date.localeCompare(b.date) || a.name.localeCompare(b.name)),
   };
+}
+
+export type AddSubmitInput = {
+  previewing: boolean;
+  /** A preview of exactly the current people and dates has finished. */
+  previewComplete: boolean;
+  failedCount: number;
+  clashCount: number;
+  shiftAction: ShiftAction | null;
+  acknowledged: boolean;
+  selectedCount: number;
+};
+
+/**
+ * A shift action may only be sent on the strength of a finished clash check of the current inputs.
+ * When some people could not be checked (or there are more than PREVIEW_MAX), shifts can only be
+ * kept and the manager must tick "Continue without checking their shifts".
+ */
+export function addLeaveSubmitState(i: AddSubmitInput): {
+  canSubmit: boolean;
+  deleteAvailable: boolean;
+  needsAcknowledge: boolean;
+  reason: string | null;
+} {
+  const needsAcknowledge = i.failedCount > 0 || i.selectedCount > PREVIEW_MAX;
+  const deleteAvailable = !needsAcknowledge;
+  const no = (reason: string) => ({ canSubmit: false, deleteAvailable, needsAcknowledge, reason });
+  if (i.previewing) return no("Checking for clashing shifts…");
+  if (!i.previewComplete) return no("Waiting for the clash check");
+  if (needsAcknowledge && !i.acknowledged) return no("Tick “Continue without checking their shifts” to go on");
+  if (i.clashCount > 0 && i.shiftAction === null) return no("Choose what to do with the clashing shifts");
+  if (i.clashCount > 0 && i.shiftAction === "delete" && !deleteAvailable)
+    return no("Shifts can only be kept for this selection");
+  return { canSubmit: true, deleteAvailable, needsAcknowledge, reason: null };
+}
+
+/** A lost race: the request was already decided by someone else. */
+export function isAlreadyDecided(err: unknown): boolean {
+  return !!err && typeof err === "object" && (err as { statusCode?: number }).statusCode === 409;
 }
 
 // ---- Decide ----

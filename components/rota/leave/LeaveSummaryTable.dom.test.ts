@@ -101,6 +101,13 @@ describe("LeaveSummaryTable", () => {
     expect(container.innerHTML).not.toMatch(/#[0-9a-f]{3,6}\b/i);
   });
 
+  it("renders a null remaining as a muted dash, not the ok colour", () => {
+    render();
+    expect(cell("s2", "remaining").textContent).toBe("–");
+    expect(cell("s2", "remaining").className).toContain("text-fg-subtle");
+    expect(cell("s2", "remaining").className).not.toContain("text-emerald-500");
+  });
+
   it("opens the person on row click but not when Set is clicked", () => {
     render();
     act(() => (container.querySelector('tr[data-staff="s1"]') as HTMLElement).click());

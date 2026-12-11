@@ -1,7 +1,7 @@
 import type { PendingLeave } from "../../../models";
-import { formatDays, leaveTypeLabel, remainingTone } from "../../../utils/rota/format";
+import { formatDays, leaveTypeLabel } from "../../../utils/rota/format";
 import { ghostBtn, primaryBtn } from "../staff/notify";
-import { exceedsRemaining, formatLeaveRange, toneClass } from "./leave.logic";
+import { exceedsRemaining, formatLeaveRange, remainingClass } from "./leave.logic";
 
 type Props = {
   items: PendingLeave[];
@@ -60,7 +60,7 @@ export default function PendingRequests({ items, isLoading, error, onRetry, onDe
               <div className="flex flex-wrap items-center gap-3">
                 <span className="text-sm text-fg-muted">
                   Remaining {year}:{" "}
-                  <span className={`font-semibold ${toneClass(remainingTone(l.balance.remaining))}`}>
+                  <span className={`font-semibold ${remainingClass(l.balance.remaining)}`}>
                     {formatDays(l.balance.remaining)}
                   </span>
                 </span>
