@@ -6,7 +6,7 @@ import BalanceCard from "../../components/rota/me/BalanceCard";
 import MyLeaveList from "../../components/rota/me/MyLeaveList";
 import RequestHolidayForm from "../../components/rota/me/RequestHolidayForm";
 import UpcomingShifts from "../../components/rota/me/UpcomingShifts";
-import { todayIn } from "../../components/rota/me/me.logic";
+import { utcToday } from "../../components/rota/me/me.logic";
 import { useOwnShifts } from "../../components/rota/me/useOwnShifts";
 import { ghostBtn, primaryBtn, showRotaError, showRotaSuccess } from "../../components/rota/staff/notify";
 import DashboardLayout from "../../layouts/dashboardLayout";
@@ -31,8 +31,8 @@ function MePage({ user, me: serverMe }: Props) {
   const [requesting, setRequesting] = useState(false);
   const [cancellingId, setCancellingId] = useState<string | null>(null);
 
-  // "Today" for Cancel follows the person's first location; the server has the final say.
-  const todayIso = todayIn(locations[0]?.timezone);
+  // Leave dates and the server's cancel cut-off are UTC calendar days.
+  const todayIso = utcToday();
 
   const onCancel = async (leave: RotaLeave) => {
     const ok = await Swal.fire({

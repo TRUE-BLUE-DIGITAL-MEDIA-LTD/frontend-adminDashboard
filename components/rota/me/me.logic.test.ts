@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { RotaLeave, RotaLocation, RotaShift } from "../../../models";
 import {
   canCancel,
+  utcToday,
   dayCountLabel,
   exceedsBalance,
   groupLeaveByMonth,
@@ -12,7 +13,7 @@ import {
 const loc = (id: string, name = id): RotaLocation =>
   ({ id, name, timezone: "UTC", createAt: "", updateAt: "", isArchived: false }) as RotaLocation;
 const shift = (id: string, staffId: string, startAt: string, locationId = "l1"): RotaShift =>
-  ({ id, staffId, locationId, startAt, endAt: startAt.replace("T09", "T17"), breakMinutes: 0 }) as RotaShift;
+  ({ id, staffId, locationId, startAt, endAt: startAt.replace("T09", "T17"), breakMinutes: 0, published: true }) as RotaShift;
 const leave = (p: Partial<RotaLeave>): RotaLeave =>
   ({
     id: "x", staffId: "me", type: "holiday", status: "requested",
@@ -41,6 +42,25 @@ describe("mergeOwnShifts", () => {
     );
     expect(out.map((o) => o.shift.id)).toEqual(["new"]);
   });
+});
+
+describe("draft shifts", () => {
+  it("drops unpublished shifts", () => {
+    const draft = { ...shift("d", "me", "2026-12-12T09:00:00Z"), published: false };
+    const live = { ...shift("p", "me", "2026-12-13T09:00:00Z"), published: true };
+    const out = mergeOwnShifts([{ location: loc("l1"), shifts: [draft, live] }], "me", "2026-12-11T00:00:00Z");
+    expect(out.map((o) => o.shift.id)).toEqual(["p"]);
+  });
+});
+
+describe("utcToday and cancel near midnight", () => {
+  // 2026-12-11T02:00Z is still 10 Dec in Los Angeles; leave dates are UTC days, so today is 11 Dec.
+  const today = utcToday(new Date("2026-12-11T02:00:00Z"));
+  it("is the UTC date", () => expect(today).toBe("2026-12-11"));
+  it("approved holiday starting today UTC: no Cancel", () =>
+    expect(canCancel(leave({ status: "approved", startDate: "2026-12-11" }), today)).toBe(false));
+  it("approved holiday starting tomorrow UTC: Cancel", () =>
+    expect(canCancel(leave({ status: "approved", startDate: "2026-12-12" }), today)).toBe(true));
 });
 
 describe("splitNextShift", () => {

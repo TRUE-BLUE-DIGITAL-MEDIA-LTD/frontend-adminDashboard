@@ -13,6 +13,11 @@ export function todayIn(timezone: string | undefined, now: Date = new Date()): D
   return moment.tz(now, zone).format("YYYY-MM-DD");
 }
 
+/** Today as a UTC calendar day: leave dates and the server's cancel cut-off are UTC, not location time. */
+export function utcToday(now: Date = new Date()): DateStr {
+  return now.toISOString().slice(0, 10);
+}
+
 /** Date `days` after `date` (plain calendar maths). */
 export function addDays(date: DateStr, days: number): DateStr {
   return moment.utc(date, "YYYY-MM-DD").add(days, "days").format("YYYY-MM-DD");
@@ -28,7 +33,7 @@ export function mergeOwnShifts(
   const out: OwnShift[] = [];
   for (const { location, shifts } of perLocation) {
     for (const shift of shifts) {
-      if (shift.staffId !== staffId) continue;
+      if (shift.staffId !== staffId || shift.published !== true) continue; // managers also receive drafts
       if (Date.parse(shift.endAt) <= now) continue;
       out.push({ shift, location });
     }
