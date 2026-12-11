@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import Link from "next/link";
 import { Avatar, TextField, Typography } from "@mui/material";
 import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
@@ -34,6 +34,7 @@ export default function SetPasswordForm({ token }: { token: string | undefined }
   const [error, setError] = useState<string | null>(null);
   const [expired, setExpired] = useState(false);
   const [done, setDone] = useState(false);
+  const inFlight = useRef(false);
 
   if (!token) {
     return (
@@ -66,11 +67,12 @@ export default function SetPasswordForm({ token }: { token: string | undefined }
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
-    if (accept.isPending) return;
+    if (inFlight.current || expired) return;
     const invalid = validateNewPassword(password, confirm);
     setError(invalid);
     setExpired(false);
     if (invalid) return;
+    inFlight.current = true;
     try {
       await accept.mutateAsync({ token, newPassword: password });
       setDone(true);
@@ -82,6 +84,8 @@ export default function SetPasswordForm({ token }: { token: string | undefined }
       const message = rotaErrorMessage(err);
       if (message === EXPIRED) setExpired(true);
       setError(message);
+    } finally {
+      inFlight.current = false;
     }
   };
 
@@ -129,8 +133,8 @@ export default function SetPasswordForm({ token }: { token: string | undefined }
             Ask your manager to send a new invite.
           </p>
         )}
-        <button type="submit" disabled={accept.isPending} className={BUTTON}>
-          {accept.isPending ? "saving..." : "Set password"}
+        <button type="submit" disabled={accept.isPending || expired} className={BUTTON}>
+          {accept.isPending ? "Saving…" : "Set password"}
         </button>
       </form>
     </Shell>

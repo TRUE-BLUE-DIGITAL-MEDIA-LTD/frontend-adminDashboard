@@ -144,3 +144,64 @@ describe("SetPasswordForm", () => {
     expect(q<HTMLButtonElement>('button[type="submit"]')!.disabled).toBe(true);
   });
 });
+
+describe("SetPasswordForm hardening", () => {
+  it("accepts 8 and 128 characters, rejects 129", async () => {
+    render("tok");
+    await submit("a".repeat(129), "a".repeat(129));
+    expect(mocks.accept).not.toHaveBeenCalled();
+    expect(document.body.textContent).toContain("Use at most 128 characters");
+    await submit("a".repeat(128), "a".repeat(128));
+    expect(mocks.accept).toHaveBeenCalledTimes(1);
+  });
+
+  it("accepts exactly 8 characters", async () => {
+    render("tok");
+    await submit("12345678", "12345678");
+    expect(mocks.accept).toHaveBeenCalledTimes(1);
+  });
+
+  it("sends the password untrimmed", async () => {
+    render("tok");
+    await submit("  pw  12 ", "  pw  12 ");
+    expect(mocks.accept).toHaveBeenCalledWith({ token: "tok", newPassword: "  pw  12 " });
+  });
+
+  it("calls the service once for two submits in the same tick", async () => {
+    mocks.accept.mockImplementation(() => new Promise(() => {}) as never);
+    render("tok");
+    setValue(q<HTMLInputElement>("#new-password")!, "password1");
+    setValue(q<HTMLInputElement>("#confirm-password")!, "password1");
+    await asyncAct(async () => {
+      const f = q<HTMLFormElement>("form")!;
+      f.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+      f.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+    });
+    expect(mocks.accept).toHaveBeenCalledTimes(1);
+  });
+
+  it("shows the first message of an array rejection", async () => {
+    mocks.accept.mockRejectedValueOnce({ statusCode: 400, message: ["first problem", "second"] });
+    render("tok");
+    await submit("password1", "password1");
+    expect(document.body.textContent).toContain("first problem");
+  });
+
+  it("shows a network failure and keeps the form usable", async () => {
+    mocks.accept.mockRejectedValueOnce(new Error("Network Error"));
+    render("tok");
+    await submit("password1", "password1");
+    expect(document.body.textContent).toContain("Network Error");
+    expect(q<HTMLButtonElement>('button[type="submit"]')!.disabled).toBe(false);
+    await submit("password1", "password1");
+    expect(mocks.accept).toHaveBeenCalledTimes(2);
+  });
+
+  it("disables submit after an expired-link error", async () => {
+    mocks.accept.mockRejectedValueOnce({ statusCode: 400, message: "Invalid or expired link" });
+    render("tok");
+    await submit("password1", "password1");
+    expect(q<HTMLButtonElement>('button[type="submit"]')!.disabled).toBe(true);
+    expect(document.body.textContent).toContain("Ask your manager to send a new invite.");
+  });
+});

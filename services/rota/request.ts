@@ -31,6 +31,13 @@ export async function rotaRequest<T>({
     });
     return res.data;
   } catch (err: any) {
-    throw err?.response?.data ?? err;
+    const status: number | undefined = err?.response?.status;
+    if (status === undefined) throw err?.response?.data ?? err;
+    const body = err.response.data;
+    if (body && typeof body === "object" && !Array.isArray(body)) {
+      throw { ...body, statusCode: body.statusCode ?? status };
+    }
+    // Gateway/HTML/string bodies must never surface as a message.
+    throw { statusCode: status, message: "Something went wrong" };
   }
 }

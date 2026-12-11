@@ -1,11 +1,24 @@
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/router";
 import SetPasswordForm from "../../components/auth/SetPasswordForm";
 
 // Public page: no getServerSideProps, so a signed-out invitee is never redirected.
 export default function SetPassword() {
   const router = useRouter();
-  if (!router.isReady) return null;
   const raw = router.query.token;
-  const token = Array.isArray(raw) ? raw[0] : raw;
-  return <SetPasswordForm token={token || undefined} />;
+  const fromQuery = (Array.isArray(raw) ? raw[0] : raw) || undefined;
+  const [saved, setSaved] = useState<string | undefined>();
+  const cleaned = useRef(false);
+
+  // Keep the token in state, then take it out of the address bar.
+  useEffect(() => {
+    if (!router.isReady || !fromQuery || cleaned.current) return;
+    cleaned.current = true;
+    setSaved(fromQuery);
+    router.replace("/auth/set-password", undefined, { shallow: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [router.isReady, fromQuery]);
+
+  if (!router.isReady) return null;
+  return <SetPasswordForm token={saved ?? fromQuery} />;
 }
