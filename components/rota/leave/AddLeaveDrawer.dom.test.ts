@@ -188,6 +188,36 @@ describe("AddLeaveDrawer", () => {
     expect(submit().disabled).toBe(false);
   });
 
+  it("returning to earlier inputs (A, B, A) never shows the old result as current", async () => {
+    const clash = { id: "sh", locationId: "l1", startAt: "2026-12-14T02:00:00.000Z", endAt: "2026-12-14T10:00:00.000Z" } as RotaShift;
+    mocks.preview.mockResolvedValue({ ...noClash, clashingShifts: [clash] });
+    await render();
+    pickStaff("s1");
+    await setDates("2026-12-14", "2026-12-15"); // A
+    act(() => q<HTMLInputElement>('input[type="radio"][value="delete"]')!.click());
+    setValue(q<HTMLInputElement>("#leave-end")!, "2026-12-16"); // B, still debouncing
+    setValue(q<HTMLInputElement>("#leave-end")!, "2026-12-15"); // back to A before anything fetched
+    expect(mocks.preview).toHaveBeenCalledTimes(1);
+    expect(submit().disabled).toBe(true);
+    expect(q('input[type="radio"][value="delete"]')).toBeNull(); // no stale clash list
+    await asyncAct(async () => { await vi.advanceTimersByTimeAsync(100); });
+    expect(submit().disabled).toBe(true);
+    expect(q('input[type="radio"][value="delete"]')).toBeNull();
+    await flush();
+    expect(mocks.preview).toHaveBeenCalledTimes(2);
+    expect(q<HTMLInputElement>('input[type="radio"][value="delete"]')!.checked).toBe(false);
+    expect(submit().disabled).toBe(true);
+  });
+
+  it("shows an invalid span inline at once and uses it as the disabled reason", async () => {
+    await render();
+    pickStaff("s1");
+    await setDates("2026-12-15", "2026-12-14");
+    expect(document.body.textContent).toContain("End date must not be before the start date");
+    expect(document.body.textContent).not.toContain("Waiting for the clash check");
+    expect(submit().disabled).toBe(true);
+  });
+
   it("a failed preview for one of two people is reported and blocks delete", async () => {
     mocks.preview.mockImplementation(async (b: any) =>
       b.staffId === "s2"

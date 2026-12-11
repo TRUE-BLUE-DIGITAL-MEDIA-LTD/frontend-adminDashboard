@@ -24,6 +24,7 @@ import {
   remainingClass,
   mergePreviews,
   previewTargets,
+  spanProblem,
   submitLabel,
   toneClass,
   validateAddLeave,
@@ -322,5 +323,15 @@ describe("misc", () => {
   it("a null remaining is muted, not the ok colour", () => {
     expect(remainingClass(null)).toBe("text-fg-subtle");
     expect(remainingClass(10)).toBe(toneClass("ok"));
+  });
+});
+
+describe("spanProblem", () => {
+  const v = { startDate: "2026-12-14", startHalf: "am", endDate: "2026-12-13", endHalf: "pm" } as const;
+  it("explains a filled but invalid span, and stays quiet otherwise", () => {
+    expect(spanProblem(v)).toMatch(/before the start/);
+    expect(spanProblem({ ...v, endDate: "2026-12-14", startHalf: "pm", endHalf: "am" })).toBe("Leave must end after it starts");
+    expect(spanProblem({ ...v, endDate: "" })).toBeNull();
+    expect(spanProblem({ ...v, endDate: "2026-12-15" })).toBeNull();
   });
 });

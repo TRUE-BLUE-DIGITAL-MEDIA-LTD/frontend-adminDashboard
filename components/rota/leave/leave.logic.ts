@@ -158,6 +158,12 @@ function spanErrors(v: Span): { startDate?: string; endDate?: string } {
   return out;
 }
 
+/** Why a filled-in span is invalid, or null (also null while a date is still missing). */
+export function spanProblem(v: Span): string | null {
+  if (!v.startDate || !v.endDate) return null;
+  return spanErrors(v).endDate ?? null;
+}
+
 export const isValidSpan = (v: Span) => Object.keys(spanErrors(v)).length === 0;
 
 // ---- Add leave ----

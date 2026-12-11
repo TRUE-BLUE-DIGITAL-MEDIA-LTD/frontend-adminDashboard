@@ -23,6 +23,7 @@ import {
   initialAddValues,
   addLeaveSubmitState,
   isValidSpan,
+  spanProblem,
   mergePreviews,
   submitLabel,
   validateAddLeave,
@@ -84,10 +85,18 @@ export default function AddLeaveDrawer({ staff, locations, onClose }: Props) {
       ? [targets.join(","), values.startDate, values.startHalf, values.endDate, values.endHalf].join("|")
       : "";
 
-  // A new set of people or dates invalidates every earlier answer, then re-checks after a short pause.
-  useEffect(() => {
+  // A new set of people or dates discards every earlier answer during render itself, so no old
+  // result (even one for inputs we are returning to) can count as current for a single frame.
+  const [seenKey, setSeenKey] = useState(previewKey);
+  if (seenKey !== previewKey) {
+    setSeenKey(previewKey);
+    setDone(null);
     setShiftAction(null);
     setAck(false);
+  }
+
+  // Re-check the new inputs after a short pause.
+  useEffect(() => {
     if (!previewKey) return;
     const [ids, startDate, startHalf, endDate, endHalf] = previewKey.split("|");
     const list = ids.split(",");
@@ -148,6 +157,7 @@ export default function AddLeaveDrawer({ staff, locations, onClose }: Props) {
   });
   const totalDays = preview && preview.totalDays > 0 ? preview.totalDays : null;
   const canSubmit = canSubmitAdd(values, 0, null) && gate.canSubmit && !busy;
+  const problem = spanProblem(values);
   const overCap = selectedCount > PREVIEW_MAX;
 
   const toggleStaff = (id: string) =>
@@ -300,7 +310,7 @@ export default function AddLeaveDrawer({ staff, locations, onClose }: Props) {
                       onChange={(h) => patch(k === "start" ? { startHalf: h } : { endHalf: h })}
                     />
                   </div>
-                  <Err text={k === "start" ? errors.startDate : errors.endDate} />
+                  <Err text={k === "start" ? errors.startDate : (errors.endDate ?? problem ?? undefined)} />
                 </div>
               );
             })}
@@ -393,8 +403,8 @@ export default function AddLeaveDrawer({ staff, locations, onClose }: Props) {
               {submitLabel(totalDays)}
             </button>
           </div>
-          {canSubmitAdd(values, 0, null) && gate.reason && (
-            <p className="text-right text-xs text-fg-subtle">{gate.reason}</p>
+          {canSubmitAdd(values, 0, null) && (problem ?? gate.reason) && (
+            <p className="text-right text-xs text-fg-subtle">{problem ?? gate.reason}</p>
           )}
         </div>
 
