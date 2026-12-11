@@ -66,11 +66,13 @@ export default function ShiftCard({
       }
     : {};
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    // While a keyboard drag runs Enter / Space must reach dnd-kit's document listener to drop:
+    // no preventDefault, no stopPropagation, no editor.
+    if (dragging) return;
     if (onClick && (e.key === "Enter" || e.key === " ")) {
       e.preventDefault();
       e.stopPropagation();
-      // While a keyboard drag is running these keys drop the card instead of opening the editor.
-      if (!dragging) onClick(shift);
+      onClick(shift);
       return;
     }
     dragKeyDown?.(e);

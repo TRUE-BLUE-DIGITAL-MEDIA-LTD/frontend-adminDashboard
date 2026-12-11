@@ -1,5 +1,6 @@
 import moment from "moment-timezone";
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { IoClose } from "react-icons/io5";
 import Swal from "sweetalert2";
 import PopupLayout from "../../../layouts/PopupLayout";
 import type { RotaJobRole, RotaShift } from "../../../models/rota.model";
@@ -69,6 +70,40 @@ export default function ShiftEditor({ locationId, timezone, person, date, shift,
   const [error, setError] = useState<string | null>(null);
 
   const busy = create.isPending || update.isPending || remove.isPending;
+  const durationMinutes = shift ? moment(shift.endAt).diff(moment(shift.startAt), "minutes") : 0;
+  // A shift of 24 h or more cannot be re-expressed with two clock times, so its times are not editable here.
+  const timesLocked = !!shift && durationMinutes >= 1440;
+
+  const startRef = useRef<HTMLInputElement>(null);
+  const busyRef = useRef(busy);
+  busyRef.current = busy;
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
+  const shiftId = shift?.id;
+
+  useEffect(() => {
+    // Modal focus handling: focus Start on open, give focus back to the opener on close.
+    const opener = document.activeElement as HTMLElement | null;
+    startRef.current?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || busyRef.current) return;
+      if (document.querySelector(".swal2-container")) return; // a confirm dialog owns Escape
+      closeRef.current();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      const selector = shiftId
+        ? '[data-shift-id="' + shiftId + '"]'
+        : 'td[data-staff="' + person.id + '"][data-date="' + date + '"]';
+      const target =
+        opener && opener.isConnected && opener !== document.body
+          ? opener
+          : (document.querySelector(selector) as HTMLElement | null);
+      target?.focus();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const pickRole = (id: string) => {
     setRoleId(id);
@@ -79,19 +114,23 @@ export default function ShiftEditor({ locationId, timezone, person, date, shift,
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     if (busy) return;
-    if (!TIME_RE.test(start) || !TIME_RE.test(end)) return setError("Enter a start and end time");
-    if (start === end) return setError("End time must differ from start time");
+    if (!timesLocked) {
+      if (!TIME_RE.test(start) || !TIME_RE.test(end)) return setError("Enter a start and end time");
+      if (start === end) return setError("End time must differ from start time");
+    }
     if (!/^\d+$/.test(breakText.trim())) return setError("Break must be a whole number of minutes");
     const breakMinutes = Number(breakText.trim());
 
-    let startAt: string;
-    let endAt: string;
-    try {
-      startAt = localToIso(day, start, timezone);
-      // End at or before the start means the next calendar day (at most 24 h long).
-      endAt = localToIso(end > start ? day : nextDay(day), end, timezone);
-    } catch {
-      return setError("Enter a valid start and end time");
+    let startAt = shift?.startAt ?? "";
+    let endAt = shift?.endAt ?? "";
+    if (!timesLocked) {
+      try {
+        startAt = localToIso(day, start, timezone);
+        // End at or before the start means the next calendar day (at most 24 h long).
+        endAt = localToIso(end > start ? day : nextDay(day), end, timezone);
+      } catch {
+        return setError("Enter a valid start and end time");
+      }
     }
     const minutes = moment(endAt).diff(moment(startAt), "minutes");
     if (breakMinutes >= minutes) return setError("Break must be shorter than the shift");
@@ -100,15 +139,13 @@ export default function ShiftEditor({ locationId, timezone, person, date, shift,
     setError(null);
     try {
       const fields = {
-        startAt,
-        endAt,
         breakMinutes,
         jobRoleId: roleId || null,
         note: note.trim() === "" ? null : note.trim(),
       };
       const res = shift
-        ? await update.mutateAsync({ id: shift.id, body: { ...fields, ...(publish && !shift.published ? { published: true } : {}) } })
-        : await create.mutateAsync({ locationId, staffId: person.id, ...fields, published: publish });
+        ? await update.mutateAsync({ id: shift.id, body: { ...(timesLocked ? {} : { startAt, endAt }), ...fields, ...(publish && !shift.published ? { published: true } : {}) } })
+        : await create.mutateAsync({ locationId, staffId: person.id, startAt, endAt, ...fields, published: publish });
       toastWarnings(res.warnings ?? []);
       onClose();
     } catch (err) {
@@ -137,24 +174,47 @@ export default function ShiftEditor({ locationId, timezone, person, date, shift,
   const dayLabel = moment.utc(day, DATE_FMT, true).format("ddd D MMM");
 
   return (
-    <PopupLayout
-      title={editing ? "Edit shift" : "Add shift"}
-      subtitle={`${person.name} · ${dayLabel}`}
-      maxWidthClassName="max-w-md"
-      onClose={onClose}
-    >
+    <PopupLayout shell={false} onClose={onClose}>
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="shift-editor-title"
+        className="flex max-h-[90vh] w-[calc(100vw-2rem)] max-w-md flex-col overflow-hidden rounded-2xl border border-line bg-panel text-fg shadow-2xl"
+      >
+        <header className="flex shrink-0 items-center justify-between gap-3 border-b border-line px-6 py-4">
+          <div className="min-w-0">
+            <h2 id="shift-editor-title" className="text-lg font-semibold tracking-tight text-fg">
+              {editing ? "Edit shift" : "Add shift"}
+            </h2>
+            <p className="mt-0.5 text-xs text-fg-subtle">{person.name + " · " + dayLabel}</p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-lg p-1.5 text-fg-muted transition hover:bg-hover hover:text-fg"
+            aria-label="Close"
+          >
+            <IoClose className="text-xl" />
+          </button>
+        </header>
+        <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5">
       <form onSubmit={submit} className="flex flex-col gap-4 text-fg" noValidate>
         <div className="grid grid-cols-2 gap-3">
           <div className="flex flex-col gap-1">
             <label htmlFor="shift-start" className={labelClass}>Start</label>
-            <input id="shift-start" type="time" className={fieldClass} value={start} onChange={(e) => setStart(e.target.value)} />
+            <input id="shift-start" ref={startRef} type="time" disabled={timesLocked} className={fieldClass} value={start} onChange={(e) => setStart(e.target.value)} />
           </div>
           <div className="flex flex-col gap-1">
             <label htmlFor="shift-end" className={labelClass}>End</label>
-            <input id="shift-end" type="time" className={fieldClass} value={end} onChange={(e) => setEnd(e.target.value)} />
+            <input id="shift-end" type="time" disabled={timesLocked} className={fieldClass} value={end} onChange={(e) => setEnd(e.target.value)} />
           </div>
         </div>
-        {end && start && end < start && (
+        {timesLocked && (
+          <p className="-mt-2 text-xs text-fg-muted">
+            This shift is 24 hours or longer, so its times cannot be changed here. Delete it and add a new one to change them.
+          </p>
+        )}
+        {!timesLocked && end && start && end < start && (
           <p className="-mt-2 text-xs text-fg-muted">Ends the next day.</p>
         )}
         <div className="grid grid-cols-2 gap-3">
@@ -218,6 +278,8 @@ export default function ShiftEditor({ locationId, timezone, person, date, shift,
           </div>
         </div>
       </form>
+        </div>
+      </div>
     </PopupLayout>
   );
 }

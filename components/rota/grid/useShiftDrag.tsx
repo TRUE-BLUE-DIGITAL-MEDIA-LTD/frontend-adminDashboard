@@ -25,69 +25,41 @@ import {
 } from "react";
 import type { RotaJobRole, RotaShift } from "../../../models/rota.model";
 import { useCreateRotaShift, useUpdateRotaShift } from "../../../react-query/rota";
-import { applyMove, canDropOn, movedShiftTimes, type ShiftMovePatch } from "../../../utils/rota/drag";
-import { rotaErrorMessage } from "../../../utils/rota/format";
-import { shiftLocalDate } from "../../../utils/rota/grid";
+import { canDropOn } from "../../../utils/rota/drag";
 import { toastError, toastWarnings } from "./gridToast";
+import { performShiftDrop, type DropContext, type ShiftDrop } from "./shiftDrop";
 import ShiftCard from "./ShiftCard";
 
-export type ShiftDrop = { shift: RotaShift; staffId: string; date: string; copy: boolean };
+export type { ShiftDrop };
 
 type DragData = { shift: RotaShift; fromDate: string };
 type CellData = { staffId: string; date: string; label: string; jobRoleIds?: string[] };
 
-// ---------- the drop: optimistic move or copy ----------
+// ---------- the drop (logic in shiftDrop.ts) ----------
 
-/**
- * Returns a stable `drop` function. A move updates the current shifts query
- * immediately and is rolled back (with the server message) on error; a copy
- * (Shift held at drop) creates a draft and relies on the refetch.
- */
-export function useShiftDrop(args: { locationId: string; from: string; to: string; timezone: string }) {
+/** Returns a stable `drop` function bound to the current range and mutations. */
+export function useShiftDrop(args: DropContext) {
   const queryClient = useQueryClient();
   const update = useUpdateRotaShift();
   const create = useCreateRotaShift();
-  const latest = useRef({ ...args, update, create, queryClient });
-  latest.current = { ...args, update, create, queryClient };
+  const latest = useRef({ args, queryClient, update, create });
+  latest.current = { args, queryClient, update, create };
 
-  return useCallback(async ({ shift, staffId, date, copy }: ShiftDrop) => {
-    const { locationId, from, to, timezone, update, create, queryClient } = latest.current;
-    const times = movedShiftTimes(shift, shiftLocalDate(shift.startAt, timezone), date, timezone);
-    if (copy) {
-      try {
-        const res = await create.mutateAsync({
-          locationId,
-          staffId,
-          jobRoleId: shift.jobRoleId,
-          ...times,
-          breakMinutes: shift.breakMinutes,
-          note: shift.note,
-          published: false,
-        });
-        toastWarnings(res.warnings ?? []);
-      } catch (err) {
-        toastError(rotaErrorMessage(err));
-      } finally {
-        queryClient.invalidateQueries({ queryKey: ["rota"] });
-      }
-      return;
-    }
-
-    const key = ["rota", "shifts", { locationId, from, to }];
-    const patch: ShiftMovePatch = { ...(staffId !== shift.staffId ? { staffId } : {}), ...times };
-    await queryClient.cancelQueries({ queryKey: key });
-    const snapshot = queryClient.getQueryData<RotaShift[]>(key);
-    queryClient.setQueryData<RotaShift[]>(key, (old) => (old ? applyMove(old, shift.id, patch) : old));
-    try {
-      const res = await update.mutateAsync({ id: shift.id, body: patch });
-      toastWarnings(res.warnings ?? []);
-    } catch (err) {
-      queryClient.setQueryData(key, snapshot);
-      toastError(rotaErrorMessage(err));
-    } finally {
-      queryClient.invalidateQueries({ queryKey: ["rota"] });
-    }
-  }, []);
+  return useCallback(
+    (drop: ShiftDrop) =>
+      performShiftDrop(
+        {
+          queryClient: latest.current.queryClient,
+          update: latest.current.update.mutateAsync,
+          create: latest.current.create.mutateAsync,
+          toastError,
+          toastWarnings,
+        },
+        latest.current.args,
+        drop,
+      ),
+    [],
+  );
 }
 
 // ---------- modifier key at drop time ----------
@@ -198,7 +170,7 @@ export function ShiftDndProvider({
       const sameCell = cell.staffId === data.shift.staffId && cell.date === data.fromDate;
       if (sameCell) return;
       if (!canDropOn(data.shift, { jobRoleIds: cell.jobRoleIds })) return;
-      onDropRef.current({ shift: data.shift, staffId: cell.staffId, date: cell.date, copy });
+      onDropRef.current({ shift: data.shift, staffId: cell.staffId, date: cell.date, copy, targetJobRoleIds: cell.jobRoleIds });
     },
     [shiftHeld],
   );

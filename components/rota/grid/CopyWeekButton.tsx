@@ -1,6 +1,7 @@
 import Swal from "sweetalert2";
 import { useCopyRotaWeek } from "../../../react-query/rota";
 import { rotaErrorMessage } from "../../../utils/rota/format";
+import { copyWeekPrompt } from "../../../utils/rota/publish";
 import { ghostBtn } from "../staff/notify";
 import { toastError, toastSuccess } from "./gridToast";
 
@@ -16,7 +17,8 @@ export default function CopyWeekButton({ locationId, weekStart }: CopyWeekButton
   const run = async () => {
     const answer = await Swal.fire({
       title: "Copy previous week",
-      text: "Copy last week's shifts into this week as drafts? Shifts that would overlap an existing one are skipped.",
+      text: copyWeekPrompt(weekStart),
+      footer: "Copies are created as drafts; shifts that would overlap an existing one are skipped.",
       icon: "question",
       showCancelButton: true,
       confirmButtonText: "Copy",

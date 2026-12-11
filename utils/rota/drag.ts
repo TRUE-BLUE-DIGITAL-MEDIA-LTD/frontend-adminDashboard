@@ -52,3 +52,20 @@ export function canDropOn(
   if (!staffProfile.jobRoleIds) return true;
   return staffProfile.jobRoleIds.includes(shift.jobRoleId);
 }
+
+export type ShiftOriginal = { id: string; staffId: string; startAt: string; endAt: string };
+
+/**
+ * Undo ONE optimistic move: re-apply that shift's original person and times and
+ * leave every other shift (including other in-flight moves) as it is.
+ */
+export function revertMove(shifts: RotaShift[], original: ShiftOriginal): RotaShift[] {
+  if (!shifts.some((s) => s.id === original.id)) return shifts;
+  return shifts
+    .map((s) =>
+      s.id === original.id
+        ? { ...s, staffId: original.staffId, startAt: original.startAt, endAt: original.endAt }
+        : s,
+    )
+    .sort((x, y) => x.startAt.localeCompare(y.startAt));
+}

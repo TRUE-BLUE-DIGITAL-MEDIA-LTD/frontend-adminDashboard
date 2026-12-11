@@ -23,6 +23,7 @@ import {
   useRotaShifts,
   useRotaStaff,
 } from "../../react-query/rota";
+import { toastError } from "../../components/rota/grid/gridToast";
 import { shiftLocalDate } from "../../utils/rota/grid";
 import { getRotaServerSideProps } from "../../utils/rota/serverGuard";
 
@@ -76,9 +77,14 @@ function RotaPage({ user, me: serverMe }: Props) {
     [],
   );
   const openShift = useCallback(
-    (shift: RotaShift) =>
-      setEditor({ staffId: shift.staffId, date: shiftLocalDate(shift.startAt, state.timezone), shift }),
-    [state.timezone],
+    (shift: RotaShift) => {
+      if (!people.has(shift.staffId)) {
+        toastError("This person is no longer at this location");
+        return;
+      }
+      setEditor({ staffId: shift.staffId, date: shiftLocalDate(shift.startAt, state.timezone), shift });
+    },
+    [state.timezone, people],
   );
   const onShiftDrop = useShiftDrop({ locationId, from: state.from, to: state.to, timezone: state.timezone });
   const editorPerson = editor ? people.get(editor.staffId) : undefined;
@@ -135,6 +141,11 @@ function RotaPage({ user, me: serverMe }: Props) {
             }
           />
 
+          {editable && state.view === "week" && (
+            <p className="border-b border-line px-5 py-2 text-xs text-fg-muted">
+              Tip: focus a shift and press M to move it with the arrow keys.
+            </p>
+          )}
           {canEdit && state.location?.isArchived && (
             <div className="border-b border-line px-5 py-2 text-xs text-fg-muted">
               This location is archived, so its rota is read-only.

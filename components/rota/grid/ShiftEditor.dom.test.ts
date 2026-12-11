@@ -190,4 +190,48 @@ describe("ShiftEditor", () => {
     expect(mocks.del).toHaveBeenCalledWith({ id: "s1" });
     expect(onClose).toHaveBeenCalled();
   });
+
+  it("is a labelled modal dialog and focuses the Start input on open", () => {
+    render();
+    const dialog = q<HTMLElement>('[role="dialog"]')!;
+    expect(dialog.getAttribute("aria-modal")).toBe("true");
+    const title = document.getElementById(dialog.getAttribute("aria-labelledby")!)!;
+    expect(title.textContent).toBe("Add shift");
+    expect(document.activeElement).toBe(q("#shift-start"));
+  });
+
+  it("Escape closes the editor, but not while a save is pending", () => {
+    render();
+    act(() => document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })));
+    expect(onClose).toHaveBeenCalledTimes(1);
+    onClose.mockClear();
+    mocks.pending = true;
+    render();
+    act(() => document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })));
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it("returns focus to the opener when it unmounts", () => {
+    const opener = document.createElement("button");
+    document.body.appendChild(opener);
+    opener.focus();
+    render();
+    expect(document.activeElement).toBe(q("#shift-start"));
+    act(() => root.render(React.createElement("div")));
+    expect(document.activeElement).toBe(opener);
+    opener.remove();
+  });
+
+  it("locks the times of a shift of 24 hours or longer and does not resend them", async () => {
+    render({ shift: existing({ startAt: "2026-12-07T02:00:00.000Z", endAt: "2026-12-08T02:00:00.000Z" }) });
+    expect(q<HTMLInputElement>("#shift-start")!.disabled).toBe(true);
+    expect(q<HTMLInputElement>("#shift-end")!.disabled).toBe(true);
+    expect(document.body.textContent).toContain("24 hours or longer");
+    setValue(q("#shift-note")!, "changed");
+    await save();
+    const body = (mocks.update.mock.calls[0] as any[])[0].body;
+    expect(body.startAt).toBeUndefined();
+    expect(body.endAt).toBeUndefined();
+    expect(body.note).toBe("changed");
+  });
 });

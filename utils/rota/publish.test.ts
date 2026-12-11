@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { RotaShift } from "../../models/rota.model";
-import { draftSummary, publishPrompt } from "./publish";
+import { copyWeekPrompt, draftSummary, publishPrompt } from "./publish";
 
 const TZ = "Asia/Bangkok";
 const s = (id: string, staffId: string, startAt: string, published = false) =>
@@ -33,5 +33,13 @@ describe("publishPrompt", () => {
     expect(publishPrompt(3, 2)).toBe("Publish 3 shifts and email 2 people?");
     expect(publishPrompt(1, 1)).toBe("Publish 1 shift and email 1 person?");
     expect(publishPrompt(2, 1)).toBe("Publish 2 shifts and email 1 person?");
+  });
+});
+
+describe("copyWeekPrompt", () => {
+  it("names the source and target weeks", () => {
+    expect(copyWeekPrompt("2026-12-07")).toBe("Copy shifts from 30 Nov – 6 Dec into 7 – 13 Dec?");
+    expect(copyWeekPrompt("2026-12-14")).toBe("Copy shifts from 7 – 13 Dec into 14 – 20 Dec?");
+    expect(copyWeekPrompt("2027-01-04")).toBe("Copy shifts from 28 Dec – 3 Jan into 4 – 10 Jan?");
   });
 });

@@ -4,6 +4,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { CalendarEntry, RotaJobRole, RotaShift, StaffListItem } from "../../../models";
 import RotaGrid from "./RotaGrid";
+import ShiftCard from "./ShiftCard";
 
 // react 18.3 exports `act`, but @types/react 18.2 does not declare it yet.
 const { act } = React as unknown as { act: (cb: () => unknown) => void };
@@ -242,5 +243,40 @@ describe("RotaGrid", () => {
     expect(container.querySelector("[aria-roledescription]")).toBeNull();
     render({ canEdit: false, onShiftClick: vi.fn(), onShiftDrop: vi.fn() });
     expect(container.querySelector("[aria-roledescription]")).toBeNull();
+  });
+
+  describe("ShiftCard keys while a keyboard drag runs", () => {
+    const press = (dragging: boolean, key: string) => {
+      const onClick = vi.fn();
+      const reachedDocument = vi.fn();
+      act(() =>
+        root.render(
+          React.createElement(ShiftCard, {
+            shift: shift({}), timezone: TZ, canEdit: true, onClick, dragging, dragProps: { onKeyDown: vi.fn() },
+          } as never),
+        ),
+      );
+      document.addEventListener("keydown", reachedDocument);
+      const ev = new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true });
+      act(() => (container.querySelector("[data-shift-id]") as HTMLElement).dispatchEvent(ev));
+      document.removeEventListener("keydown", reachedDocument);
+      return { onClick, reachedDocument, ev };
+    };
+
+    it("while dragging, Enter and Space neither open the editor nor stop the event", () => {
+      for (const key of ["Enter", " "]) {
+        const r = press(true, key);
+        expect(r.reachedDocument).toHaveBeenCalledTimes(1); // dnd-kit listens on document to drop
+        expect(r.ev.defaultPrevented).toBe(false);
+        expect(r.onClick).not.toHaveBeenCalled();
+      }
+    });
+
+    it("when not dragging, Enter opens the editor and the event is stopped", () => {
+      const r = press(false, "Enter");
+      expect(r.onClick).toHaveBeenCalledTimes(1);
+      expect(r.ev.defaultPrevented).toBe(true);
+      expect(r.reachedDocument).not.toHaveBeenCalled();
+    });
   });
 });

@@ -1,3 +1,4 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { useMemo } from "react";
 import Swal from "sweetalert2";
 import type { RotaShift } from "../../../models/rota.model";
@@ -20,6 +21,7 @@ export type PublishButtonProps = {
 
 export default function PublishButton({ locationId, from, to, timezone, shifts, busy }: PublishButtonProps) {
   const publish = usePublishRotaShifts();
+  const queryClient = useQueryClient();
   const drafts = useMemo(() => draftSummary(shifts, from, to, timezone), [shifts, from, to, timezone]);
 
   const run = async () => {
@@ -31,6 +33,13 @@ export default function PublishButton({ locationId, from, to, timezone, shifts, 
       confirmButtonText: "Publish",
     });
     if (!answer?.isConfirmed) return;
+    // Someone may have changed the rota while the confirm was open: re-count from the current cache.
+    const current = queryClient.getQueryData<RotaShift[]>(["rota", "shifts", { locationId, from, to }]) ?? shifts;
+    const now = draftSummary(current, from, to, timezone);
+    if (now.shifts !== drafts.shifts || now.people !== drafts.people) {
+      toastError("The rota changed while you were confirming. Check and publish again.");
+      return;
+    }
     try {
       const res = await publish.mutateAsync({ locationId, from, to });
       toastSuccess(`Published ${res.published} ${res.published === 1 ? "shift" : "shifts"}`);

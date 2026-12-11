@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { RotaShift } from "../../models/rota.model";
-import { applyMove, canDropOn, movedShiftTimes } from "./drag";
+import { applyMove, canDropOn, movedShiftTimes, revertMove } from "./drag";
 
 const shift = (over: Partial<RotaShift> = {}): RotaShift =>
   ({
@@ -78,5 +78,24 @@ describe("canDropOn", () => {
   });
   it("lets the server decide when the person's roles are unknown", () => {
     expect(canDropOn(shift({ jobRoleId: "r1" }), {})).toBe(true);
+  });
+});
+
+describe("revertMove", () => {
+  const orig = (id: string) => ({ id, staffId: "a", startAt: "2026-12-07T01:00:00.000Z", endAt: "2026-12-07T09:00:00.000Z" });
+  const a = shift({ ...orig("a") });
+  const b = shift({ ...orig("b") });
+
+  it("puts one shift back and leaves another (still moved) shift alone", () => {
+    const moved = { staffId: "q", startAt: "2026-12-09T01:00:00.000Z", endAt: "2026-12-09T09:00:00.000Z" };
+    const cache = applyMove(applyMove([a, b], "a", moved), "b", { ...moved, staffId: "z" });
+    const out = revertMove(cache, orig("a"));
+    expect(out.find((x) => x.id === "a")).toMatchObject(orig("a"));
+    expect(out.find((x) => x.id === "b")).toMatchObject({ staffId: "z", startAt: moved.startAt });
+  });
+
+  it("returns the same array when the shift is gone", () => {
+    const input = [a];
+    expect(revertMove(input, orig("nope"))).toBe(input);
   });
 });
