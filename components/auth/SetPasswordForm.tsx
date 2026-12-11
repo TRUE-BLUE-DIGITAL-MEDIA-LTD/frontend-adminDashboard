@@ -134,7 +134,7 @@ export default function SetPasswordForm({ token }: { token: string | undefined }
           </p>
         )}
         <button type="submit" disabled={accept.isPending || expired} className={BUTTON}>
-          {accept.isPending ? "Saving…" : "Set password"}
+          {accept.isPending ? "Savingâ€¦" : "Set password"}
         </button>
       </form>
     </Shell>
