@@ -51,15 +51,21 @@ function RotaPage({ user, me: serverMe }: Props) {
     { keepPrevious: true },
   );
 
-  const go = (patch: Partial<Pick<typeof state, "locationId" | "view" | "date">>) =>
+  const go = (
+    patch: Partial<Pick<typeof state, "locationId" | "view" | "date">>,
+  ) =>
     router.replace(
-      { pathname: router.pathname, query: stateToQuery({ ...state, ...patch }) },
+      {
+        pathname: router.pathname,
+        query: stateToQuery({ ...state, ...patch }),
+      },
       undefined,
       { shallow: true },
     );
 
   const error = staff.error || shifts.error || leave.error;
   // Placeholder data keeps the previous period on screen while the next one loads.
+  const refreshing = shifts.isFetching || leave.isFetching;
   const loading = staff.isLoading || shifts.isLoading || leave.isLoading;
 
   return (
@@ -81,7 +87,10 @@ function RotaPage({ user, me: serverMe }: Props) {
           />
 
           {error && (
-            <div role="alert" className="flex items-center justify-between gap-3 px-5 py-3 text-sm text-rose-500">
+            <div
+              role="alert"
+              className="flex items-center justify-between gap-3 px-5 py-3 text-sm text-rose-500"
+            >
               <span>Could not load the rota. Please try again.</span>
               <button
                 type="button"
@@ -102,19 +111,26 @@ function RotaPage({ user, me: serverMe }: Props) {
               You are not assigned to any location yet.
             </div>
           ) : error ? null : loading ? (
-            <div className="px-5 py-10 text-center text-sm text-fg-muted">Loading rota…</div>
+            <div className="px-5 py-10 text-center text-sm text-fg-muted">
+              Loading rota…
+            </div>
           ) : (
-            <RotaGrid
-              days={state.days}
-              view={state.view}
-              today={state.today}
-              timezone={state.timezone}
-              staff={staff.data ?? []}
-              shifts={shifts.data ?? []}
-              leave={leave.data ?? []}
-              jobRoles={me?.jobRoles ?? []}
-              canEdit={canEdit}
-            />
+            <div
+              aria-busy={refreshing}
+              className={`transition-opacity ${refreshing ? "opacity-60" : ""}`}
+            >
+              <RotaGrid
+                days={state.days}
+                view={state.view}
+                today={state.today}
+                timezone={state.timezone}
+                staff={staff.data ?? []}
+                shifts={shifts.data ?? []}
+                leave={leave.data ?? []}
+                jobRoles={me?.jobRoles ?? []}
+                canEdit={canEdit}
+              />
+            </div>
           )}
         </div>
       </div>

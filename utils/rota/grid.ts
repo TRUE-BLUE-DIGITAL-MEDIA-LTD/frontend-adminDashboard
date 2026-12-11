@@ -92,3 +92,14 @@ export function groupShifts(
   }
   return out;
 }
+
+/**
+ * Previous grid data may stand in while the next period loads only inside the
+ * same location; another location's shifts must never render under new staff.
+ */
+export function keepPreviousFor(
+  prev: { locationId: string } | undefined,
+  next: { locationId: string },
+): boolean {
+  return !!prev && prev.locationId === next.locationId;
+}

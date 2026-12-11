@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { RotaLocation, RotaMe } from "../../../models/rota.model";
-import { canManageLocation, parseGridState, rangeLabel, stepDate } from "./gridState";
+import { canManageLocation, keepPreviousFor, parseGridState, rangeLabel, stepDate } from "./gridState";
 
 const loc = (id: string, timezone: string): RotaLocation => ({
   id, name: id, timezone, isArchived: false, createAt: "", updateAt: "",
@@ -69,5 +69,18 @@ describe("canManageLocation", () => {
     expect(canManageLocation(mgr, "b")).toBe(false);
     expect(canManageLocation(me({}), "a")).toBe(false);
     expect(canManageLocation(null, "a")).toBe(false);
+  });
+});
+
+describe("keepPreviousFor", () => {
+  const q = (locationId: string, from: string) => ({ locationId, from, to: from });
+  it("keeps data across dates within the same location", () => {
+    expect(keepPreviousFor(q("a", "2026-12-07"), q("a", "2026-12-14"))).toBe(true);
+  });
+  it("drops data when the location changes", () => {
+    expect(keepPreviousFor(q("a", "2026-12-07"), q("b", "2026-12-07"))).toBe(false);
+  });
+  it("drops data when there is no previous query", () => {
+    expect(keepPreviousFor(undefined, q("a", "2026-12-07"))).toBe(false);
   });
 });

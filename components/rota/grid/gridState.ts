@@ -2,6 +2,8 @@ import moment from "moment-timezone";
 import type { RotaLocation, RotaMe } from "../../../models/rota.model";
 import { mondayOf, monthDays, weekDays } from "../../../utils/rota/grid";
 
+export { keepPreviousFor } from "../../../utils/rota/grid";
+
 export type GridView = "week" | "month";
 
 export type GridState = {

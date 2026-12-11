@@ -1,4 +1,5 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousFor } from "../utils/rota/grid";
 import {
   AcceptStaffInviteService,
   CreateRotaJobRoleService,
@@ -171,7 +172,10 @@ export function useRotaShifts(
   options: { keepPrevious?: boolean } = {},
 ) {
   return useQuery({
-    placeholderData: options.keepPrevious ? keepPreviousData : undefined,
+    placeholderData: options.keepPrevious
+      ? (prev, prevQuery) =>
+          keepPreviousFor(prevQuery?.queryKey[2] as { locationId: string } | undefined, input) ? prev : undefined
+      : undefined,
     queryKey: ["rota", "shifts", input],
     queryFn: () => GetRotaShiftsService(input),
     enabled: !!input.locationId && !!input.from && !!input.to,
@@ -245,7 +249,10 @@ export function useLeaveCalendar(
   options: { keepPrevious?: boolean } = {},
 ) {
   return useQuery({
-    placeholderData: options.keepPrevious ? keepPreviousData : undefined,
+    placeholderData: options.keepPrevious
+      ? (prev, prevQuery) =>
+          keepPreviousFor(prevQuery?.queryKey[3] as { locationId: string } | undefined, input) ? prev : undefined
+      : undefined,
     queryKey: ["rota", "leave", "calendar", input],
     queryFn: () => GetLeaveCalendarService(input),
     enabled: !!input.locationId && !!input.from && !!input.to,
