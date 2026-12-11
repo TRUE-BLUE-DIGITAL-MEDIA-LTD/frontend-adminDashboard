@@ -4,12 +4,12 @@ const base = { toast: true, position: "top-end" as const, showConfirmButton: fal
 
 /** Non-blocking error toast (server message). */
 export function toastError(text: string) {
-  Swal.fire({ ...base, icon: "error", title: text, timer: 5000, timerProgressBar: true });
+  Swal.fire({ ...base, icon: "error", titleText: text, timer: 5000, timerProgressBar: true });
 }
 
 /** Non-blocking info toast, e.g. "Copied 5, skipped 1". */
 export function toastSuccess(text: string) {
-  Swal.fire({ ...base, icon: "success", title: text, timer: 3500, timerProgressBar: true });
+  Swal.fire({ ...base, icon: "success", titleText: text, timer: 3500, timerProgressBar: true });
 }
 
 /** Server warnings after a save: listed, never blocking. */

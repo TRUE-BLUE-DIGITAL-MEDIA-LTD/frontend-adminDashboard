@@ -87,7 +87,7 @@ export default function ShiftEditor({ locationId, timezone, person, date, shift,
     startRef.current?.focus();
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape" || busyRef.current) return;
-      if (document.querySelector(".swal2-container")) return; // a confirm dialog owns Escape
+      if (document.querySelector(".swal2-popup:not(.swal2-toast)")) return; // a modal alert owns Escape; toasts do not
       closeRef.current();
     };
     document.addEventListener("keydown", onKey);

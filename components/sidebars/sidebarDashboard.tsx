@@ -2,7 +2,7 @@ import { useRouter } from "next/router";
 import { forwardRef, useMemo } from "react";
 import { MenuSidebar, menusSidebar } from "../../data/menus";
 import { Partner, User } from "../../models";
-import { useRotaMe } from "../../react-query/rota";
+import { usePendingLeave, useRotaMe } from "../../react-query/rota";
 import SidbarList from "./SidbarList";
 
 function isMenuVisible(
@@ -106,11 +106,20 @@ const SidebarDashboard = forwardRef<
 >(({ user }, ref) => {
   const router = useRouter();
   const pathname = router.pathname;
-  // Staff and admins already know their answer; only the others need /rota/me.
+  // Admins already know their answer; everyone else needs /rota/me (also for the leave count).
   const rotaMe = useRotaMe({
-    enabled: user.role !== "staff" && user.role !== "admin",
+    enabled: user.role !== "admin",
   });
   const hasRotaProfile = !!rotaMe.data?.profile;
+  const canDecideLeave =
+    user.role === "admin" ||
+    (!!rotaMe.data &&
+      (rotaMe.data.isRotaAdmin ||
+        rotaMe.data.level === "manager" ||
+        rotaMe.data.level === "admin"));
+  // Same query (and key) as the Rota tabs, so it is fetched once.
+  const pending = usePendingLeave({ enabled: canDecideLeave });
+  const pendingCount = canDecideLeave ? (pending.data?.length ?? 0) : 0;
 
   const visibleMenus = useMemo(
     () =>
@@ -138,6 +147,7 @@ const SidebarDashboard = forwardRef<
             key={list.url}
             list={list as MenuSidebar}
             isSelect={currentMenuIndex === index}
+            badge={list.title === "Rota" ? pendingCount : undefined}
           />
         );
       })}

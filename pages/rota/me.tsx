@@ -5,6 +5,7 @@ import RotaTabs from "../../components/rota/RotaTabs";
 import BalanceCard from "../../components/rota/me/BalanceCard";
 import MyLeaveList from "../../components/rota/me/MyLeaveList";
 import RequestHolidayForm from "../../components/rota/me/RequestHolidayForm";
+import YearSwitch from "../../components/rota/me/YearSwitch";
 import UpcomingShifts from "../../components/rota/me/UpcomingShifts";
 import { utcToday } from "../../components/rota/me/me.logic";
 import { useOwnShifts } from "../../components/rota/me/useOwnShifts";
@@ -23,10 +24,18 @@ function MePage({ user, me: serverMe }: Props) {
   const me = meQuery.data ?? serverMe;
   const profile = me?.profile ?? null;
   const locations = (me?.locations ?? []).filter((l) => !profile || profile.locationIds.includes(l.id));
-  const year = new Date().getUTCFullYear();
+  const thisYear = new Date().getUTCFullYear();
+  const [year, setYear] = useState(thisYear);
 
   const own = useOwnShifts(locations, profile?.id);
-  const mine = useMyLeave(year);
+  // Leave is listed per UTC year; next year is fetched too so a January request is never hidden.
+  const thisYearLeave = useMyLeave(thisYear);
+  const nextYearLeave = useMyLeave(thisYear + 1);
+  const mine = year === thisYear ? thisYearLeave : nextYearLeave;
+  const counts = {
+    [thisYear]: thisYearLeave.data?.records.length ?? 0,
+    [thisYear + 1]: nextYearLeave.data?.records.length ?? 0,
+  };
   const cancel = useCancelLeave();
   const [requesting, setRequesting] = useState(false);
   const [cancellingId, setCancellingId] = useState<string | null>(null);
@@ -75,6 +84,7 @@ function MePage({ user, me: serverMe }: Props) {
               error={own.error}
               onRetry={own.refetch}
             />
+            <YearSwitch years={[thisYear, thisYear + 1]} value={year} counts={counts} onChange={setYear} />
             <BalanceCard balance={mine.data?.balance} year={year} />
             <button type="button" className={`${primaryBtn} min-h-[44px] w-full`} onClick={() => setRequesting(true)}>
               Request holiday
@@ -94,6 +104,7 @@ function MePage({ user, me: serverMe }: Props) {
                 <MyLeaveList
                   records={mine.data?.records ?? []}
                   todayIso={todayIso}
+                  year={year}
                   onCancel={onCancel}
                   cancellingId={cancellingId}
                 />

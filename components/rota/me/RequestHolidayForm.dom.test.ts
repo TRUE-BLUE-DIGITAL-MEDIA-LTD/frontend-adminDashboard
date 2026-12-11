@@ -153,7 +153,7 @@ const rec = (p: Partial<RotaLeave>): RotaLeave =>
 describe("MyLeaveList", () => {
   const render = async (records: RotaLeave[]) =>
     asyncAct(async () => {
-      root.render(React.createElement(MyLeaveList, { records, todayIso: "2026-12-11", onCancel: vi.fn(), cancellingId: null }));
+      root.render(React.createElement(MyLeaveList, { records, todayIso: "2026-12-11", year: 2026, onCancel: vi.fn(), cancellingId: null }));
     });
 
   it("offers Cancel for a requested item and not for a denied one", async () => {

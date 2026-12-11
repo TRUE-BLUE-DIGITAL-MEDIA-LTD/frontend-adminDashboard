@@ -211,6 +211,27 @@ describe("ShiftEditor", () => {
     expect(onClose).not.toHaveBeenCalled();
   });
 
+  it("Escape still closes the editor while a toast shows, but not under a modal alert", () => {
+    const esc = () => act(() => document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })));
+    const toast = document.createElement("div");
+    toast.className = "swal2-container swal2-top-end";
+    toast.innerHTML = '<div class="swal2-popup swal2-toast"></div>';
+    document.body.appendChild(toast);
+    render();
+    esc();
+    expect(onClose).toHaveBeenCalledTimes(1);
+    toast.remove();
+    onClose.mockClear();
+
+    const modal = document.createElement("div");
+    modal.className = "swal2-container swal2-center";
+    modal.innerHTML = '<div class="swal2-popup"></div>';
+    document.body.appendChild(modal);
+    esc();
+    expect(onClose).not.toHaveBeenCalled();
+    modal.remove();
+  });
+
   it("returns focus to the opener when it unmounts", () => {
     const opener = document.createElement("button");
     document.body.appendChild(opener);

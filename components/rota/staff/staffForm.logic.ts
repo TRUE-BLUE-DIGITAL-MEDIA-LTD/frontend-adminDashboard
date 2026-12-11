@@ -195,10 +195,13 @@ export function buildUpdatePayload(
   initial: StaffFormValues,
   v: StaffFormValues,
   isAdmin: boolean,
+  /** Ids still offered in the form; archived ids held by the person are dropped from a changed list. */
+  active?: { jobRoleIds: string[]; locationIds: string[] },
 ): UpdateStaffBody {
   const body: UpdateStaffBody = {};
+  const keep = (ids: string[], allowed?: string[]) => (allowed ? ids.filter((id) => allowed.includes(id)) : ids);
 
-  if (!sameSet(initial.jobRoleIds, v.jobRoleIds)) body.jobRoleIds = v.jobRoleIds;
+  if (!sameSet(initial.jobRoleIds, v.jobRoleIds)) body.jobRoleIds = keep(v.jobRoleIds, active?.jobRoleIds);
   if (initial.defaultJobRoleId !== v.defaultJobRoleId) {
     body.defaultJobRoleId = v.defaultJobRoleId || null;
   }
@@ -208,9 +211,9 @@ export function buildUpdatePayload(
   if (!isAdmin) return body;
 
   if (initial.level !== v.level) body.level = v.level;
-  if (!sameSet(initial.locationIds, v.locationIds)) body.locationIds = v.locationIds;
+  if (!sameSet(initial.locationIds, v.locationIds)) body.locationIds = keep(v.locationIds, active?.locationIds);
   if (!sameSet(initial.managedLocationIds, v.managedLocationIds)) {
-    body.managedLocationIds = v.managedLocationIds;
+    body.managedLocationIds = keep(v.managedLocationIds, active?.locationIds);
   }
   if (initial.allowance.trim() !== v.allowance.trim()) {
     const a = parseAllowance(v.allowance);
@@ -222,4 +225,14 @@ export function buildUpdatePayload(
   if (initial.startDate !== v.startDate) body.startDate = v.startDate || null;
   if (initial.finalDate !== v.finalDate) body.finalDate = v.finalDate || null;
   return body;
+}
+
+/** The server refuses a manager editing themself or an admin-level person, so the table does not offer it. */
+export function canEditStaff(
+  profile: { id: string; level: string },
+  isAdmin: boolean,
+  viewerProfileId: string | undefined,
+): boolean {
+  if (isAdmin) return true;
+  return profile.id !== viewerProfileId && profile.level !== "admin";
 }

@@ -15,6 +15,7 @@ import {
   canSubmitAdd,
   decideEnabled,
   describeShift,
+  describeShiftLabelled,
   exceedsRemaining,
   formatDate,
   formatLeaveRange,
@@ -229,6 +230,17 @@ describe("dates", () => {
     expect(describeShift(shift, "Asia/Bangkok")).toBe("Mon 14 Dec, 09:00–17:30");
     expect(describeShift(shift, "Not/AZone")).toBe("Mon 14 Dec, 02:00–10:30");
     expect(describeShift(shift)).toBe("Mon 14 Dec, 02:00–10:30");
+  });
+});
+
+describe("describeShiftLabelled", () => {
+  const shift = { startAt: "2026-12-14T02:00:00.000Z", endAt: "2026-12-14T10:30:00.000Z" } as RotaShift;
+  it("adds no label when the zone is known", () => {
+    expect(describeShiftLabelled(shift, "Asia/Bangkok")).toBe("Mon 14 Dec, 09:00–17:30");
+  });
+  it("labels the fallback to UTC when the zone is missing or invalid", () => {
+    expect(describeShiftLabelled(shift)).toBe("Mon 14 Dec, 02:00–10:30 (UTC)");
+    expect(describeShiftLabelled(shift, "Not/AZone")).toBe("Mon 14 Dec, 02:00–10:30 (UTC)");
   });
 });
 

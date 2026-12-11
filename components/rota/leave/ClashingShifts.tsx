@@ -1,5 +1,5 @@
 import type { RotaLocation, RotaShift, ShiftAction } from "../../../models";
-import { describeShift } from "./leave.logic";
+import { describeShiftLabelled } from "./leave.logic";
 
 type Props = {
   shifts: RotaShift[];
@@ -21,7 +21,7 @@ export default function ClashingShifts({ shifts, locations, value, onChange, nam
       </legend>
       <ul className="max-h-32 overflow-y-auto text-fg-muted">
         {shifts.map((s) => (
-          <li key={s.id}>{describeShift(s, tz.get(s.locationId))}</li>
+          <li key={s.id}>{describeShiftLabelled(s, tz.get(s.locationId))}</li>
         ))}
       </ul>
       <div className="flex flex-wrap gap-4">

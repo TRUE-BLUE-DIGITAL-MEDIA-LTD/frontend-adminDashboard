@@ -9,14 +9,16 @@ type Props = {
   records: RotaLeave[];
   /** The viewer's today, so Cancel matches what the server would allow. */
   todayIso: string;
+  /** The year shown, for the empty message. */
+  year: number;
   onCancel: (leave: RotaLeave) => void;
   cancellingId: string | null;
 };
 
-export default function MyLeaveList({ records, todayIso, onCancel, cancellingId }: Props) {
+export default function MyLeaveList({ records, todayIso, year, onCancel, cancellingId }: Props) {
   const months = groupLeaveByMonth(records);
   if (months.length === 0) {
-    return <p className="rounded-2xl border border-line bg-panel p-4 text-sm text-fg-muted">No leave this year.</p>;
+    return <p className="rounded-2xl border border-line bg-panel p-4 text-sm text-fg-muted">No leave in {year}.</p>;
   }
   return (
     <div className="flex flex-col gap-4">

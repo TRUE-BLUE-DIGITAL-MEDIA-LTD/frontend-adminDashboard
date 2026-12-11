@@ -4,6 +4,7 @@ import {
   ALLOWANCE_ERROR,
   buildCreatePayload,
   buildUpdatePayload,
+  canEditStaff,
   initialValues,
   parseAllowance,
   setLevel,
@@ -169,5 +170,37 @@ describe("payloads", () => {
   it("returns an empty body when nothing changed", () => {
     const base = initialValues(item());
     expect(buildUpdatePayload(base, { ...base }, true)).toEqual({});
+  });
+  it("drops archived job roles from a changed list so the save is accepted", () => {
+    const base = { ...initialValues(item()), jobRoleIds: ["host"] };
+    const v = { ...base, jobRoleIds: ["host", "chef"] };
+    const body = buildUpdatePayload(base, v, true, { jobRoleIds: ["chef", "bar"], locationIds: ["l1"] });
+    expect(body.jobRoleIds).toEqual(["chef"]);
+  });
+  it("sends nothing when only archived ids are held and the list is untouched", () => {
+    const base = { ...initialValues(item()), jobRoleIds: ["host"] };
+    expect(buildUpdatePayload(base, { ...base }, true, { jobRoleIds: ["chef"], locationIds: ["l1"] })).toEqual({});
+  });
+  it("drops archived locations from changed location lists", () => {
+    const base = { ...initialValues(item()), locationIds: ["old"], managedLocationIds: [] };
+    const v = { ...base, locationIds: ["old", "l1"] };
+    const body = buildUpdatePayload(base, v, true, { jobRoleIds: [], locationIds: ["l1"] });
+    expect(body.locationIds).toEqual(["l1"]);
+  });
+});
+
+describe("canEditStaff", () => {
+  const p = (over: Partial<StaffListItem["profile"]>) => item(over).profile;
+  it("admins can edit anyone", () => {
+    expect(canEditStaff(p({ level: "admin" }), true, "p1")).toBe(true);
+    expect(canEditStaff(p({}), true, "p1")).toBe(true);
+  });
+  it("a manager cannot edit themself or an admin-level person", () => {
+    expect(canEditStaff(p({ id: "me", level: "manager" }), false, "me")).toBe(false);
+    expect(canEditStaff(p({ id: "x", level: "admin" }), false, "me")).toBe(false);
+  });
+  it("a manager can edit other non-admin people", () => {
+    expect(canEditStaff(p({ id: "x", level: "employee" }), false, "me")).toBe(true);
+    expect(canEditStaff(p({ id: "y", level: "manager" }), false, undefined)).toBe(true);
   });
 });

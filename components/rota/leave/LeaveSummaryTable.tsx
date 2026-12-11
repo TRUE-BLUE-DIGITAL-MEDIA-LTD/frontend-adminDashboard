@@ -53,7 +53,18 @@ export default function LeaveSummaryTable({ rows, overrides, year, isLoading, on
                 onClick={() => onSelect(row)}
                 className="cursor-pointer border-b border-line transition hover:bg-hover"
               >
-                <td className="px-5 py-3 font-medium text-fg">{vm.name}</td>
+                <td className="px-5 py-3 font-medium text-fg">
+                  <button
+                    type="button"
+                    className="rounded text-left font-medium text-fg hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-main-color"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onSelect(row);
+                    }}
+                  >
+                    {vm.name}
+                  </button>
+                </td>
                 <td data-col="allowance" className={`${num} text-fg-muted`}>
                   {vm.allowance === null ? (
                     <Link

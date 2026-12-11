@@ -118,6 +118,17 @@ describe("LeaveSummaryTable", () => {
     expect(onSelect).not.toHaveBeenCalled();
   });
 
+  it("makes the name a real button that opens the person exactly once", () => {
+    render();
+    const btn = container.querySelector('tr[data-staff="s1"] td button') as HTMLButtonElement;
+    expect(btn).not.toBeNull();
+    expect(btn.type).toBe("button");
+    expect(btn.textContent).toBe("Ann");
+    act(() => btn.click());
+    expect(onSelect).toHaveBeenCalledTimes(1);
+    expect(onSelect).toHaveBeenCalledWith(rows[0]);
+  });
+
   it("shows loading and empty states", () => {
     render({ isLoading: true });
     expect(container.querySelector('[aria-busy="true"]')).not.toBeNull();

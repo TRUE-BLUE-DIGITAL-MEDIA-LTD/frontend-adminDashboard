@@ -138,7 +138,10 @@ export default function StaffForm({ mode, item, isAdmin, locations, jobRoles, on
         await create.mutateAsync(buildCreatePayload(values));
         showRotaSuccess("Person added", values.email.trim());
       } else {
-        const body = buildUpdatePayload(initial, values, isAdmin);
+        const body = buildUpdatePayload(initial, values, isAdmin, {
+          jobRoleIds: jobRoles.map((r) => r.id),
+          locationIds: locations.map((l) => l.id),
+        });
         if (Object.keys(body).length > 0) {
           await update.mutateAsync({ id: item!.profile.id, body });
           showRotaSuccess("Saved");

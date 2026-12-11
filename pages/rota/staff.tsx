@@ -118,6 +118,7 @@ function StaffPage({ user, me: serverMe }: Props) {
               locations={locations.data ?? []}
               jobRoles={roles.data ?? []}
               isAdmin={isAdmin}
+              viewerProfileId={me?.profile?.id}
               isLoading={staff.isLoading}
               onEdit={(item) => setEditing({ mode: "edit", item })}
             />

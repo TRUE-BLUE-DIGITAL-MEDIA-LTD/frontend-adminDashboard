@@ -144,6 +144,20 @@ export function describeShift(shift: Pick<RotaShift, "startAt" | "endAt">, timez
   }
 }
 
+/** describeShift, with "(UTC)" appended when the location's zone is unknown and times fall back to UTC. */
+export function describeShiftLabelled(shift: Pick<RotaShift, "startAt" | "endAt">, timezone?: string): string {
+  let known = false;
+  if (timezone) {
+    try {
+      new Intl.DateTimeFormat("en-GB", { timeZone: timezone });
+      known = true;
+    } catch {
+      known = false;
+    }
+  }
+  return known ? describeShift(shift, timezone) : `${describeShift(shift)} (UTC)`;
+}
+
 // ---- Span validation shared by add and edit ----
 
 function spanErrors(v: Span): { startDate?: string; endDate?: string } {

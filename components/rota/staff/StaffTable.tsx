@@ -10,6 +10,7 @@ import type {
 import { useInviteRotaStaff } from "../../../react-query/rota";
 import { formatDays } from "../../../utils/rota/format";
 import { ghostBtn, showRotaError, showRotaSuccess } from "./notify";
+import { canEditStaff } from "./staffForm.logic";
 
 export function isFullItem(
   i: StaffListItem | ReducedStaffListItem,
@@ -48,6 +49,8 @@ type Props = {
   locations: RotaLocation[];
   jobRoles: RotaJobRole[];
   isAdmin: boolean;
+  /** The viewer's own staff profile id, if they have one. */
+  viewerProfileId?: string;
   isLoading: boolean;
   onEdit: (item: StaffListItem) => void;
 };
@@ -72,6 +75,7 @@ export default function StaffTable({
   locations,
   jobRoles,
   isAdmin,
+  viewerProfileId,
   isLoading,
   onEdit,
 }: Props) {
@@ -191,9 +195,11 @@ export default function StaffTable({
                               Send invite
                             </button>
                           )}
-                        <button type="button" className={ghostBtn} onClick={() => onEdit(item)}>
-                          Edit
-                        </button>
+                        {canEditStaff(item.profile, isAdmin, viewerProfileId) && (
+                          <button type="button" className={ghostBtn} onClick={() => onEdit(item)}>
+                            Edit
+                          </button>
+                        )}
                       </div>
                     </td>
                   </tr>
