@@ -1,8 +1,9 @@
 import { memo, type KeyboardEvent } from "react";
 import type { RotaJobRole, RotaShift } from "../../../models/rota.model";
-import { formatHours, initials, type RowModel } from "./gridModel";
+import { dayLabel, formatHours, initials, type RowModel } from "./gridModel";
 import LeaveBlock from "./LeaveBlock";
 import ShiftCard from "./ShiftCard";
+import { DraggableShiftCard, DropTd } from "./useShiftDrag";
 
 export type RotaRowProps = {
   row: RowModel;
@@ -11,6 +12,8 @@ export type RotaRowProps = {
   compact: boolean;
   canEdit: boolean;
   jobRoles: Record<string, RotaJobRole>;
+  /** Cells accept drops and cards can be dragged (needs a surrounding ShiftDndProvider). */
+  dnd?: boolean;
   onCellClick?: (staffId: string, date: string) => void;
   onShiftClick?: (shift: RotaShift) => void;
 };
@@ -44,7 +47,7 @@ function Avatar({ name, image }: { name: string; image: string }) {
 }
 
 function RotaRow({
-  row, today, timezone, compact, canEdit, jobRoles, onCellClick, onShiftClick,
+  row, today, timezone, compact, canEdit, jobRoles, dnd, onCellClick, onShiftClick,
 }: RotaRowProps) {
   return (
     <tr data-staff-row={row.staffId}>
@@ -69,24 +72,28 @@ function RotaRow({
       {row.cells.map((cell) => {
         const isToday = cell.date === today;
         const { full, am, pm } = cell.leave;
-        return (
-          <td
-            key={cell.date}
-            data-staff={row.staffId}
-            data-date={cell.date}
-            data-today={isToday ? "true" : undefined}
-            data-nonworking={cell.nonWorking ? "true" : undefined}
-            onClick={onCellClick ? () => onCellClick(row.staffId, cell.date) : undefined}
-            tabIndex={onCellClick ? 0 : undefined}
-            onKeyDown={onCellClick ? (e) => activate(e, () => onCellClick(row.staffId, cell.date)) : undefined}
-            className={`relative h-20 border-b border-l border-line p-1 align-top ${
-              isToday ? "bg-main-color/5" : ""
-            } ${
-              onCellClick
-                ? "cursor-pointer hover:bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-main-color"
-                : ""
-            }`}
-          >
+        const label = `${row.name}, ${dayLabel(cell.date)}`;
+        const tdProps = {
+          "data-staff": row.staffId,
+          "data-date": cell.date,
+          "data-today": isToday ? "true" : undefined,
+          "data-nonworking": cell.nonWorking ? "true" : undefined,
+          "aria-label": label,
+          onClick: onCellClick ? () => onCellClick(row.staffId, cell.date) : undefined,
+          tabIndex: onCellClick ? 0 : undefined,
+          onKeyDown: onCellClick
+            ? (e: KeyboardEvent<HTMLElement>) => activate(e, () => onCellClick(row.staffId, cell.date))
+            : undefined,
+          className: `relative h-20 border-b border-l border-line p-1 align-top ${
+            isToday ? "bg-main-color/5" : ""
+          } ${
+            onCellClick
+              ? "cursor-pointer hover:bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-main-color"
+              : ""
+          }`,
+        };
+        const content = (
+          <>
             {cell.nonWorking && <span aria-hidden="true" className={HATCH} />}
             <div className="relative flex h-full flex-col gap-1">
               {full && (
@@ -105,18 +112,47 @@ function RotaRow({
                   </div>
                 </div>
               )}
-              {cell.shifts.map((shift) => (
-                <ShiftCard
-                  key={shift.id}
-                  shift={shift}
-                  timezone={timezone}
-                  jobRole={shift.jobRoleId ? jobRoles[shift.jobRoleId] : undefined}
-                  compact={compact}
-                  canEdit={canEdit}
-                  onClick={onShiftClick}
-                />
-              ))}
+              {cell.shifts.map((shift) => {
+                const jobRole = shift.jobRoleId ? jobRoles[shift.jobRoleId] : undefined;
+                return dnd ? (
+                  <DraggableShiftCard
+                    key={shift.id}
+                    shift={shift}
+                    fromDate={cell.date}
+                    timezone={timezone}
+                    jobRole={jobRole}
+                    compact={compact}
+                    onClick={onShiftClick}
+                  />
+                ) : (
+                  <ShiftCard
+                    key={shift.id}
+                    shift={shift}
+                    timezone={timezone}
+                    jobRole={jobRole}
+                    compact={compact}
+                    canEdit={canEdit}
+                    onClick={onShiftClick}
+                  />
+                );
+              })}
             </div>
+          </>
+        );
+        return dnd ? (
+          <DropTd
+            key={cell.date}
+            staffId={row.staffId}
+            date={cell.date}
+            label={label}
+            jobRoleIds={row.jobRoleIds}
+            {...tdProps}
+          >
+            {content}
+          </DropTd>
+        ) : (
+          <td key={cell.date} {...tdProps}>
+            {content}
           </td>
         );
       })}

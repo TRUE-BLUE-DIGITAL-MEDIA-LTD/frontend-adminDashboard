@@ -3,6 +3,7 @@ import type { CalendarEntry, RotaJobRole, RotaShift } from "../../../models/rota
 import DayHeader from "./DayHeader";
 import { buildGridModel, formatHours, type GridStaffInput } from "./gridModel";
 import RotaRow from "./RotaRow";
+import { ShiftDndProvider, type ShiftDrop } from "./useShiftDrag";
 
 export type RotaGridProps = {
   /** YYYY-MM-DD, in order. */
@@ -19,11 +20,13 @@ export type RotaGridProps = {
   canEdit: boolean;
   onCellClick?: (staffId: string, date: string) => void;
   onShiftClick?: (shift: RotaShift) => void;
+  /** Drag and drop (week view, managers only); absent = no dragging. */
+  onShiftDrop?: (drop: ShiftDrop) => void;
 };
 
 /** Scrolls horizontally inside its own container; the sticky first column stays put. */
 export default function RotaGrid({
-  days, view, today, timezone, staff, shifts, leave, jobRoles, canEdit, onCellClick, onShiftClick,
+  days, view, today, timezone, staff, shifts, leave, jobRoles, canEdit, onCellClick, onShiftClick, onShiftDrop,
 }: RotaGridProps) {
   const model = useMemo(
     () => buildGridModel({ days, staff, shifts, leave, timezone, canEdit }),
@@ -38,12 +41,16 @@ export default function RotaGrid({
   const cellStable = useCallback((staffId: string, date: string) => cellRef.current?.(staffId, date), []);
   const shiftStable = useCallback((shift: RotaShift) => shiftRef.current?.(shift), []);
   const compact = view === "month";
+  const dnd = !!onShiftDrop && canEdit && view === "week";
+  const dropRef = useRef(onShiftDrop);
+  dropRef.current = onShiftDrop;
+  const dropStable = useCallback((d: ShiftDrop) => dropRef.current?.(d), []);
 
   if (model.rows.length === 0) {
     return <div className="px-5 py-10 text-center text-sm text-fg-muted">No staff at this location yet.</div>;
   }
 
-  return (
+  const grid = (
     <div data-testid="rota-grid" className="max-w-full overflow-x-auto">
       <table className="w-max min-w-full border-separate border-spacing-0 text-sm">
         <thead>
@@ -82,6 +89,7 @@ export default function RotaGrid({
               compact={compact}
               canEdit={canEdit}
               jobRoles={roleById}
+              dnd={dnd}
               onCellClick={onCellClick ? cellStable : undefined}
               onShiftClick={onShiftClick ? shiftStable : undefined}
             />
@@ -89,5 +97,13 @@ export default function RotaGrid({
         </tbody>
       </table>
     </div>
+  );
+
+  return dnd ? (
+    <ShiftDndProvider onDrop={dropStable} timezone={timezone} jobRoles={roleById}>
+      {grid}
+    </ShiftDndProvider>
+  ) : (
+    grid
   );
 }

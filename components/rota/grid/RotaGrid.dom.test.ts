@@ -219,4 +219,28 @@ describe("RotaGrid", () => {
     render();
     expect(cell("a", "2026-12-07").hasAttribute("tabindex")).toBe(false);
   });
+
+  it("labels every cell with the person and the date", () => {
+    render();
+    expect(cell("a", "2026-12-07").getAttribute("aria-label")).toBe("Ann Lee, Monday 7 Dec");
+    expect(cell("b", "2026-12-13").getAttribute("aria-label")).toBe("Bo Ray, Sunday 13 Dec");
+  });
+
+  it("with dragging on, a click still opens the editor and the card exposes drag semantics", () => {
+    const onShiftClick = vi.fn();
+    const onShiftDrop = vi.fn();
+    render({ canEdit: true, onShiftClick, onShiftDrop, onCellClick: vi.fn() });
+    const card = container.querySelector('[data-testid="shift-s1"]') as HTMLElement;
+    expect(card.getAttribute("aria-roledescription")).toBe("draggable shift");
+    act(() => card.click());
+    expect(onShiftClick).toHaveBeenCalledTimes(1);
+    expect(onShiftDrop).not.toHaveBeenCalled();
+  });
+
+  it("month view and read-only grids have no drag semantics", () => {
+    render({ canEdit: true, onShiftClick: vi.fn(), onShiftDrop: vi.fn(), view: "month" });
+    expect(container.querySelector("[aria-roledescription]")).toBeNull();
+    render({ canEdit: false, onShiftClick: vi.fn(), onShiftDrop: vi.fn() });
+    expect(container.querySelector("[aria-roledescription]")).toBeNull();
+  });
 });

@@ -27,6 +27,9 @@ export type RowModel = {
   name: string;
   image: string;
   sortOrder: number;
+  /** Roles the person may work (manager shape only); drives drop refusal. */
+  jobRoleIds?: string[];
+  defaultJobRoleId: string | null;
   totalHours: number;
   shiftCount: number;
   cells: CellModel[];
@@ -42,6 +45,17 @@ export type GridModel = {
 export function formatHours(hours: number): string {
   const rounded = Math.round(hours * 100) / 100;
   return `${rounded}h`;
+}
+
+const dayLabels = new Map<string, string>();
+/** "Monday 7 Dec" (cached; dates are plain calendar days). */
+export function dayLabel(date: string): string {
+  let v = dayLabels.get(date);
+  if (!v) {
+    v = moment.utc(date, "YYYY-MM-DD", true).format("dddd D MMM");
+    dayLabels.set(date, v);
+  }
+  return v;
 }
 
 export function initials(name: string): string {
@@ -109,6 +123,8 @@ export function buildGridModel(args: {
         name: s.user.name,
         image: s.user.image,
         sortOrder: s.profile.sortOrder,
+        jobRoleIds: "jobRoleIds" in s.profile ? s.profile.jobRoleIds : undefined,
+        defaultJobRoleId: s.profile.defaultJobRoleId,
         totalHours,
         shiftCount,
         cells,

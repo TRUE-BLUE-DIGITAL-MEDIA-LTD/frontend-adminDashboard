@@ -12,9 +12,16 @@ export type ShiftCardProps = {
   /** Managers may see drafts; only they get the "Draft" tag. */
   canEdit: boolean;
   onClick?: (shift: RotaShift) => void;
+  /** Drag wiring from useDraggable (node ref + attributes/listeners); absent when dragging is off. */
+  dragRef?: (el: HTMLElement | null) => void;
+  dragProps?: Record<string, unknown>;
+  /** This card is the one being dragged: dim it and ignore activation keys/clicks. */
+  dragging?: boolean;
 };
 
-export default function ShiftCard({ shift, timezone, jobRole, compact, canEdit, onClick }: ShiftCardProps) {
+export default function ShiftCard({
+  shift, timezone, jobRole, compact, canEdit, onClick, dragRef, dragProps, dragging,
+}: ShiftCardProps) {
   const draft = canEdit && !shift.published;
   const body = (
     <>
@@ -39,7 +46,7 @@ export default function ShiftCard({ shift, timezone, jobRole, compact, canEdit, 
   );
   const className = `flex w-full flex-col items-start rounded-md border border-line border-l-4 bg-panel-raised px-1.5 py-1 text-left ${
     compact ? "text-[10px]" : "text-xs"
-  } ${draft ? "opacity-60" : ""} ${
+  } ${draft ? "opacity-60" : ""} ${dragging ? "opacity-30" : ""} ${dragProps ? "select-none" : ""} ${
     onClick
       ? "cursor-pointer hover:bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-main-color"
       : ""
@@ -47,24 +54,29 @@ export default function ShiftCard({ shift, timezone, jobRole, compact, canEdit, 
   // The role colour comes from data, so it is the one allowed inline colour.
   const style = jobRole ? { borderLeftColor: jobRole.colour } : undefined;
 
-  // Same element type either way so a later drag handle / state change never remounts the card.
+  const dragKeyDown = dragProps?.onKeyDown as ((e: KeyboardEvent<HTMLDivElement>) => void) | undefined;
   const interactive = onClick
     ? {
         role: "button" as const,
         tabIndex: 0,
         onClick: (e: MouseEvent<HTMLDivElement>) => {
           e.stopPropagation();
-          onClick(shift);
-        },
-        onKeyDown: (e: KeyboardEvent<HTMLDivElement>) => {
-          if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault();
-            e.stopPropagation();
-            onClick(shift);
-          }
+          if (!dragging) onClick(shift);
         },
       }
     : {};
+  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (onClick && (e.key === "Enter" || e.key === " ")) {
+      e.preventDefault();
+      e.stopPropagation();
+      // While a keyboard drag is running these keys drop the card instead of opening the editor.
+      if (!dragging) onClick(shift);
+      return;
+    }
+    dragKeyDown?.(e);
+  };
+
+  // Same element type either way so a later drag handle / state change never remounts the card.
   return (
     <div
       data-testid={`shift-${shift.id}`}
@@ -72,7 +84,10 @@ export default function ShiftCard({ shift, timezone, jobRole, compact, canEdit, 
       data-staff={shift.staffId}
       className={className}
       style={style}
+      ref={dragRef}
+      {...dragProps}
       {...interactive}
+      onKeyDown={onClick || dragKeyDown ? onKeyDown : undefined}
     >
       {body}
     </div>

@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { RotaLocation } from "../../../models/rota.model";
 import { ghostBtn } from "../staff/notify";
 import { rangeLabel, type GridView } from "./gridState";
@@ -13,6 +14,8 @@ export type RotaToolbarProps = {
   onPrev: () => void;
   onNext: () => void;
   onToday: () => void;
+  /** Manager actions (copy week, publish); shown after the period label. */
+  actions?: ReactNode;
 };
 
 export default function RotaToolbar(p: RotaToolbarProps) {
@@ -54,6 +57,7 @@ export default function RotaToolbar(p: RotaToolbarProps) {
         <span className="min-w-[10rem] text-sm font-semibold text-fg" aria-live="polite">
           {rangeLabel(p.view, p.from, p.to)}
         </span>
+        {p.actions}
       </div>
     </header>
   );

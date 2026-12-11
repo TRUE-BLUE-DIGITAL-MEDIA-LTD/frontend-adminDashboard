@@ -1,8 +1,12 @@
 import { useRouter } from "next/router";
-import { useMemo } from "react";
+import { useCallback, useMemo, useState } from "react";
 import RotaTabs from "../../components/rota/RotaTabs";
+import CopyWeekButton from "../../components/rota/grid/CopyWeekButton";
+import PublishButton from "../../components/rota/grid/PublishButton";
 import RotaGrid from "../../components/rota/grid/RotaGrid";
 import RotaToolbar from "../../components/rota/grid/RotaToolbar";
+import ShiftEditor, { type EditorPerson } from "../../components/rota/grid/ShiftEditor";
+import { useShiftDrop } from "../../components/rota/grid/useShiftDrag";
 import {
   canManageLocation,
   parseGridState,
@@ -12,13 +16,14 @@ import {
 } from "../../components/rota/grid/gridState";
 import { ghostBtn } from "../../components/rota/staff/notify";
 import DashboardLayout from "../../layouts/dashboardLayout";
-import type { RotaMe, User } from "../../models";
+import type { RotaMe, RotaShift, User } from "../../models";
 import {
   useLeaveCalendar,
   useRotaMe,
   useRotaShifts,
   useRotaStaff,
 } from "../../react-query/rota";
+import { shiftLocalDate } from "../../utils/rota/grid";
 import { getRotaServerSideProps } from "../../utils/rota/serverGuard";
 
 export const getServerSideProps = getRotaServerSideProps("any");
@@ -50,6 +55,33 @@ function RotaPage({ user, me: serverMe }: Props) {
     { locationId, from: state.from, to: state.to },
     { keepPrevious: true },
   );
+
+  // Editing: managers of a non-archived location only (an archived location is read-only).
+  const editable = canEdit && !!state.locationId && !state.location?.isArchived;
+  const [editor, setEditor] = useState<{ staffId: string; date: string; shift: RotaShift | null } | null>(null);
+  const people = useMemo(() => {
+    const map = new Map<string, EditorPerson>();
+    for (const item of staff.data ?? []) {
+      map.set(item.profile.id, {
+        id: item.profile.id,
+        name: item.user.name,
+        jobRoleIds: "jobRoleIds" in item.profile ? item.profile.jobRoleIds : [],
+        defaultJobRoleId: item.profile.defaultJobRoleId,
+      });
+    }
+    return map;
+  }, [staff.data]);
+  const openCell = useCallback(
+    (staffId: string, date: string) => setEditor({ staffId, date, shift: null }),
+    [],
+  );
+  const openShift = useCallback(
+    (shift: RotaShift) =>
+      setEditor({ staffId: shift.staffId, date: shiftLocalDate(shift.startAt, state.timezone), shift }),
+    [state.timezone],
+  );
+  const onShiftDrop = useShiftDrop({ locationId, from: state.from, to: state.to, timezone: state.timezone });
+  const editorPerson = editor ? people.get(editor.staffId) : undefined;
 
   const go = (
     patch: Partial<Pick<typeof state, "locationId" | "view" | "date">>,
@@ -84,7 +116,30 @@ function RotaPage({ user, me: serverMe }: Props) {
             onPrev={() => go({ date: stepDate(state.date, state.view, -1) })}
             onNext={() => go({ date: stepDate(state.date, state.view, 1) })}
             onToday={() => go({ date: state.today })}
+            actions={
+              editable ? (
+                <>
+                  {state.view === "week" && (
+                    <CopyWeekButton locationId={locationId} weekStart={state.from} />
+                  )}
+                  <PublishButton
+                    locationId={locationId}
+                    from={state.from}
+                    to={state.to}
+                    timezone={state.timezone}
+                    shifts={shifts.data ?? []}
+                    busy={shifts.isPlaceholderData || shifts.isFetching}
+                  />
+                </>
+              ) : undefined
+            }
           />
+
+          {canEdit && state.location?.isArchived && (
+            <div className="border-b border-line px-5 py-2 text-xs text-fg-muted">
+              This location is archived, so its rota is read-only.
+            </div>
+          )}
 
           {error && (
             <div
@@ -129,11 +184,26 @@ function RotaPage({ user, me: serverMe }: Props) {
                 leave={leave.data ?? []}
                 jobRoles={me?.jobRoles ?? []}
                 canEdit={canEdit}
+                onCellClick={editable ? openCell : undefined}
+                onShiftClick={editable ? openShift : undefined}
+                onShiftDrop={editable && state.view === "week" ? onShiftDrop : undefined}
               />
             </div>
           )}
         </div>
       </div>
+      {editor && editorPerson && (
+        <ShiftEditor
+          key={editor.shift?.id ?? `${editor.staffId}|${editor.date}`}
+          locationId={locationId}
+          timezone={state.timezone}
+          person={editorPerson}
+          date={editor.date}
+          shift={editor.shift}
+          jobRoles={me?.jobRoles ?? []}
+          onClose={() => setEditor(null)}
+        />
+      )}
     </DashboardLayout>
   );
 }
