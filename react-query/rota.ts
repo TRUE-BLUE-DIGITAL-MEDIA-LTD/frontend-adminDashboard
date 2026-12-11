@@ -151,9 +151,12 @@ export function useInviteRotaStaff() {
 }
 
 export function useAcceptStaffInvite() {
-  return useRotaMutation("accept-invite", (d: InputAcceptStaffInviteService) =>
-    AcceptStaffInviteService(d),
-  );
+  // Public flow: no session, so nothing in ["rota"] to refresh.
+  return useMutation({
+    mutationKey: ["rota", "accept-invite"],
+    mutationFn: (d: InputAcceptStaffInviteService) =>
+      AcceptStaffInviteService(d),
+  });
 }
 
 // ---- Shifts ----
@@ -162,7 +165,7 @@ export function useRotaShifts(input: InputGetRotaShiftsService) {
   return useQuery({
     queryKey: ["rota", "shifts", input],
     queryFn: () => GetRotaShiftsService(input),
-    enabled: !!input.locationId,
+    enabled: !!input.locationId && !!input.from && !!input.to,
   });
 }
 
@@ -232,7 +235,7 @@ export function useLeaveCalendar(input: InputGetLeaveCalendarService) {
   return useQuery({
     queryKey: ["rota", "leave", "calendar", input],
     queryFn: () => GetLeaveCalendarService(input),
-    enabled: !!input.locationId,
+    enabled: !!input.locationId && !!input.from && !!input.to,
   });
 }
 

@@ -2,7 +2,7 @@ import type { LeaveType } from "../../models/rota.model";
 
 /** 0.5 -> "½", 25.5 -> "25½", 10 -> "10", null -> "–". */
 export function formatDays(n: number | null): string {
-  if (n === null || n === undefined) return "–";
+  if (n === null || n === undefined || !Number.isFinite(n)) return "–";
   const sign = n < 0 ? "-" : "";
   const abs = Math.abs(n);
   const whole = Math.floor(abs);
@@ -34,7 +34,12 @@ export function leaveTypeLabel(t: LeaveType | "off"): string {
 export function remainingTone(
   remaining: number | null,
 ): "ok" | "low" | "none" {
-  if (remaining === null || remaining === undefined) return "ok";
+  if (
+    remaining === null ||
+    remaining === undefined ||
+    !Number.isFinite(remaining)
+  )
+    return "ok";
   if (remaining <= 0) return "none";
   return remaining >= 4 ? "ok" : "low";
 }

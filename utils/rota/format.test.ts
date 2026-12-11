@@ -14,6 +14,11 @@ describe("formatDays", () => {
     expect(formatDays(0)).toBe("0");
     expect(formatDays(null)).toBe("–");
   });
+  it("shows a dash for non-finite values", () => {
+    expect(formatDays(NaN)).toBe("–");
+    expect(formatDays(Infinity)).toBe("–");
+    expect(formatDays(-Infinity)).toBe("–");
+  });
 });
 
 describe("leaveTypeLabel", () => {
@@ -31,6 +36,8 @@ describe("remainingTone", () => {
     expect(remainingTone(3.5)).toBe("low");
     expect(remainingTone(4)).toBe("ok");
     expect(remainingTone(null)).toBe("ok");
+    expect(remainingTone(NaN)).toBe("ok");
+    expect(remainingTone(Infinity)).toBe("ok");
   });
 });
 

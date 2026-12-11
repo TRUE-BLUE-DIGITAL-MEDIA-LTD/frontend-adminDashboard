@@ -69,7 +69,9 @@ export function localToIso(
   time: string,
   timezone: string,
 ): string {
-  return moment.tz(`${date} ${time}`, "YYYY-MM-DD HH:mm", timezone).toISOString();
+  const m = moment.tz(`${date} ${time}`, "YYYY-MM-DD HH:mm", true, timezone);
+  if (!m.isValid()) throw new Error("Invalid date or time");
+  return m.toISOString();
 }
 
 /** shifts bucketed as [staffId][localDate], each cell sorted by start time. */
