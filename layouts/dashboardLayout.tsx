@@ -8,7 +8,7 @@ import SidebarDashboard from "../components/sidebars/sidebarDashboard";
 import useClickOutside from "../hooks/useClickOutside";
 import { User } from "../models";
 import { useGetLatestAnnouncement, useGetUser } from "../react-query";
-import { staffLandingPath } from "../utils/rota/serverGuard";
+import { staffLandingPath } from "../utils/rota/access";
 
 export default function DashboardLayout({
   children,
@@ -30,7 +30,7 @@ export default function DashboardLayout({
     if (role !== "staff") return;
     const landing = staffLandingPath(router.pathname);
     if (landing) router.replace(landing);
-  }, [role, router]);
+  }, [role, router.pathname]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useClickOutside(divRef, () => {
     setTriggerSidebar(() => false);

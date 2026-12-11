@@ -12,6 +12,7 @@ import { Language, User } from "../models";
 import { toDomainOptions, useGetAllDomains } from "../react-query/domain";
 import { GetAllCategoriesByPartnerService } from "../services/admin/categories";
 import { GetUser } from "../services/admin/user";
+import { indexRedirectFor } from "../utils/rota/access";
 
 export type QueryFilterLandingPages = {
   categoryId?: string;
@@ -134,19 +135,9 @@ export const getServerSideProps: GetServerSideProps = async (
     const accessToken = cookies.access_token;
     const user = await GetUser({ access_token: accessToken });
 
-    if (user.TOTPenable === false) {
-      return {
-        redirect: {
-          permanent: false,
-          destination: "/auth/setup-totp",
-        },
-      };
-    }
-
-    if (user.role === "staff") {
-      return {
-        redirect: { permanent: false, destination: "/rota/me" },
-      };
+    const redirect = indexRedirectFor(user);
+    if (redirect) {
+      return { redirect: { permanent: false, ...redirect } };
     }
 
     return {

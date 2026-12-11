@@ -11,6 +11,7 @@ import { GetUser } from "../../services/admin/user";
 import TotpRequire from "../../components/auth/totp-require";
 import TawkMessengerReact from "@tawk.to/tawk-messenger-react";
 import ThemeToggle from "../../components/common/ThemeToggle";
+import { signInRedirectFor } from "../../utils/rota/access";
 
 function SignIn() {
   const router = useRouter();
@@ -227,7 +228,7 @@ export const getServerSideProps: GetServerSideProps = async (
     return {
       redirect: {
         permanent: false,
-        destination: "/",
+        ...signInRedirectFor(),
       },
     };
   } catch (err) {
