@@ -142,4 +142,81 @@ describe("RotaGrid", () => {
     render({ staff: [], shifts: [], leave: [] });
     expect(container.textContent).toContain("No staff");
   });
+
+  it("buckets a shift by the location's local date (Bangkok Dec 14, not Dec 13)", () => {
+    const wide = [...days, "2026-12-14"];
+    render({
+      days: wide,
+      shifts: [shift({ id: "late", startAt: "2026-12-13T18:30:00.000Z", endAt: "2026-12-14T02:30:00.000Z" })],
+    });
+    expect(cell("a", "2026-12-14").querySelector('[data-testid="shift-late"]')).not.toBeNull();
+    expect(cell("a", "2026-12-13").querySelector('[data-testid="shift-late"]')).toBeNull();
+  });
+
+  it("renders a lone pm leave in the second slot with an empty first slot", () => {
+    render({ shifts: [], leave: [{ staffId: "a", date: "2026-12-08", half: "pm", type: "holiday" }] });
+    const c = cell("a", "2026-12-08");
+    const slots = c.querySelectorAll("[data-slot]");
+    expect(slots).toHaveLength(2);
+    expect(slots[0].getAttribute("data-slot")).toBe("am");
+    expect(slots[0].textContent).toBe("");
+    expect(slots[1].querySelector('[data-half="pm"]')!.textContent).toContain("PM");
+    expect(slots[1].textContent).toContain("Holiday");
+  });
+
+  it("shows AM and PM text in week view for both halves; full day has none", () => {
+    render({
+      shifts: [],
+      leave: [
+        { staffId: "a", date: "2026-12-08", half: "am", type: "holiday" },
+        { staffId: "a", date: "2026-12-08", half: "pm", type: "sickness" },
+        { staffId: "b", date: "2026-12-09", half: "full", type: "holiday" },
+      ],
+      canEdit: true,
+    });
+    const t = cell("a", "2026-12-08").textContent!;
+    expect(t).toContain("AM");
+    expect(t).toContain("PM");
+    const full = cell("b", "2026-12-09");
+    expect(full.querySelector('[data-half="full"]')).not.toBeNull();
+    expect(full.textContent).not.toMatch(/AM|PM/);
+  });
+
+  it("ShiftCard root is the same element type with and without onClick", () => {
+    render();
+    const plain = container.querySelector('[data-testid="shift-s1"]') as HTMLElement;
+    expect(plain.tagName).toBe("DIV");
+    expect(plain.getAttribute("role")).toBeNull();
+    expect(plain.dataset.shiftId).toBe("s1");
+    expect(plain.dataset.staff).toBe("a");
+    act(() => root.unmount());
+    root = createRoot(container);
+    render({ onShiftClick: vi.fn() });
+    const live = container.querySelector('[data-testid="shift-s1"]') as HTMLElement;
+    expect(live.tagName).toBe("DIV");
+    expect(live.getAttribute("role")).toBe("button");
+    expect(live.tabIndex).toBe(0);
+  });
+
+  it("shift card and cell are keyboard activatable", () => {
+    const onCellClick = vi.fn();
+    const onShiftClick = vi.fn();
+    render({ canEdit: true, onCellClick, onShiftClick });
+    const key = (el: HTMLElement, k: string) =>
+      act(() => el.dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true })));
+    const card = container.querySelector('[data-testid="shift-s1"]') as HTMLElement;
+    key(card, "Enter");
+    key(card, " ");
+    expect(onShiftClick).toHaveBeenCalledTimes(2);
+    expect(onCellClick).not.toHaveBeenCalled(); // card key must not bubble to the cell
+    const c = cell("a", "2026-12-07");
+    expect(c.tabIndex).toBe(0);
+    key(c, "Enter");
+    expect(onCellClick).toHaveBeenCalledWith("a", "2026-12-07");
+  });
+
+  it("cells are not focusable without onCellClick", () => {
+    render();
+    expect(cell("a", "2026-12-07").hasAttribute("tabindex")).toBe(false);
+  });
 });

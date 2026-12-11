@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useCallback, useMemo, useRef } from "react";
 import type { CalendarEntry, RotaJobRole, RotaShift } from "../../../models/rota.model";
 import DayHeader from "./DayHeader";
 import { buildGridModel, formatHours, type GridStaffInput } from "./gridModel";
@@ -30,6 +30,13 @@ export default function RotaGrid({
     [days, staff, shifts, leave, timezone, canEdit],
   );
   const roleById = useMemo(() => Object.fromEntries(jobRoles.map((r) => [r.id, r])), [jobRoles]);
+  // Stable identities so memoised rows do not re-render when the parent re-creates handlers.
+  const cellRef = useRef(onCellClick);
+  const shiftRef = useRef(onShiftClick);
+  cellRef.current = onCellClick;
+  shiftRef.current = onShiftClick;
+  const cellStable = useCallback((staffId: string, date: string) => cellRef.current?.(staffId, date), []);
+  const shiftStable = useCallback((shift: RotaShift) => shiftRef.current?.(shift), []);
   const compact = view === "month";
 
   if (model.rows.length === 0) {
@@ -75,8 +82,8 @@ export default function RotaGrid({
               compact={compact}
               canEdit={canEdit}
               jobRoles={roleById}
-              onCellClick={onCellClick}
-              onShiftClick={onShiftClick}
+              onCellClick={onCellClick ? cellStable : undefined}
+              onShiftClick={onShiftClick ? shiftStable : undefined}
             />
           ))}
         </tbody>

@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   AcceptStaffInviteService,
   CreateRotaJobRoleService,
@@ -125,8 +125,13 @@ export function useUpdateRotaJobRole() {
 }
 
 /** locationId omitted = everyone the caller may see. */
-export function useRotaStaff(locationId?: string, includeArchived = false) {
+export function useRotaStaff(
+  locationId?: string,
+  includeArchived = false,
+  options: { enabled?: boolean } = {},
+) {
   return useQuery({
+    enabled: options.enabled ?? true,
     queryKey: ["rota", "staff", { locationId: locationId ?? null, includeArchived }],
     queryFn: () => GetRotaStaffService({ locationId, includeArchived }),
   });
@@ -161,8 +166,12 @@ export function useAcceptStaffInvite() {
 
 // ---- Shifts ----
 
-export function useRotaShifts(input: InputGetRotaShiftsService) {
+export function useRotaShifts(
+  input: InputGetRotaShiftsService,
+  options: { keepPrevious?: boolean } = {},
+) {
   return useQuery({
+    placeholderData: options.keepPrevious ? keepPreviousData : undefined,
     queryKey: ["rota", "shifts", input],
     queryFn: () => GetRotaShiftsService(input),
     enabled: !!input.locationId && !!input.from && !!input.to,
@@ -231,8 +240,12 @@ export function usePendingLeave(options: { enabled?: boolean } = {}) {
   });
 }
 
-export function useLeaveCalendar(input: InputGetLeaveCalendarService) {
+export function useLeaveCalendar(
+  input: InputGetLeaveCalendarService,
+  options: { keepPrevious?: boolean } = {},
+) {
   return useQuery({
+    placeholderData: options.keepPrevious ? keepPreviousData : undefined,
     queryKey: ["rota", "leave", "calendar", input],
     queryFn: () => GetLeaveCalendarService(input),
     enabled: !!input.locationId && !!input.from && !!input.to,

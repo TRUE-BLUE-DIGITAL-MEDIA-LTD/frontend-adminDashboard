@@ -39,9 +39,17 @@ function RotaPage({ user, me: serverMe }: Props) {
   const canEdit = canManageLocation(me, state.locationId);
   const locationId = state.locationId ?? "";
 
-  const staff = useRotaStaff(state.locationId ?? undefined);
-  const shifts = useRotaShifts({ locationId, from: state.from, to: state.to });
-  const leave = useLeaveCalendar({ locationId, from: state.from, to: state.to });
+  const staff = useRotaStaff(state.locationId ?? undefined, false, {
+    enabled: !!state.locationId,
+  });
+  const shifts = useRotaShifts(
+    { locationId, from: state.from, to: state.to },
+    { keepPrevious: true },
+  );
+  const leave = useLeaveCalendar(
+    { locationId, from: state.from, to: state.to },
+    { keepPrevious: true },
+  );
 
   const go = (patch: Partial<Pick<typeof state, "locationId" | "view" | "date">>) =>
     router.replace(
@@ -51,6 +59,7 @@ function RotaPage({ user, me: serverMe }: Props) {
     );
 
   const error = staff.error || shifts.error || leave.error;
+  // Placeholder data keeps the previous period on screen while the next one loads.
   const loading = staff.isLoading || shifts.isLoading || leave.isLoading;
 
   return (
@@ -92,7 +101,7 @@ function RotaPage({ user, me: serverMe }: Props) {
             <div className="px-5 py-10 text-center text-sm text-fg-muted">
               You are not assigned to any location yet.
             </div>
-          ) : loading ? (
+          ) : error ? null : loading ? (
             <div className="px-5 py-10 text-center text-sm text-fg-muted">Loading rota…</div>
           ) : (
             <RotaGrid

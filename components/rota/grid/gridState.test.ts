@@ -34,6 +34,10 @@ describe("parseGridState", () => {
     const s = parseGridState({ date: "2026-12-13", view: "month" }, locs, now);
     expect([s.from, s.to, s.days.length]).toEqual(["2026-12-01", "2026-12-31", 31]);
   });
+  it("February 2027 has 28 columns", () => {
+    const s = parseGridState({ date: "2027-02-10", view: "month" }, locs, now);
+    expect([s.from, s.to, s.days.length]).toEqual(["2027-02-01", "2027-02-28", 28]);
+  });
   it("copes with no locations and array query values", () => {
     const s = parseGridState({ location: ["lon", "bkk"] }, [], now);
     expect(s.locationId).toBeNull();

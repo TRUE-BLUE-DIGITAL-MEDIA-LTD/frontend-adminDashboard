@@ -61,6 +61,16 @@ describe("buildGridModel", () => {
     expect(m.dayHours["2026-12-07"]).toBe(0);
   });
 
+  it("buckets by the location's local date, not UTC or the browser zone", () => {
+    // 18:30Z is Dec 13 in UTC/London/LA but Dec 14 01:30 in Bangkok.
+    const late = shift({ id: "l", startAt: "2026-12-13T18:30:00.000Z", endAt: "2026-12-14T02:30:00.000Z" });
+    const wide = [...days, "2026-12-14"];
+    const m = buildGridModel({ ...base, days: wide, staff: [person("a", "Ann", monFri)], shifts: [late] });
+    expect(m.rows[0].cells.filter((c) => c.shifts.length).map((c) => c.date)).toEqual(["2026-12-14"]);
+    expect(m.dayHours["2026-12-14"]).toBe(8);
+    expect(m.dayHours["2026-12-13"]).toBe(0);
+  });
+
   it("flags non-working days and keeps staff with no shifts", () => {
     const m = buildGridModel({ ...base, staff: [person("a", "Ann", monFri), person("b", "Bo", monFri)], shifts: [] });
     expect(m.rows).toHaveLength(2);
