@@ -1,0 +1,138 @@
+import React, { useState } from "react";
+import Link from "next/link";
+import { Avatar, TextField, Typography } from "@mui/material";
+import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
+import ThemeToggle from "../common/ThemeToggle";
+import { useAcceptStaffInvite } from "../../react-query/rota";
+import { rotaErrorMessage } from "../../utils/rota/format";
+import { validateNewPassword } from "./setPassword.logic";
+
+const EXPIRED = "Invalid or expired link";
+const BUTTON =
+  "rounded-lg bg-blue-500 px-20 py-2 text-center font-Poppins text-lg font-semibold text-white ring-blue-200 transition duration-150 hover:bg-blue-600 hover:ring-2 disabled:animate-pulse disabled:opacity-70";
+
+function Shell({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="flex h-screen w-screen items-center justify-center bg-gradient-to-b from-second-color to-supper-main-color text-fg dark:from-panel dark:to-surface">
+      <div className="fixed right-4 top-4 z-50">
+        <ThemeToggle compact />
+      </div>
+      <div className="flex w-8/12 flex-col items-center justify-center gap-2">
+        <Avatar sx={{ m: 1, bgcolor: "secondary.main" }}>
+          <LockOutlinedIcon />
+        </Avatar>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+export default function SetPasswordForm({ token }: { token: string | undefined }) {
+  const accept = useAcceptStaffInvite();
+  const [password, setPassword] = useState("");
+  const [confirm, setConfirm] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [expired, setExpired] = useState(false);
+  const [done, setDone] = useState(false);
+
+  if (!token) {
+    return (
+      <Shell>
+        <Typography component="h1" variant="h5">
+          Set your password
+        </Typography>
+        <p className="text-center text-icon-color">
+          This link is incomplete. Open the link from your invite email again.
+        </p>
+      </Shell>
+    );
+  }
+
+  if (done) {
+    return (
+      <Shell>
+        <Typography component="h1" variant="h5">
+          Password set
+        </Typography>
+        <p className="text-center text-icon-color">
+          You will set up two-factor sign-in next.
+        </p>
+        <Link href="/auth/sign-in" className={BUTTON}>
+          Sign in
+        </Link>
+      </Shell>
+    );
+  }
+
+  const handleSubmit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (accept.isPending) return;
+    const invalid = validateNewPassword(password, confirm);
+    setError(invalid);
+    setExpired(false);
+    if (invalid) return;
+    try {
+      await accept.mutateAsync({ token, newPassword: password });
+      setDone(true);
+    } catch (err: unknown) {
+      if ((err as { statusCode?: number } | null)?.statusCode === 429) {
+        setError("Too many attempts, try again in a minute");
+        return;
+      }
+      const message = rotaErrorMessage(err);
+      if (message === EXPIRED) setExpired(true);
+      setError(message);
+    }
+  };
+
+  return (
+    <Shell>
+      <Typography component="h1" variant="h5">
+        Set your password
+      </Typography>
+      <form className="flex w-96 flex-col" onSubmit={handleSubmit} noValidate>
+        <TextField
+          margin="normal"
+          required
+          fullWidth
+          id="new-password"
+          name="password"
+          label="New password"
+          type="password"
+          autoComplete="new-password"
+          value={password}
+          onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+            setPassword(e.target.value)
+          }
+        />
+        <TextField
+          margin="normal"
+          required
+          fullWidth
+          id="confirm-password"
+          name="confirm"
+          label="Confirm password"
+          type="password"
+          autoComplete="new-password"
+          value={confirm}
+          onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+            setConfirm(e.target.value)
+          }
+        />
+        {error && (
+          <p role="alert" className="mb-2 text-sm text-red-600 dark:text-red-400">
+            {error}
+          </p>
+        )}
+        {expired && (
+          <p className="mb-2 text-sm text-icon-color">
+            Ask your manager to send a new invite.
+          </p>
+        )}
+        <button type="submit" disabled={accept.isPending} className={BUTTON}>
+          {accept.isPending ? "saving..." : "Set password"}
+        </button>
+      </form>
+    </Shell>
+  );
+}
