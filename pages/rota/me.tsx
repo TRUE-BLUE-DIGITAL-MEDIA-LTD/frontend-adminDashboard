@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import Swal from "sweetalert2";
-import RotaTabs from "../../components/rota/RotaTabs";
+import RotaShell from "../../components/rota/RotaShell";
 import BalanceCard from "../../components/rota/me/BalanceCard";
 import MyLeaveList from "../../components/rota/me/MyLeaveList";
 import RequestHolidayForm from "../../components/rota/me/RequestHolidayForm";
@@ -65,8 +65,7 @@ function MePage({ user, me: serverMe }: Props) {
 
   return (
     <DashboardLayout user={user}>
-      <div className="mx-auto flex w-full max-w-md flex-col gap-5 text-fg">
-        <RotaTabs />
+      <RotaShell width="centered">
         {!profile ? (
           <div className="flex flex-col items-start gap-3 rounded-2xl border border-line bg-panel p-4 text-sm">
             <p className="text-fg-muted">You have no staff record, so there is nothing to show here.</p>
@@ -75,7 +74,7 @@ function MePage({ user, me: serverMe }: Props) {
             </Link>
           </div>
         ) : (
-          <>
+          <div className="grid gap-5 lg:grid-cols-2 lg:items-start">
             <UpcomingShifts
               shifts={own.shifts}
               jobRoles={me?.jobRoles ?? []}
@@ -84,6 +83,7 @@ function MePage({ user, me: serverMe }: Props) {
               error={own.error}
               onRetry={own.refetch}
             />
+            <div className="flex min-w-0 flex-col gap-5">
             <YearSwitch years={[thisYear, thisYear + 1]} value={year} counts={counts} onChange={setYear} />
             <BalanceCard balance={mine.data?.balance} year={year} />
             <button type="button" className={`${primaryBtn} min-h-[44px] w-full`} onClick={() => setRequesting(true)}>
@@ -110,9 +110,10 @@ function MePage({ user, me: serverMe }: Props) {
                 />
               )}
             </section>
-          </>
+            </div>
+          </div>
         )}
-      </div>
+      </RotaShell>
       {requesting && profile && (
         <RequestHolidayForm
           staffId={profile.id}

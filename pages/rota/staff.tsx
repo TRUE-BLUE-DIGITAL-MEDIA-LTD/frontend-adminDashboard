@@ -1,5 +1,5 @@
 import { useState } from "react";
-import RotaTabs from "../../components/rota/RotaTabs";
+import RotaShell from "../../components/rota/RotaShell";
 import JobRoleList from "../../components/rota/staff/JobRoleList";
 import LocationList from "../../components/rota/staff/LocationList";
 import StaffForm from "../../components/rota/staff/StaffForm";
@@ -49,8 +49,7 @@ function StaffPage({ user, me: serverMe }: Props) {
 
   return (
     <DashboardLayout user={user}>
-      <div className="flex w-full max-w-7xl flex-col gap-4 text-fg">
-        <RotaTabs />
+      <RotaShell>
         <div className="overflow-hidden rounded-2xl border border-line bg-panel">
           <header className="flex flex-col gap-3 border-b border-line px-5 py-4 md:flex-row md:items-center md:justify-between">
             <div role="tablist" aria-label="Staff sections" className="flex gap-1">
@@ -138,7 +137,7 @@ function StaffPage({ user, me: serverMe }: Props) {
             />
           )}
         </div>
-      </div>
+      </RotaShell>
 
       {editing && (
         <StaffForm

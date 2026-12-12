@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import RotaTabs from "../../components/rota/RotaTabs";
+import RotaShell from "../../components/rota/RotaShell";
 import AddLeaveDrawer from "../../components/rota/leave/AddLeaveDrawer";
 import DecideLeaveDialog from "../../components/rota/leave/DecideLeaveDialog";
 import LeaveSummaryTable from "../../components/rota/leave/LeaveSummaryTable";
@@ -47,8 +47,7 @@ function LeavePage({ user, me: serverMe }: Props) {
 
   return (
     <DashboardLayout user={user}>
-      <div className="flex w-full max-w-7xl flex-col gap-4 text-fg">
-        <RotaTabs />
+      <RotaShell>
         <PendingRequests
           items={pending.data ?? []}
           isLoading={pending.isLoading}
@@ -105,7 +104,7 @@ function LeavePage({ user, me: serverMe }: Props) {
             />
           )}
         </div>
-      </div>
+      </RotaShell>
 
       {deciding && (
         <DecideLeaveDialog
