@@ -23,36 +23,62 @@ export default function ShiftCard({
   shift, timezone, jobRole, compact, canEdit, onClick, dragRef, dragProps, dragging,
 }: ShiftCardProps) {
   const draft = canEdit && !shift.published;
+  const hasBreak = shift.breakMinutes > 0;
+  const breakIcon = (
+    <FiCoffee
+      data-testid="break-icon"
+      aria-label={`${shift.breakMinutes} minute break`}
+      className="shrink-0 text-fg-muted"
+      size={compact ? 10 : 11}
+    />
+  );
   const body = (
     <>
-      <span className="flex items-center gap-1 font-semibold text-fg">
-        <span className="truncate">{shiftLabel(shift.startAt, shift.endAt, timezone)}</span>
-        {shift.breakMinutes > 0 && (
-          <FiCoffee
-            data-testid="break-icon"
-            aria-label={`${shift.breakMinutes} minute break`}
-            className="shrink-0 text-fg-muted"
-            size={compact ? 10 : 12}
-          />
+      <span className="flex w-full items-center gap-1 font-semibold text-fg">
+        <span className="truncate tabular-nums">{shiftLabel(shift.startAt, shift.endAt, timezone)}</span>
+        {compact && hasBreak && breakIcon}
+        {draft && (
+          <span
+            className={
+              compact
+                ? "sr-only"
+                : "ml-auto shrink-0 rounded-full bg-amber-500/15 px-1.5 text-[10px] font-semibold uppercase tracking-wide text-amber-500"
+            }
+          >
+            Draft
+          </span>
         )}
       </span>
-      {!compact && jobRole && <span className="truncate text-fg-muted">{jobRole.name}</span>}
-      {draft && (
-        <span className="mt-0.5 inline-flex w-fit rounded-full border border-amber-500/30 bg-amber-500/10 px-1.5 text-[10px] font-semibold text-amber-500">
-          Draft
+      {!compact && (jobRole || hasBreak) && (
+        <span className="mt-0.5 flex w-full items-center gap-1.5 text-fg-muted">
+          {jobRole && <span className="truncate">{jobRole.name}</span>}
+          {hasBreak && (
+            <span className="ml-auto inline-flex shrink-0 items-center gap-0.5 tabular-nums">
+              {breakIcon}
+              {shift.breakMinutes}m
+            </span>
+          )}
         </span>
       )}
     </>
   );
-  const className = `flex w-full flex-col items-start rounded-md border border-line border-l-4 bg-panel-raised px-1.5 py-1 text-left ${
-    compact ? "text-[10px]" : "text-xs"
-  } ${draft ? "opacity-60" : ""} ${dragging ? "opacity-30" : ""} ${dragProps ? "select-none" : ""} ${
+  // Published = solid card tinted with the role colour; draft = dashed outline, no fill.
+  const className = `flex w-full flex-col items-start rounded-lg border border-l-4 text-left transition ${
+    compact ? "px-1.5 py-0.5 text-[10px]" : "px-2 py-1.5 text-xs"
+  } ${draft ? "border-dashed border-line-strong bg-panel" : "border-line bg-panel-raised"} ${
+    dragging ? "opacity-30" : ""
+  } ${dragProps ? "select-none" : ""} ${
     onClick
-      ? "cursor-pointer hover:bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-main-color"
+      ? "cursor-pointer hover:shadow-md hover:brightness-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-main-color"
       : ""
   }`;
   // The role colour comes from data, so it is the one allowed inline colour.
-  const style = jobRole ? { borderLeftColor: jobRole.colour } : undefined;
+  const style = jobRole
+    ? {
+        borderLeftColor: jobRole.colour,
+        ...(draft ? {} : { backgroundColor: `color-mix(in srgb, ${jobRole.colour} 13%, transparent)` }),
+      }
+    : undefined;
 
   const dragKeyDown = dragProps?.onKeyDown as ((e: KeyboardEvent<HTMLDivElement>) => void) | undefined;
   const interactive = onClick

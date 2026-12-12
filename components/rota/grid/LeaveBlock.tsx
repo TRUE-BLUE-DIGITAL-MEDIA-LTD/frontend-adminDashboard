@@ -13,7 +13,7 @@ export default function LeaveBlock({ entry, compact }: Props) {
       data-testid={`leave-${entry.staffId}-${entry.date}-${entry.half}`}
       data-half={entry.half}
       title={`${label}${half}`}
-      className={`flex items-center justify-center overflow-hidden rounded-md border px-1 text-center font-semibold ${
+      className={`flex items-center justify-center overflow-hidden rounded-lg border px-1 text-center font-semibold ${
         compact ? "text-[10px]" : "text-xs"
       } h-full min-h-5 w-full ${LEAVE_TONE[entry.type]}`}
     >

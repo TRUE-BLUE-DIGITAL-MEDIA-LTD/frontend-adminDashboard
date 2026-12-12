@@ -1,5 +1,6 @@
 import moment from "moment-timezone";
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { FiArrowRight, FiClock, FiTrash2 } from "react-icons/fi";
 import { IoClose } from "react-icons/io5";
 import Swal from "sweetalert2";
 import PopupLayout from "../../../layouts/PopupLayout";
@@ -11,7 +12,8 @@ import {
 } from "../../../react-query/rota";
 import { rotaErrorMessage } from "../../../utils/rota/format";
 import { localToIso, shiftLocalDate } from "../../../utils/rota/grid";
-import { fieldClass, ghostBtn, labelClass, primaryBtn } from "../staff/notify";
+import { fieldClass, labelClass } from "../staff/notify";
+import { initials } from "./gridModel";
 import { toastWarnings } from "./gridToast";
 
 export type EditorPerson = {
@@ -35,6 +37,14 @@ export type ShiftEditorProps = {
 
 const DATE_FMT = "YYYY-MM-DD";
 const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
+const BREAK_PRESETS = [0, 15, 30, 45, 60];
+
+/** 480 -> "8h", 450 -> "7h 30m", 45 -> "45m". */
+function duration(minutes: number) {
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  return h && m ? `${h}h ${m}m` : h ? `${h}h` : `${m}m`;
+}
 
 function nextDay(date: string) {
   return moment.utc(date, DATE_FMT, true).add(1, "days").format(DATE_FMT);
@@ -173,6 +183,16 @@ export default function ShiftEditor({ locationId, timezone, person, date, shift,
 
   const dayLabel = moment.utc(day, DATE_FMT, true).format("ddd D MMM");
 
+  const mins = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3));
+  const length = timesLocked
+    ? durationMinutes
+    : TIME_RE.test(start) && TIME_RE.test(end) && start !== end
+      ? (mins(end) - mins(start) + 1440) % 1440
+      : null;
+  const breakValue = /^\d+$/.test(breakText.trim()) ? Number(breakText.trim()) : null;
+  const paid = length !== null && breakValue !== null && breakValue < length ? length - breakValue : null;
+  const overnight = !timesLocked && TIME_RE.test(start) && TIME_RE.test(end) && end < start;
+
   return (
     <PopupLayout shell={false} onClose={onClose}>
       <div
@@ -181,12 +201,20 @@ export default function ShiftEditor({ locationId, timezone, person, date, shift,
         aria-labelledby="shift-editor-title"
         className="flex max-h-[90vh] w-[calc(100vw-2rem)] max-w-md flex-col overflow-hidden rounded-2xl border border-line bg-panel text-fg shadow-2xl"
       >
-        <header className="flex shrink-0 items-center justify-between gap-3 border-b border-line px-6 py-4">
-          <div className="min-w-0">
-            <h2 id="shift-editor-title" className="text-lg font-semibold tracking-tight text-fg">
-              {editing ? "Edit shift" : "Add shift"}
-            </h2>
-            <p className="mt-0.5 text-xs text-fg-subtle">{person.name + " · " + dayLabel}</p>
+        <header className="flex shrink-0 items-center justify-between gap-3 border-b border-line px-5 py-4 sm:px-6">
+          <div className="flex min-w-0 items-center gap-3">
+            <span
+              aria-hidden="true"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-main-color/15 text-sm font-semibold text-main-color"
+            >
+              {initials(person.name)}
+            </span>
+            <div className="min-w-0">
+              <h2 id="shift-editor-title" className="text-base font-semibold tracking-tight text-fg">
+                {editing ? "Edit shift" : "Add shift"}
+              </h2>
+              <p className="mt-0.5 truncate text-xs text-fg-muted">{person.name + " · " + dayLabel}</p>
+            </div>
           </div>
           <button
             type="button"
@@ -197,88 +225,169 @@ export default function ShiftEditor({ locationId, timezone, person, date, shift,
             <IoClose className="text-xl" />
           </button>
         </header>
-        <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5">
-      <form onSubmit={submit} className="flex flex-col gap-4 text-fg" noValidate>
-        <div className="grid grid-cols-2 gap-3">
-          <div className="flex flex-col gap-1">
-            <label htmlFor="shift-start" className={labelClass}>Start</label>
-            <input id="shift-start" ref={startRef} type="time" disabled={timesLocked} className={fieldClass} value={start} onChange={(e) => setStart(e.target.value)} />
+        <form onSubmit={submit} className="flex min-h-0 flex-1 flex-col text-fg" noValidate>
+          <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-5 py-5 sm:px-6">
+            <div>
+              <div className="grid grid-cols-[1fr_auto_1fr] items-end gap-2">
+                <div className="flex flex-col gap-1">
+                  <label htmlFor="shift-start" className={labelClass}>Start</label>
+                  <input id="shift-start" ref={startRef} type="time" disabled={timesLocked} className={fieldClass} value={start} onChange={(e) => setStart(e.target.value)} />
+                </div>
+                <FiArrowRight aria-hidden="true" className="mb-3.5 text-fg-subtle" size={16} />
+                <div className="flex flex-col gap-1">
+                  <label htmlFor="shift-end" className={labelClass}>End</label>
+                  <input id="shift-end" type="time" disabled={timesLocked} className={fieldClass} value={end} onChange={(e) => setEnd(e.target.value)} />
+                </div>
+              </div>
+              {length !== null && (
+                <p aria-live="polite" className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-fg-muted">
+                  <FiClock aria-hidden="true" size={12} />
+                  <span>{duration(length)} long</span>
+                  {paid !== null && <span className="font-semibold text-fg">· {duration(paid)} paid</span>}
+                  {overnight && (
+                    <span className="rounded-full bg-main-color/15 px-2 py-0.5 font-semibold text-main-color">Ends the next day</span>
+                  )}
+                </p>
+              )}
+              {timesLocked && (
+                <p className="mt-2 text-xs text-fg-muted">
+                  This shift is 24 hours or longer, so its times cannot be changed here. Delete it and add a new one to change them.
+                </p>
+              )}
+            </div>
+
+            <div className="flex flex-col gap-1">
+              <label htmlFor="shift-role" className={labelClass}>Job role</label>
+              <div className="relative">
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute left-3 top-1/2 h-2.5 w-2.5 -translate-y-1/2 rounded-full border border-line-strong"
+                  style={roleById.get(roleId) ? { backgroundColor: roleById.get(roleId)!.colour, borderColor: "transparent" } : undefined}
+                />
+                <select id="shift-role" className={`${fieldClass} pl-8`} value={roleId} onChange={(e) => pickRole(e.target.value)}>
+                  <option value="">No role</option>
+                  {roleOptions.map((r) => (
+                    <option key={r.id} value={r.id}>{r.name}</option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            <div className="flex flex-col gap-1">
+              <label htmlFor="shift-break" className={labelClass}>Break (minutes)</label>
+              <div className="flex flex-wrap items-center gap-2">
+                <input
+                  id="shift-break"
+                  type="text"
+                  inputMode="numeric"
+                  className={`${fieldClass} !w-20 text-center tabular-nums`}
+                  value={breakText}
+                  onChange={(e) => {
+                    setBreakEdited(true);
+                    setBreakText(e.target.value);
+                  }}
+                />
+                <div className="flex flex-wrap gap-1" role="group" aria-label="Common breaks">
+                  {BREAK_PRESETS.map((m) => (
+                    <button
+                      key={m}
+                      type="button"
+                      aria-pressed={breakText.trim() === String(m)}
+                      onClick={() => {
+                        setBreakEdited(true);
+                        setBreakText(String(m));
+                      }}
+                      className={`h-9 rounded-lg border px-2.5 text-xs font-semibold tabular-nums transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-main-color ${
+                        breakText.trim() === String(m)
+                          ? "border-main-color bg-main-color/15 text-main-color"
+                          : "border-line text-fg-muted hover:bg-hover hover:text-fg"
+                      }`}
+                    >
+                      {m === 0 ? "None" : `${m}m`}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div className="flex flex-col gap-1">
+              <label htmlFor="shift-note" className={labelClass}>
+                Note <span className="font-normal text-fg-subtle">(optional)</span>
+              </label>
+              <textarea id="shift-note" rows={2} maxLength={500} className={fieldClass} value={note} onChange={(e) => setNote(e.target.value)} />
+            </div>
+
+            <label
+              htmlFor="shift-publish"
+              className={`flex items-center justify-between gap-3 rounded-xl border border-line px-3 py-2.5 ${shift?.published ? "opacity-70" : "cursor-pointer hover:bg-hover"}`}
+            >
+              <span className="min-w-0">
+                <span className="block text-sm font-semibold text-fg">
+                  {shift?.published ? "Published" : "Publish now"}
+                </span>
+                <span className="block text-xs text-fg-muted">
+                  {shift?.published
+                    ? "Staff can already see this shift."
+                    : publish
+                      ? "Staff will see this shift as soon as you save."
+                      : "Saved as a draft that only managers can see."}
+                </span>
+              </span>
+              <span className="relative inline-flex shrink-0 items-center">
+                <input
+                  id="shift-publish"
+                  type="checkbox"
+                  className="peer sr-only"
+                  checked={publish}
+                  disabled={!!shift?.published}
+                  onChange={(e) => setPublish(e.target.checked)}
+                />
+                <span
+                  aria-hidden="true"
+                  className="h-6 w-11 rounded-full bg-line-strong transition after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-panel after:shadow after:transition-transform peer-checked:bg-main-color peer-checked:after:translate-x-5 peer-focus-visible:ring-2 peer-focus-visible:ring-main-color peer-focus-visible:ring-offset-2"
+                />
+              </span>
+            </label>
+
+            {error && (
+              <p role="alert" className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-sm text-rose-500">
+                {error}
+              </p>
+            )}
           </div>
-          <div className="flex flex-col gap-1">
-            <label htmlFor="shift-end" className={labelClass}>End</label>
-            <input id="shift-end" type="time" disabled={timesLocked} className={fieldClass} value={end} onChange={(e) => setEnd(e.target.value)} />
-          </div>
-        </div>
-        {timesLocked && (
-          <p className="-mt-2 text-xs text-fg-muted">
-            This shift is 24 hours or longer, so its times cannot be changed here. Delete it and add a new one to change them.
-          </p>
-        )}
-        {!timesLocked && end && start && end < start && (
-          <p className="-mt-2 text-xs text-fg-muted">Ends the next day.</p>
-        )}
-        <div className="grid grid-cols-2 gap-3">
-          <div className="flex flex-col gap-1">
-            <label htmlFor="shift-role" className={labelClass}>Job role</label>
-            <select id="shift-role" className={fieldClass} value={roleId} onChange={(e) => pickRole(e.target.value)}>
-              <option value="">No role</option>
-              {roleOptions.map((r) => (
-                <option key={r.id} value={r.id}>{r.name}</option>
-              ))}
-            </select>
-          </div>
-          <div className="flex flex-col gap-1">
-            <label htmlFor="shift-break" className={labelClass}>Break (minutes)</label>
-            <input
-              id="shift-break"
-              type="text"
-              inputMode="numeric"
-              className={fieldClass}
-              value={breakText}
-              onChange={(e) => {
-                setBreakEdited(true);
-                setBreakText(e.target.value);
-              }}
-            />
-          </div>
-        </div>
-        <div className="flex flex-col gap-1">
-          <label htmlFor="shift-note" className={labelClass}>Note</label>
-          <textarea id="shift-note" rows={2} maxLength={500} className={fieldClass} value={note} onChange={(e) => setNote(e.target.value)} />
-        </div>
-        <label htmlFor="shift-publish" className="flex items-center gap-2 text-sm">
-          <input
-            id="shift-publish"
-            type="checkbox"
-            className="h-4 w-4 accent-main-color"
-            checked={publish}
-            disabled={!!shift?.published}
-            onChange={(e) => setPublish(e.target.checked)}
-          />
-          <span>Publish now{shift?.published ? " (already published)" : ""}</span>
-        </label>
-        {error && (
-          <p role="alert" className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-sm text-rose-500">
-            {error}
-          </p>
-        )}
-        <div className="flex items-center justify-between gap-3">
-          {editing ? (
-            <button type="button" className="rounded-full border border-rose-500/40 px-4 py-2 text-sm font-semibold text-rose-500 transition hover:bg-rose-500/10 disabled:opacity-50" disabled={busy} onClick={del}>
-              Delete
-            </button>
-          ) : (
-            <span />
-          )}
-          <div className="flex gap-2">
-            <button type="button" className={ghostBtn} onClick={onClose}>Cancel</button>
-            <button type="submit" className={primaryBtn} disabled={busy}>
-              {busy ? "Saving…" : "Save"}
-            </button>
-          </div>
-        </div>
-      </form>
-        </div>
+
+          <footer className="flex shrink-0 items-center justify-between gap-3 border-t border-line px-5 py-3 sm:px-6">
+            {editing ? (
+              <button
+                type="button"
+                className="inline-flex h-10 items-center gap-2 rounded-xl px-3 text-sm font-semibold text-rose-500 transition hover:bg-rose-500/10 disabled:opacity-50"
+                disabled={busy}
+                onClick={del}
+              >
+                <FiTrash2 aria-hidden="true" size={15} />
+                <span>Delete</span>
+              </button>
+            ) : (
+              <span />
+            )}
+            <div className="flex gap-2">
+              <button
+                type="button"
+                className="h-10 rounded-xl border border-line px-4 text-sm font-semibold text-fg-muted transition hover:bg-hover hover:text-fg"
+                onClick={onClose}
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="h-10 rounded-xl border border-fg bg-fg px-5 text-sm font-semibold text-surface transition hover:border-main-color hover:bg-main-color hover:text-white active:scale-95 disabled:opacity-50"
+                disabled={busy}
+              >
+                {busy ? "Saving…" : "Save"}
+              </button>
+            </div>
+          </footer>
+        </form>
       </div>
     </PopupLayout>
   );

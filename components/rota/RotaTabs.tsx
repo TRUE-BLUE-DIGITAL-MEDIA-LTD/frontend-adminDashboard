@@ -1,10 +1,15 @@
 import Link from "next/link";
 import { useRouter } from "next/router";
+import type { IconType } from "react-icons";
+import { FiCalendar, FiSun, FiUser, FiUsers } from "react-icons/fi";
 import { usePendingLeave, useRotaMe } from "../../react-query/rota";
 
-type Tab = { label: string; href: string; show: boolean };
+type Tab = { label: string; href: string; show: boolean; icon: IconType };
 
-/** Tab bar shared by the rota pages. Active tab follows `router.pathname`. */
+/**
+ * Section switcher shared by the rota pages: one pill per section, sized to its content.
+ * It never needs its own scrollbar (the old underline tabs did, from a negative margin).
+ */
 export default function RotaTabs() {
   const router = useRouter();
   const meQuery = useRotaMe();
@@ -15,10 +20,10 @@ export default function RotaTabs() {
   const pendingCount = isManager ? (pending.data?.length ?? 0) : 0;
 
   const tabs: Tab[] = [
-    { label: "Rota", href: "/rota", show: true },
-    { label: "Leave", href: "/rota/leave", show: isManager },
-    { label: "Staff", href: "/rota/staff", show: isManager },
-    { label: "Me", href: "/rota/me", show: !!me?.profile },
+    { label: "Rota", href: "/rota", show: true, icon: FiCalendar },
+    { label: "Leave", href: "/rota/leave", show: isManager, icon: FiSun },
+    { label: "Staff", href: "/rota/staff", show: isManager, icon: FiUsers },
+    { label: "Me", href: "/rota/me", show: !!me?.profile, icon: FiUser },
   ];
 
   const isActive = (href: string) =>
@@ -27,34 +32,39 @@ export default function RotaTabs() {
       : router.pathname === href || router.pathname.startsWith(`${href}/`);
 
   return (
-    <nav
-      aria-label="Rota sections"
-      className="flex w-full gap-1 overflow-x-auto border-b border-line"
-    >
-      {tabs
-        .filter((tab) => tab.show)
-        .map((tab) => {
-          const active = isActive(tab.href);
-          return (
-            <Link
-              key={tab.href}
-              href={tab.href}
-              aria-current={active ? "page" : undefined}
-              className={`-mb-px inline-flex min-h-11 items-center gap-2 whitespace-nowrap border-b-2 px-4 text-sm font-semibold no-underline transition ${
-                active
-                  ? "border-main-color text-main-color"
-                  : "border-transparent text-fg-muted hover:text-fg"
-              }`}
-            >
-              {tab.label}
-              {tab.href === "/rota/leave" && pendingCount > 0 && (
-                <span className="rounded-full bg-main-color px-2 py-0.5 text-xs font-semibold text-white">
-                  {pendingCount}
-                </span>
-              )}
-            </Link>
-          );
-        })}
+    <nav aria-label="Rota sections" className="flex max-w-full">
+      <ul className="m-0 flex max-w-full list-none flex-wrap items-center gap-1 rounded-2xl border border-line bg-panel p-1">
+        {tabs
+          .filter((tab) => tab.show)
+          .map((tab) => {
+            const active = isActive(tab.href);
+            const Icon = tab.icon;
+            return (
+              <li key={tab.href}>
+                <Link
+                  href={tab.href}
+                  aria-current={active ? "page" : undefined}
+                  className={`inline-flex h-9 items-center gap-2 whitespace-nowrap rounded-xl px-3 text-sm font-semibold no-underline transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-main-color sm:px-4 ${
+                    active
+                      ? "bg-fg text-surface shadow-sm"
+                      : "text-fg-muted hover:bg-hover hover:text-fg"
+                  }`}
+                >
+                  <Icon aria-hidden="true" className="shrink-0" size={15} />
+                  {tab.label}
+                  {tab.href === "/rota/leave" && pendingCount > 0 && (
+                    <span
+                      aria-label={`${pendingCount} pending`}
+                      className="rounded-full bg-main-color px-1.5 text-[11px] font-semibold leading-5 text-white"
+                    >
+                      {pendingCount}
+                    </span>
+                  )}
+                </Link>
+              </li>
+            );
+          })}
+      </ul>
     </nav>
   );
 }

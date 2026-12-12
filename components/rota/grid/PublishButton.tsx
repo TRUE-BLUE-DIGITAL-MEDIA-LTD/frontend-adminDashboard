@@ -5,7 +5,7 @@ import type { RotaShift } from "../../../models/rota.model";
 import { usePublishRotaShifts } from "../../../react-query/rota";
 import { rotaErrorMessage } from "../../../utils/rota/format";
 import { draftSummary, publishPrompt } from "../../../utils/rota/publish";
-import { primaryBtn } from "../staff/notify";
+import { FiSend } from "react-icons/fi";
 import { toastError, toastSuccess } from "./gridToast";
 
 export type PublishButtonProps = {
@@ -51,11 +51,21 @@ export default function PublishButton({ locationId, from, to, timezone, shifts, 
   return (
     <button
       type="button"
-      className={primaryBtn}
+      className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-fg bg-fg px-4 text-sm font-semibold text-surface transition hover:border-main-color hover:bg-main-color hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-main-color focus-visible:ring-offset-2 active:scale-95 disabled:cursor-default disabled:border-line disabled:bg-transparent disabled:text-fg-subtle disabled:active:scale-100"
       disabled={drafts.shifts === 0 || !!busy || publish.isPending}
+      title={drafts.shifts === 0 ? "No draft shifts to publish in this period" : undefined}
       onClick={run}
     >
-      {drafts.shifts > 0 ? `Publish (${drafts.shifts})` : "Publish"}
+      <FiSend aria-hidden="true" size={15} />
+      {publish.isPending ? "Publishing…" : "Publish"}
+      {drafts.shifts > 0 && (
+        <span
+          aria-label={`${drafts.shifts} draft ${drafts.shifts === 1 ? "shift" : "shifts"}`}
+          className="rounded-full bg-amber-500 px-1.5 text-[11px] font-semibold leading-5 text-white"
+        >
+          {drafts.shifts}
+        </span>
+      )}
     </button>
   );
 }

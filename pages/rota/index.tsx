@@ -1,9 +1,11 @@
 import { useRouter } from "next/router";
 import { useCallback, useMemo, useState } from "react";
-import RotaTabs from "../../components/rota/RotaTabs";
+import { FiLock } from "react-icons/fi";
+import RotaShell from "../../components/rota/RotaShell";
 import CopyWeekButton from "../../components/rota/grid/CopyWeekButton";
 import PublishButton from "../../components/rota/grid/PublishButton";
 import RotaGrid from "../../components/rota/grid/RotaGrid";
+import RotaLegend from "../../components/rota/grid/RotaLegend";
 import RotaToolbar from "../../components/rota/grid/RotaToolbar";
 import ShiftEditor, { type EditorPerson } from "../../components/rota/grid/ShiftEditor";
 import { useShiftDrop } from "../../components/rota/grid/useShiftDrag";
@@ -108,9 +110,8 @@ function RotaPage({ user, me: serverMe }: Props) {
 
   return (
     <DashboardLayout user={user}>
-      <div className="flex w-full min-w-0 max-w-7xl flex-col gap-4 text-fg">
-        <RotaTabs />
-        <div className="min-w-0 overflow-hidden rounded-2xl border border-line bg-panel">
+      <RotaShell>
+        <div className="min-w-0 overflow-hidden rounded-2xl border border-line bg-panel shadow-sm">
           <RotaToolbar
             locations={locations}
             locationId={state.locationId}
@@ -122,6 +123,7 @@ function RotaPage({ user, me: serverMe }: Props) {
             onPrev={() => go({ date: stepDate(state.date, state.view, -1) })}
             onNext={() => go({ date: stepDate(state.date, state.view, 1) })}
             onToday={() => go({ date: state.today })}
+            isCurrent={state.days.includes(state.today)}
             actions={
               editable ? (
                 <>
@@ -141,13 +143,9 @@ function RotaPage({ user, me: serverMe }: Props) {
             }
           />
 
-          {editable && state.view === "week" && (
-            <p className="border-b border-line px-5 py-2 text-xs text-fg-muted">
-              Tip: focus a shift and press M to move it with the arrow keys.
-            </p>
-          )}
           {canEdit && state.location?.isArchived && (
-            <div className="border-b border-line px-5 py-2 text-xs text-fg-muted">
+            <div className="flex items-center gap-2 border-b border-amber-500/30 bg-amber-500/10 px-5 py-2.5 text-sm text-amber-500">
+              <FiLock aria-hidden="true" className="shrink-0" size={14} />
               This location is archived, so its rota is read-only.
             </div>
           )}
@@ -155,7 +153,7 @@ function RotaPage({ user, me: serverMe }: Props) {
           {error && (
             <div
               role="alert"
-              className="flex items-center justify-between gap-3 px-5 py-3 text-sm text-rose-500"
+              className="flex items-center justify-between gap-3 border-b border-rose-500/30 bg-rose-500/10 px-5 py-3 text-sm text-rose-500"
             >
               <span>Could not load the rota. Please try again.</span>
               <button
@@ -173,12 +171,18 @@ function RotaPage({ user, me: serverMe }: Props) {
           )}
 
           {!state.locationId ? (
-            <div className="px-5 py-10 text-center text-sm text-fg-muted">
+            <div className="px-5 py-14 text-center text-sm text-fg-muted">
               You are not assigned to any location yet.
             </div>
           ) : error ? null : loading ? (
-            <div className="px-5 py-10 text-center text-sm text-fg-muted">
-              Loading rota…
+            <div role="status" aria-label="Loading rota" className="animate-pulse">
+              {[0, 1, 2, 3].map((i) => (
+                <div key={i} className="flex items-center gap-3 border-b border-line px-5 py-5">
+                  <span className="h-9 w-9 shrink-0 rounded-full bg-surface" />
+                  <span className="h-3 w-32 shrink-0 rounded bg-surface" />
+                  <span className="h-10 flex-1 rounded-lg bg-surface/70" />
+                </div>
+              ))}
             </div>
           ) : (
             <div
@@ -199,10 +203,13 @@ function RotaPage({ user, me: serverMe }: Props) {
                 onShiftClick={editable ? openShift : undefined}
                 onShiftDrop={editable && state.view === "week" ? onShiftDrop : undefined}
               />
+              {(staff.data?.length ?? 0) > 0 && (
+                <RotaLegend canEdit={canEdit} showMoveTip={editable && state.view === "week"} />
+              )}
             </div>
           )}
         </div>
-      </div>
+      </RotaShell>
       {editor && editorPerson && (
         <ShiftEditor
           key={editor.shift?.id ?? `${editor.staffId}|${editor.date}`}

@@ -2,7 +2,7 @@ import Swal from "sweetalert2";
 import { useCopyRotaWeek } from "../../../react-query/rota";
 import { rotaErrorMessage } from "../../../utils/rota/format";
 import { copyWeekPrompt } from "../../../utils/rota/publish";
-import { ghostBtn } from "../staff/notify";
+import { FiCopy } from "react-icons/fi";
 import { toastError, toastSuccess } from "./gridToast";
 
 export type CopyWeekButtonProps = {
@@ -33,8 +33,14 @@ export default function CopyWeekButton({ locationId, weekStart }: CopyWeekButton
   };
 
   return (
-    <button type="button" className={ghostBtn} disabled={copy.isPending} onClick={run}>
-      Copy previous week
+    <button
+      type="button"
+      className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-line bg-panel px-3 text-sm font-semibold text-fg transition hover:bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-main-color disabled:opacity-50"
+      disabled={copy.isPending}
+      onClick={run}
+    >
+      <FiCopy aria-hidden="true" size={15} />
+      {copy.isPending ? "Copying…" : "Copy previous week"}
     </button>
   );
 }
