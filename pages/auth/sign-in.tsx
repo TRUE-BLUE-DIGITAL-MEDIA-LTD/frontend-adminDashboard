@@ -11,6 +11,7 @@ import { GetUser } from "../../services/admin/user";
 import TotpRequire from "../../components/auth/totp-require";
 import TawkMessengerReact from "@tawk.to/tawk-messenger-react";
 import ThemeToggle from "../../components/common/ThemeToggle";
+import { signInRedirectFor } from "../../utils/rota/access";
 
 function SignIn() {
   const router = useRouter();
@@ -56,7 +57,7 @@ function SignIn() {
       if (!res.user.TOTPsecret || !res.user.TOTPenable) {
         router.push("/auth/setup-totp");
       } else if (res.user.IsResetPassword === false) {
-        router.push("/");
+        router.push(res.user.role === "staff" ? "/rota/me" : "/");
       } else if (res.user.IsResetPassword === true) {
         router.push("/auth/new-password");
       }
@@ -227,7 +228,7 @@ export const getServerSideProps: GetServerSideProps = async (
     return {
       redirect: {
         permanent: false,
-        destination: "/",
+        ...signInRedirectFor(),
       },
     };
   } catch (err) {

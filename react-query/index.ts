@@ -18,3 +18,4 @@ export * from "./sms-berry";
 export * from "./inbox";
 export * from "./sms-bulk";
 export * from "./sms-bulk-email";
+export * from "./rota";
