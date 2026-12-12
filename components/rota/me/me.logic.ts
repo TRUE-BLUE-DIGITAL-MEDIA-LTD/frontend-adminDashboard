@@ -96,6 +96,11 @@ export function exceedsBalanceByYear(
   return false;
 }
 
+/** Leave still in play (requested or approved): what the other year's tab counts. */
+export function activeLeaveCount(records: Pick<RotaLeave, "status">[] | undefined): number {
+  return (records ?? []).filter((r) => r.status === "requested" || r.status === "approved").length;
+}
+
 export const STATUS_LABEL: Record<RotaLeave["status"], string> = {
   requested: "Requested",
   approved: "Approved",

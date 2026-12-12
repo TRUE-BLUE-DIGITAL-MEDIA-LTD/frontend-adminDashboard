@@ -100,6 +100,24 @@ function CopyBadge() {
 
 // ---------- provider ----------
 
+const isKeyboardEvent = (e: Event | null | undefined) => !!e && e.type.startsWith("key");
+
+/** Focus the card of `shiftId` once it has rendered in the cell it was dropped on (a few frames at most). */
+export function refocusShift(shiftId: string, staffId: string, date: string, tries = 20) {
+  if (typeof document === "undefined") return;
+  const attempt = (left: number) => {
+    const card = Array.from(document.querySelectorAll<HTMLElement>("[data-shift-id]")).find(
+      (el) => {
+        const td = el.closest<HTMLElement>("td[data-date]");
+        return el.dataset.shiftId === shiftId && td?.dataset.staff === staffId && td?.dataset.date === date;
+      },
+    );
+    if (card) card.focus();
+    else if (left > 0) requestAnimationFrame(() => attempt(left - 1));
+  };
+  requestAnimationFrame(() => attempt(tries));
+}
+
 // Pointer position when there is one, otherwise (keyboard) nearest cell centre.
 const collision: CollisionDetection = (a) => {
   if (a.pointerCoordinates) {
@@ -138,6 +156,9 @@ export function ShiftDndProvider({
     useSensor(KeyboardSensor, {
       // Enter / Space on a card open the editor, so keyboard dragging starts with M.
       keyboardCodes: { start: ["KeyM"], cancel: ["Escape"], end: ["Enter", "Space"] },
+      // When the grid scrolls sideways dnd-kit scrolls it under the card instead of moving the card.
+      // A smooth scroll is still running when Enter follows quickly, and the drop lands on the old day.
+      scrollBehavior: "auto",
       coordinateGetter: (event, { currentCoordinates, context }) => {
         const w = (context.draggingNodeRect?.width ?? 120) + 8;
         const h = 88;
@@ -171,6 +192,9 @@ export function ShiftDndProvider({
       if (sameCell) return;
       if (!canDropOn(data.shift, { jobRoleIds: cell.jobRoleIds })) return;
       onDropRef.current({ shift: data.shift, staffId: cell.staffId, date: cell.date, copy, targetJobRoleIds: cell.jobRoleIds });
+      // A moved card is re-created in its new cell, so dnd-kit cannot give it focus back:
+      // after a keyboard move put focus on it again so the next M / Enter still works.
+      if (!copy && isKeyboardEvent(e.activatorEvent)) refocusShift(data.shift.id, cell.staffId, cell.date);
     },
     [shiftHeld],
   );

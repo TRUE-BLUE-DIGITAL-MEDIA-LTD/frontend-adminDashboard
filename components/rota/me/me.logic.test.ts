@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { RotaLeave, RotaLocation, RotaShift } from "../../../models";
 import {
+  activeLeaveCount,
   canCancel,
   utcToday,
   dayCountLabel,
@@ -133,5 +134,14 @@ describe("dayCountLabel / exceedsBalance", () => {
     expect(exceedsBalance(3, 2)).toBe(true);
     expect(exceedsBalance(2, 2)).toBe(false);
     expect(exceedsBalance(3, null)).toBe(false);
+  });
+});
+
+describe("activeLeaveCount", () => {
+  it("counts requested and approved leave only", () => {
+    const st = (status: RotaLeave["status"]) => ({ status });
+    expect(activeLeaveCount([st("requested"), st("approved"), st("cancelled"), st("denied")])).toBe(2);
+    expect(activeLeaveCount([st("cancelled")])).toBe(0);
+    expect(activeLeaveCount(undefined)).toBe(0);
   });
 });

@@ -7,7 +7,7 @@ import MyLeaveList from "../../components/rota/me/MyLeaveList";
 import RequestHolidayForm from "../../components/rota/me/RequestHolidayForm";
 import YearSwitch from "../../components/rota/me/YearSwitch";
 import UpcomingShifts from "../../components/rota/me/UpcomingShifts";
-import { utcToday } from "../../components/rota/me/me.logic";
+import { activeLeaveCount, utcToday } from "../../components/rota/me/me.logic";
 import { useOwnShifts } from "../../components/rota/me/useOwnShifts";
 import { ghostBtn, primaryBtn, showRotaError, showRotaSuccess } from "../../components/rota/staff/notify";
 import DashboardLayout from "../../layouts/dashboardLayout";
@@ -33,8 +33,8 @@ function MePage({ user, me: serverMe }: Props) {
   const nextYearLeave = useMyLeave(thisYear + 1);
   const mine = year === thisYear ? thisYearLeave : nextYearLeave;
   const counts = {
-    [thisYear]: thisYearLeave.data?.records.length ?? 0,
-    [thisYear + 1]: nextYearLeave.data?.records.length ?? 0,
+    [thisYear]: activeLeaveCount(thisYearLeave.data?.records),
+    [thisYear + 1]: activeLeaveCount(nextYearLeave.data?.records),
   };
   const cancel = useCancelLeave();
   const [requesting, setRequesting] = useState(false);
