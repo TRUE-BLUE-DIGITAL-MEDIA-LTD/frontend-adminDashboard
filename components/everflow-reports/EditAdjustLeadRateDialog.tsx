@@ -278,7 +278,7 @@ function EditAdjustLeadRateDialog({
           </div>
           {type === "fixed" && (
             <p className="text-xs text-fg-subtle">
-              Example: Italy โฌ4 = pay partner 70 THB. Enter 70.
+              Example: Italy = pay partner 70 THB. Enter 70.
             </p>
           )}
         </section>
