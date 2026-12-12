@@ -102,7 +102,7 @@ function DashboardNavbar({
 
           {triggerAccountMenu && (
             <div className="absolute right-0 top-12 z-50 flex w-64 flex-col gap-2 rounded-xl border border-line bg-surface p-3 text-fg shadow-xl md:top-14 md:w-72">
-              {user.data?.partner.isShowWallet && (
+              {user.data?.role !== "staff" && user.data?.partner.isShowWallet && (
                 <Link
                   href={"/account-billing"}
                   className="group flex w-full items-center gap-3 rounded-xl border border-line-strong bg-panel-raised px-3 py-2.5 transition hover:border-main-color hover:bg-main-color/10"
@@ -159,24 +159,28 @@ function DashboardNavbar({
               <div className="my-0.5 h-px w-full bg-line" />
 
               <ul className="flex w-full flex-col gap-0.5 text-sm font-medium">
-                <Link
-                  href={"/account-history"}
-                  className="w-full rounded-lg px-2.5 py-2 capitalize transition hover:bg-hover hover:text-main-color"
-                >
-                  Account history
-                </Link>
+                {user.data?.role !== "staff" && (
+                  <Link
+                    href={"/account-history"}
+                    className="w-full rounded-lg px-2.5 py-2 capitalize transition hover:bg-hover hover:text-main-color"
+                  >
+                    Account history
+                  </Link>
+                )}
                 <Link
                   href={"/account-setting"}
                   className="w-full rounded-lg px-2.5 py-2 capitalize transition hover:bg-hover hover:text-main-color"
                 >
                   Account settings
                 </Link>
-                <Link
-                  href={"/account/devices"}
-                  className="w-full rounded-lg px-2.5 py-2 transition hover:bg-hover hover:text-main-color"
-                >
-                  Trusted Devices
-                </Link>
+                {user.data?.role !== "staff" && (
+                  <Link
+                    href={"/account/devices"}
+                    className="w-full rounded-lg px-2.5 py-2 transition hover:bg-hover hover:text-main-color"
+                  >
+                    Trusted Devices
+                  </Link>
+                )}
                 <li
                   onClick={signOut}
                   className="w-full rounded-lg px-2.5 py-2 transition hover:bg-hover hover:text-main-color"

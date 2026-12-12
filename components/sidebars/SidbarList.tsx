@@ -7,8 +7,10 @@ import { useGetUser } from "../../react-query";
 type Props = {
   isSelect: boolean;
   list: MenuSidebar;
+  /** Small count shown beside the title (e.g. pending leave requests). */
+  badge?: number;
 };
-function SidbarList({ isSelect, list }: Props) {
+function SidbarList({ isSelect, list, badge }: Props) {
   const user = useGetUser().data;
   const [trigger, setTrigger] = React.useState(false);
   if (!user) return null;
@@ -31,6 +33,15 @@ function SidbarList({ isSelect, list }: Props) {
         <span className="flex w-full items-center justify-start gap-2">
           <list.icon />
           {list.title}
+          {badge !== undefined && badge > 0 && (
+            <span
+              data-sidebar-badge
+              aria-label={`${badge} pending leave ${badge === 1 ? "request" : "requests"}`}
+              className="ml-auto rounded-full bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-amber-500"
+            >
+              {badge}
+            </span>
+          )}
         </span>
 
         {list.childs && (

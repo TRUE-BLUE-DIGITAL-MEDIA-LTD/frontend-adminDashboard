@@ -22,5 +22,5 @@ export interface User {
   pending_points: number;
 }
 export type BonusCalculatePeriod = "daily" | "monthly";
-export type Role = "partner" | "manager" | "admin" | "user";
+export type Role = "partner" | "manager" | "admin" | "user" | "staff";
 export type Provider = "email";

@@ -5,6 +5,7 @@ import {
   MdAdminPanelSettings,
   MdEditNote,
   MdEmail,
+  MdEventNote,
   MdInsights,
   MdLinkOff,
   MdOutlineDomain,
@@ -23,6 +24,8 @@ export const menusSidebar = [
   { title: "Link Audit", url: "/link-audit", icon: MdLinkOff },
   { title: "Analytics", url: "/analytics", icon: MdInsights },
   { title: "Inbox", url: "/inbox", icon: MdEmail },
+  // Visible per role / rota profile (see isMenuVisible in sidebarDashboard.tsx).
+  { title: "Rota", url: "/rota", icon: MdEventNote },
   // Admin only (see isMenuVisible in sidebarDashboard.tsx).
   { title: "Site Content", url: "/site-content", icon: MdEditNote },
   {

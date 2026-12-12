@@ -2,14 +2,25 @@ import { useRouter } from "next/router";
 import { forwardRef, useMemo } from "react";
 import { MenuSidebar, menusSidebar } from "../../data/menus";
 import { Partner, User } from "../../models";
+import { usePendingLeave, useRotaMe } from "../../react-query/rota";
 import SidbarList from "./SidbarList";
 
 function isMenuVisible(
   menu: (typeof menusSidebar)[number],
   user: User & { partner: Partner },
+  hasRotaProfile: boolean,
 ) {
+  // Rota-only accounts see nothing but the Rota entry.
+  if (user.role === "staff") {
+    return menu.title === "Rota";
+  }
+
   if (user.role === "admin") {
     return true;
+  }
+
+  if (menu.title === "Rota") {
+    return hasRotaProfile;
   }
 
   if (menu.title === "Site Content") {
@@ -95,13 +106,27 @@ const SidebarDashboard = forwardRef<
 >(({ user }, ref) => {
   const router = useRouter();
   const pathname = router.pathname;
+  // Admins already know their answer; everyone else needs /rota/me (also for the leave count).
+  const rotaMe = useRotaMe({
+    enabled: user.role !== "admin",
+  });
+  const hasRotaProfile = !!rotaMe.data?.profile;
+  const canDecideLeave =
+    user.role === "admin" ||
+    (!!rotaMe.data &&
+      (rotaMe.data.isRotaAdmin ||
+        rotaMe.data.level === "manager" ||
+        rotaMe.data.level === "admin"));
+  // Same query (and key) as the Rota tabs, so it is fetched once.
+  const pending = usePendingLeave({ enabled: canDecideLeave });
+  const pendingCount = canDecideLeave ? (pending.data?.length ?? 0) : 0;
 
   const visibleMenus = useMemo(
     () =>
       menusSidebar
-        .filter((menu) => isMenuVisible(menu, user))
+        .filter((menu) => isMenuVisible(menu, user, hasRotaProfile))
         .map((menu) => withFilteredChildren(menu, user)),
-    [user],
+    [user, hasRotaProfile],
   );
 
   const currentMenuIndex = useMemo(() => {
@@ -122,6 +147,7 @@ const SidebarDashboard = forwardRef<
             key={list.url}
             list={list as MenuSidebar}
             isSelect={currentMenuIndex === index}
+            badge={list.title === "Rota" ? pendingCount : undefined}
           />
         );
       })}

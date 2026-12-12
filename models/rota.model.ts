@@ -1,0 +1,180 @@
+// Mirrors the Rota HTTP API (servers/server-dashboard/src/rota). Dates are YYYY-MM-DD strings,
+// instants are ISO-8601 UTC strings. staffId everywhere is a StaffProfile id.
+
+export type RotaLevel = 'employee' | 'manager' | 'admin';
+export type LeaveType =
+  | 'holiday' | 'sickness' | 'public_holiday' | 'absence_authorised'
+  | 'absence_unauthorised' | 'compassionate' | 'maternity_paternity'
+  | 'parental' | 'study' | 'training' | 'other';
+export type LeaveStatus = 'requested' | 'approved' | 'denied' | 'cancelled';
+export type HalfDay = 'am' | 'pm';
+export type DateStr = string;    // YYYY-MM-DD
+export type IsoInstant = string; // ISO-8601 UTC
+export type ShiftAction = 'keep' | 'delete';
+
+export interface RotaLocation {
+  id: string; createAt: IsoInstant; updateAt: IsoInstant;
+  name: string; timezone: string; /* IANA */ isArchived: boolean;
+}
+export interface RotaJobRole {
+  id: string; createAt: IsoInstant; updateAt: IsoInstant;
+  name: string; colour: string; /* #rgb | #rrggbb */
+  defaultBreakMinutes: number; isArchived: boolean;
+}
+export interface AllowanceOverride { year: number; days: number }
+
+export interface StaffProfile {
+  id: string; createAt: IsoInstant; updateAt: IsoInstant;
+  userId: string;
+  level: RotaLevel;
+  locationIds: string[];
+  managedLocationIds: string[];       // non-empty only when level === 'manager'
+  jobRoleIds: string[];
+  defaultJobRoleId: string | null;
+  workingDays: boolean[];             // length 7, index 0 = Monday
+  holidayAllowanceDays: number | null;
+  allowanceOverrides: AllowanceOverride[];
+  startDate: DateStr | null;
+  finalDate: DateStr | null;
+  sortOrder: number;
+  groupName: string | null;           // display label only
+  isArchived: boolean;
+}
+
+/** GET /rota/staff, full shape (rota admin; managers for locations they manage) */
+export interface StaffListItem {
+  profile: StaffProfile;
+  user: { id: string; name: string; email: string; image: string; role: string };
+  hasSignedIn: boolean; // = user.TOTPenable === true (see section 5)
+}
+/** GET /rota/staff, reduced shape (employees; non-managers viewing a location) */
+export interface ReducedStaffListItem {
+  profile: Pick<StaffProfile, 'id' | 'sortOrder' | 'locationIds' | 'defaultJobRoleId'>;
+  user: { name: string; image: string }; // no user id
+}
+
+/** GET /rota/me */
+export interface RotaMe {
+  profile: StaffProfile | null;  // null for an Oxyclick admin without an active profile
+  isRotaAdmin: boolean;
+  level: RotaLevel;              // profile.level, else 'admin' (rota admin w/o profile), else 'employee'
+  locations: RotaLocation[];     // non-archived; all for rota admin, else own + managed
+  jobRoles: RotaJobRole[];       // all non-archived, name asc
+}
+
+export interface RotaShift {
+  id: string; createAt: IsoInstant; updateAt: IsoInstant;
+  locationId: string; staffId: string;
+  jobRoleId: string | null;
+  startAt: IsoInstant; endAt: IsoInstant;
+  breakMinutes: number;
+  note: string | null;
+  published: boolean;
+  publishedAt: IsoInstant | null;
+  createdById?: string;  // OMITTED for non-managers of the shift's location
+  updatedById?: string;  // OMITTED for non-managers
+}
+export interface ShiftWriteResult { shift: RotaShift; warnings: string[] }
+
+export interface LeaveDay { date: DateStr; year: number; amount: number /* 0.5 | 1 */ }
+export interface RotaLeave {
+  id: string; createAt: IsoInstant; updateAt: IsoInstant;
+  staffId: string;
+  type: LeaveType;
+  startDate: DateStr; startHalf: HalfDay;
+  endDate: DateStr; endHalf: HalfDay;
+  status: LeaveStatus;
+  paid: boolean;
+  message: string | null;
+  managerMessage: string | null;
+  days: LeaveDay[];            // counted working days only
+  totalDays: number;
+  decidedAt: IsoInstant | null;
+  requestedById?: string;      // OMITTED unless the viewer manages the staff member (rota admin counts)
+  decidedById?: string | null; // OMITTED likewise; when present may be null
+}
+export interface LeaveBalance {
+  allowance: number | null;  // year override, else profile.holidayAllowanceDays
+  used: number;              // approved HOLIDAY days in the year
+  pending: number;           // requested HOLIDAY days in the year
+  remaining: number | null;  // allowance - used; null when allowance is null
+  months: number[];          // length 12, Jan..Dec; approved days of ALL types
+}
+export interface LeaveSummaryRow { staffId: string; name: string; image: string; balance: LeaveBalance }
+export interface LeaveMine { balance: LeaveBalance; records: RotaLeave[] }
+/** Raw row (requestedById/decidedById always present) + requester info; balance is for the CURRENT UTC year */
+export interface PendingLeave extends RotaLeave { name: string; image: string; balance: LeaveBalance }
+export interface CalendarEntry {
+  staffId: string; date: DateStr;
+  half: 'am' | 'pm' | 'full';
+  type: LeaveType | 'off';
+}
+export interface LeavePreview {
+  days: LeaveDay[]; totalDays: number;
+  clashingShifts: RotaShift[];                 // drafts only included for managers of that shift's location
+  othersOff: { name: string; date: DateStr }[]; // approved leave of colleagues sharing a location
+}
+export interface AddLeaveResult { created: number; skipped: { staffId: string; reason: string }[] }
+export interface CopyWeekResult { created: number; skipped: number }
+export interface PublishResult { published: number }
+export interface DeleteShiftResult { deleted: true }
+export interface Ok { ok: true }
+
+// Request bodies
+
+export interface CreateLocationBody { name: string /*1-100*/; timezone: string /*1-100, valid IANA*/ }
+export interface UpdateLocationBody { name?: string; timezone?: string; isArchived?: boolean }
+export interface CreateJobRoleBody { name: string /*1-100*/; colour: string /*^#(3|6 hex)$*/; defaultBreakMinutes: number /*int 0-1440*/ }
+export interface UpdateJobRoleBody { name?: string; colour?: string; defaultBreakMinutes?: number; isArchived?: boolean }
+
+export interface CreateStaffBody {
+  email: string;                 // email, <=254
+  name: string;                  // 1-100
+  level: RotaLevel;
+  locationIds: string[]; managedLocationIds: string[]; jobRoleIds: string[]; // required (may be empty)
+  defaultJobRoleId?: string;     // must be in jobRoleIds
+  workingDays: boolean[];        // exactly 7
+  holidayAllowanceDays?: number; // 0..366, step 0.5
+  startDate?: DateStr;
+  groupName?: string;            // <=100
+} // no finalDate / allowanceOverrides / sortOrder on create
+export interface UpdateStaffBody { // all optional; null clears ONLY the 5 nullable fields
+  level?: RotaLevel; locationIds?: string[]; managedLocationIds?: string[]; jobRoleIds?: string[];
+  defaultJobRoleId?: string | null; workingDays?: boolean[];
+  holidayAllowanceDays?: number | null; allowanceOverrides?: AllowanceOverride[]; // year 1970-3000, unique
+  startDate?: DateStr | null; finalDate?: DateStr | null;
+  sortOrder?: number /*int*/; groupName?: string | null /*<=100*/; isArchived?: boolean;
+}
+export interface AcceptInviteBody { token: string /*1-256*/; newPassword: string /*8-128*/ }
+
+export interface CreateShiftBody {
+  locationId: string; staffId: string; jobRoleId?: string | null;
+  startAt: string; endAt: string;  // ISO with offset
+  breakMinutes: number;            // int 0-1440, REQUIRED
+  note?: string | null;            // <=500
+  published?: boolean;             // default false
+}
+export interface UpdateShiftBody { // all optional; null allowed ONLY for jobRoleId and note
+  locationId?: string; staffId?: string; jobRoleId?: string | null;
+  startAt?: string; endAt?: string; breakMinutes?: number; note?: string | null; published?: boolean;
+}
+export interface CopyWeekBody { locationId: string; weekStart: DateStr /* TARGET Monday */ }
+export interface PublishBody { locationId: string; from: DateStr; to: DateStr }
+
+export interface RequestLeaveBody { startDate: DateStr; startHalf: HalfDay; endDate: DateStr; endHalf: HalfDay; message?: string | null /*<=500*/ }
+export interface AddLeaveBody {
+  staffIds: string[] /*1-200*/; type: LeaveType;
+  startDate: DateStr; startHalf: HalfDay; endDate: DateStr; endHalf: HalfDay;
+  paid: boolean; message?: string | null; shiftAction: ShiftAction; // shiftAction REQUIRED here
+}
+export interface DecideLeaveBody { approve: boolean; managerMessage?: string | null /*<=500*/; shiftAction?: ShiftAction /*default keep; only acted on when approve*/ }
+export interface UpdateLeaveBody { // all optional; null only for message, managerMessage
+  type?: LeaveType; startDate?: DateStr; startHalf?: HalfDay; endDate?: DateStr; endHalf?: HalfDay;
+  paid?: boolean; message?: string | null; managerMessage?: string | null;
+}
+export interface PreviewLeaveBody { staffId: string; startDate: DateStr; startHalf: HalfDay; endDate: DateStr; endHalf: HalfDay }
+
+// Short aliases used by the UI
+export type Half = HalfDay;
+export type Balance = LeaveBalance;
+export type LeaveCalendarEntry = CalendarEntry;
