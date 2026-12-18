@@ -49,6 +49,17 @@
     background-color: transparent;
     color: inherit;
   }
+  /* The open list of a native <select> is painted by the browser from the select's own
+     background. When that is transparent or translucent (bg-transparent, hover:bg-hover,
+     bg-white/5 ...) the list falls back to white while the text stays light: unreadable
+     in Dark. Give every option an opaque themed surface. Zero specificity, as above. */
+  :where(option, optgroup) {
+    background-color: rgb(var(--panel));
+    color: rgb(var(--fg));
+  }
+  :where(option:disabled) {
+    color: rgb(var(--fg-subtle));
+  }
   input::placeholder,
   textarea::placeholder {
     color: rgb(var(--fg-subtle));
