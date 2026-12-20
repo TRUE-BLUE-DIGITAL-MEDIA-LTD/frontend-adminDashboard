@@ -20,7 +20,10 @@ export interface LandingPage {
   categoryId: string | null;
   creatorId: string;
   domainId: string | null;
+  /** Canonical path on the domain ("/promo"); null is the home route. */
   route: string | undefined | null;
+  /** true = the route also matches every path under it. */
+  routeWildcard?: boolean | null;
   primaryLanguage?: Language;
   supportedLanguages?: Language[];
   translations?: Translations;

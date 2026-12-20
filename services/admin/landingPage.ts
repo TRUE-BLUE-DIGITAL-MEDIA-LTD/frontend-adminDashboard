@@ -126,6 +126,8 @@ interface InputGetAllLandingPageService {
     domainId?: string;
     language?: Language | string;
     searchField?: string;
+    /** true: only landing pages that are not linked to any domain. */
+    withoutDomain?: boolean;
   };
 }
 export async function GetAllLandingPageService(

@@ -124,7 +124,6 @@ function Index({ user }: { user: User }) {
               description: landingPageData.description,
             },
           },
-          ...(landingPageData.route && { route: landingPageData.route }),
         };
         if (landingPageData.domainId) {
           createLandingPageData.domainId = landingPageData.domainId;
@@ -276,13 +275,6 @@ function Index({ user }: { user: User }) {
                 setLandingPageData((p) => ({ ...p, supportedLanguages: next }));
               }}
               renderInput={(params) => <TextField {...params} label="Supported languages" />}
-            />
-            <TextField
-              onChange={handleChangeLandingPageData}
-              name="route"
-              label="add route example /profile/oxy"
-              variant="outlined"
-              value={landingPageData.route}
             />
           </div>
         </div>

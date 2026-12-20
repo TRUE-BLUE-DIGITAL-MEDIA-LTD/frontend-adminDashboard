@@ -7,15 +7,12 @@ import { MdArrowBack, MdDelete, MdRefresh, MdSave } from "react-icons/md";
 import Swal from "sweetalert2";
 import DomainSettingsSection from "../../components/domain/domainSettingsSection";
 import GscTabs from "../../components/domain/gsc/gscTabs";
-import LandingPagesSection from "../../components/domain/landingPagesSection";
 import LanderPublishStatus from "../../components/domain/landerPublishStatus";
+import RoutesSection from "../../components/domain/routes/routesSection";
+import { useRoutesEditor } from "../../components/domain/routes/useRoutesEditor";
 import SeoPerformanceSection from "../../components/domain/seoPerformanceSection";
 import SpeedByRegionSection from "../../components/domain/speedByRegionSection";
 import VerifyDomain from "../../components/domain/verifyDomain";
-import {
-  isLandingPageDistributionValid,
-  sumLandingPagePercent,
-} from "../../components/forms/domains/landingPageDistribution";
 import SpinLoading from "../../components/loadings/spinLoading";
 import DashboardLayout from "../../layouts/dashboardLayout";
 import { Partner, User } from "../../models";
@@ -31,7 +28,6 @@ import {
   ResetGoogleVerificationService,
   UpdateDomainService,
 } from "../../services/admin/domain";
-import { RemoveDomainNameFromLandingPageService } from "../../services/admin/landingPage";
 import { GetUser } from "../../services/admin/user";
 
 function DomainDetail({ user }: { user: User & { partner: Partner } }) {
@@ -40,7 +36,8 @@ function DomainDetail({ user }: { user: User & { partner: Partner } }) {
     typeof router.query.domainId === "string" ? router.query.domainId : "";
 
   const [domainData, setDomainData] = useState<InputUpdateDomainService>({
-    landingPages: [{ name: "", id: "", percent: 0 }],
+    // Landing pages are edited by the Routes section (useRoutesEditor).
+    landingPages: [],
     note: "",
     domainNameId: "",
     googleAnalyticsId: "",
@@ -86,10 +83,12 @@ function DomainDetail({ user }: { user: User & { partner: Partner } }) {
   };
 
   const domainName = getDomain.data?.domain.name ?? "";
-  const landingPagesList = domainData?.landingPages ?? [];
-  const totalPercent =
-    Math.round(sumLandingPagePercent(landingPagesList) * 100) / 100;
-  const distributionValid = isLandingPageDistributionValid(landingPagesList);
+  const routes = useRoutesEditor({
+    domainId,
+    domainName,
+    getDomain,
+    onPublishRequested: () => setPublishWatchSince(Date.now()),
+  });
 
   useEffect(() => {
     if (!getDomain.data) return;
@@ -99,30 +98,35 @@ function DomainDetail({ user }: { user: User & { partner: Partner } }) {
         domainNameId: getDomain.data.domain.id as string,
         googleAnalyticsId: getDomain.data.domain.googleAnalyticsId as string,
         note: getDomain.data.domain.note as string,
-        landingPages: getDomain.data.landingPages,
+        landingPages: [],
       };
     });
   }, [getDomain.data]);
 
   const handleUpdateDomain = async () => {
-    if (!distributionValid) {
-      Swal.fire(
-        "Invalid distribution",
-        `Landing page percentages must total 100%. Current total: ${totalPercent}%`,
-        "error",
-      );
+    if (routes.blockingMessage) {
+      Swal.fire({
+        title: "Routes are not ready",
+        text: routes.blockingMessage,
+        icon: "error",
+      });
       return;
     }
     try {
       setIsLoading(() => true);
-      await UpdateDomainService({
-        domainNameId: domainId,
-        note: domainData.note,
-        landingPages: domainData.landingPages,
-        ...(domainData.googleAnalyticsId && {
-          googleAnalyticsId: domainData?.googleAnalyticsId,
+      // Landing pages picked from "no domain" join this domain first; the
+      // domain update then sets every route, match type and percent.
+      await routes.save(({ landingPages, unmatchedPathMode }) =>
+        UpdateDomainService({
+          domainNameId: domainId,
+          note: domainData.note,
+          landingPages,
+          unmatchedPathMode,
+          ...(domainData.googleAnalyticsId && {
+            googleAnalyticsId: domainData?.googleAnalyticsId,
+          }),
         }),
-      });
+      );
       setPublishWatchSince(Date.now());
       await getDomain.refetch();
       Swal.fire("Success", "Domain updated successfully", "success");
@@ -130,7 +134,11 @@ function DomainDetail({ user }: { user: User & { partner: Partner } }) {
     } catch (err: any) {
       setIsLoading(() => false);
       console.log(err);
-      Swal.fire("Error!", err.message?.toString(), "error");
+      Swal.fire({
+        title: "Error!",
+        text: err.message?.toString(),
+        icon: "error",
+      });
     }
   };
 
@@ -148,42 +156,6 @@ function DomainDetail({ user }: { user: User & { partner: Partner } }) {
     } finally {
       setIsLoading(() => false);
     }
-  };
-
-  //handle remove domain name from landing page
-  const handleRemoveDomainName = ({
-    landingPageId,
-  }: {
-    landingPageId: string;
-  }) => {
-    Swal.fire({
-      title: "Are you sure?",
-      text: "To Remove This Landing Page From The Domain",
-      icon: "warning",
-      showCancelButton: true,
-      confirmButtonColor: "#3085d6",
-      cancelButtonColor: "#d33",
-      confirmButtonText: "Yes, delete it!",
-    }).then(async (result) => {
-      if (result.isConfirmed) {
-        try {
-          Swal.isLoading();
-          await RemoveDomainNameFromLandingPageService({
-            landingPageId: landingPageId,
-          });
-          setPublishWatchSince(Date.now());
-          await getDomain.refetch();
-          Swal.fire(
-            "Deleted!",
-            "The landing page has been unlinked from this domain",
-            "success",
-          );
-        } catch (err: any) {
-          console.log(err);
-          Swal.fire("Error!", err.message?.toString(), "error");
-        }
-      }
-    });
   };
 
   const handleDeleteDomain = async () => {
@@ -358,12 +330,16 @@ function DomainDetail({ user }: { user: User & { partner: Partner } }) {
           isProbing={probeSpeed.isPending || probeStartedAt !== null}
           onProbeNow={handleProbeNow}
         />
-        <LandingPagesSection
-          landingPages={landingPagesList}
-          setDomainData={setDomainData}
-          onRemoveLandingPage={handleRemoveDomainName}
-          totalPercent={totalPercent}
-          distributionValid={distributionValid}
+        <RoutesSection
+          domainName={domainName}
+          landingPages={routes.landingPages}
+          onLandingPagesChange={routes.setLandingPages}
+          unmatchedPathMode={routes.unmatchedPathMode}
+          onUnmatchedPathModeChange={routes.setUnmatchedPathMode}
+          onUnlink={routes.unlink}
+          unassigned={routes.unassigned}
+          unassignedLoading={routes.unassignedLoading}
+          onSearchUnassigned={routes.searchUnassigned}
         />
         {domainId && (
           <LanderPublishStatus

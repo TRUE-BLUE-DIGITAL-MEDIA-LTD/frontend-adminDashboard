@@ -10,6 +10,7 @@ import {
   ResponseRunSpeedSweep,
   ResponsibilityOnPartner,
   SiteBuild,
+  UnmatchedPathMode,
 } from "../../models";
 import { searchconsole_v1, siteVerification_v1, webmasters_v3 } from "googleapis";
 
@@ -102,7 +103,12 @@ export interface ResponseGetDomainService {
     id: string;
     name: string;
     percent: number;
+    /** Canonical path ("/promo"); null is the home route. */
+    route?: string | null;
+    routeWildcard?: boolean | null;
   }[];
+  /** Also on `domain`; null/absent means "not_found". */
+  unmatchedPathMode?: UnmatchedPathMode | null;
   sitemap: webmasters_v3.Schema$WmxSitemap;
   analytics: webmasters_v3.Schema$SearchAnalyticsQueryResponse;
 }
@@ -172,7 +178,11 @@ export interface InputUpdateDomainService {
     name?: string;
     id: string;
     percent: number;
+    /** Canonical path ("/promo"); null is the home route. */
+    route?: string | null;
+    routeWildcard?: boolean;
   }[];
+  unmatchedPathMode?: UnmatchedPathMode;
 }
 export async function UpdateDomainService(
   input: InputUpdateDomainService,
