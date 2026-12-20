@@ -24,7 +24,11 @@ export interface Domain {
   worstLoadMs?: number | null;
   speedFailedRegions?: number | null;
   speedProbedAt?: string | null;
+  /** What a path matching no route does. null/absent means "not_found". */
+  unmatchedPathMode?: UnmatchedPathMode | null;
 }
+
+export type UnmatchedPathMode = "home" | "not_found" | "redirect_home";
 
 export type DomainListSort = "name" | "load-desc" | "load-asc";
 

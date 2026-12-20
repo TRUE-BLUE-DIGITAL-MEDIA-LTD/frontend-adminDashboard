@@ -39,6 +39,7 @@ import { OxyEditor, type OxyEditorRef } from "@/editor";
 import { MdDomainVerification } from "react-icons/md";
 import SpinLoading from "../../components/loadings/spinLoading";
 import LanderPublishStatus from "../../components/domain/landerPublishStatus";
+import LandingPageLocation from "../../components/landingPages/landingPageLocation";
 import { GetAllCategories } from "../../services/admin/categories";
 import LandingPageChat from "../../components/landingPageChat/LandingPageChat";
 import { TranslateAllDialog } from "@/editor/react/TranslateAllDialog";
@@ -208,10 +209,8 @@ function Index({ user }: { user: User }) {
           domainId: landingPageData?.domainId,
           ...(blurEditor === false && { html }),
           ...(blurEditor === false && { json }),
-          route:
-            !landingPageData.route || landingPageData.route === ""
-              ? null
-              : landingPageData.route,
+          // The path is owned by the domain page's Routes section: never
+          // send `route` from here, so saving cannot change or clear it.
           backgroundImage: landingPageData.imageLink,
           mainButton: landingPageData.mainButton,
           directLink:
@@ -228,7 +227,6 @@ function Index({ user }: { user: User }) {
               : landingPageData.secondOffer,
           backOffer:
             landingPageData.backOffer === "" ? null : landingPageData.backOffer,
-          ...(landingPageData.route && { route: landingPageData.route }),
           primaryLanguage: landingPageData.primaryLanguage,
           supportedLanguages: landingPageData.supportedLanguages,
           translations: landingPageData.translations,
@@ -569,12 +567,10 @@ function Index({ user }: { user: User }) {
                 <TextField {...params} label="Supported languages" />
               )}
             />
-            <TextField
-              onChange={handleChangeLandingPageData}
-              name="route"
-              label="add route example /profile/oxy"
-              variant="outlined"
-              value={landingPageData.route}
+            <LandingPageLocation
+              domain={landingPage.data?.domain}
+              route={landingPage.data?.route}
+              routeWildcard={landingPage.data?.routeWildcard}
             />
           </div>
         </div>
