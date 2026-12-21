@@ -57,7 +57,24 @@ import {
   UpdateLeaveService,
 } from "../services/rota/leave";
 import {
+  AddAttendanceService,
+  ClockInService,
+  ClockOutService,
+  DeleteAttendanceService,
+  GetAttendanceDayService,
+  GetAttendanceMeService,
+  GetMyAttendanceService,
+  InputDeleteAttendanceService,
+  InputGetAttendanceDayService,
+  InputGetMyAttendanceService,
+  InputUpdateAttendanceService,
+  UpdateAttendanceService,
+} from "../services/rota/attendance";
+import {
+  AddAttendanceBody,
   AddLeaveBody,
+  ClockBody,
+  ClockInBody,
   CopyWeekBody,
   CreateShiftBody,
   PreviewLeaveBody,
@@ -300,5 +317,88 @@ export function useCancelLeave() {
 export function useUpdateLeave() {
   return useRotaMutation("update-leave", (d: InputUpdateLeaveService) =>
     UpdateLeaveService(d),
+  );
+}
+
+// ---- Attendance ----
+
+/**
+ * The clock card decides between Clock in and Clock out from this answer, and the
+ * answer changes on its own (shift window opens, record goes stale, a manager
+ * closes it). So it must not use the app-wide one-hour cache: it is re-read on
+ * every mount, on return to the tab, and every minute while the tab is visible.
+ */
+export const ATTENDANCE_ME_QUERY = {
+  staleTime: 0,
+  refetchOnMount: "always",
+  refetchOnWindowFocus: true,
+  refetchOnReconnect: true,
+  refetchInterval: 60_000,
+} as const;
+
+export function useAttendanceMe() {
+  return useQuery({
+    queryKey: ["rota", "attendance", "me"],
+    queryFn: () => GetAttendanceMeService(),
+    ...ATTENDANCE_ME_QUERY,
+  });
+}
+
+export function useMyAttendance(input: InputGetMyAttendanceService) {
+  return useQuery({
+    queryKey: ["rota", "attendance", "mine", input],
+    queryFn: () => GetMyAttendanceService(input),
+    enabled: !!input.from && !!input.to,
+    // A manager can correct these records from another session, so do not sit on
+    // the app-wide one-hour cache: re-read on mount and on return to the tab.
+    staleTime: 0,
+    refetchOnMount: "always",
+    refetchOnWindowFocus: true,
+  });
+}
+
+/**
+ * The manager's day view changes without the manager doing anything: staff clock in
+ * and out from their own sessions, and the server works out `late`, `not_clocked_in`
+ * and `no_clock_out` at read time. A cached answer would show a "Not clocked in" row
+ * for someone who has since clocked in, so this is kept as fresh as the clock card.
+ */
+export const ATTENDANCE_DAY_QUERY = ATTENDANCE_ME_QUERY;
+
+export function useAttendanceDay(
+  input: InputGetAttendanceDayService,
+  options: { enabled?: boolean } = {},
+) {
+  return useQuery({
+    queryKey: ["rota", "attendance", "day", input],
+    queryFn: () => GetAttendanceDayService(input),
+    enabled: (options.enabled ?? true) && !!input.locationId && !!input.date,
+    ...ATTENDANCE_DAY_QUERY,
+  });
+}
+
+export function useClockIn() {
+  return useRotaMutation("clock-in", (d: ClockInBody) => ClockInService(d));
+}
+
+export function useClockOut() {
+  return useRotaMutation("clock-out", (d: ClockBody) => ClockOutService(d));
+}
+
+export function useAddAttendance() {
+  return useRotaMutation("add-attendance", (d: AddAttendanceBody) =>
+    AddAttendanceService(d),
+  );
+}
+
+export function useUpdateAttendance() {
+  return useRotaMutation("update-attendance", (d: InputUpdateAttendanceService) =>
+    UpdateAttendanceService(d),
+  );
+}
+
+export function useDeleteAttendance() {
+  return useRotaMutation("delete-attendance", (d: InputDeleteAttendanceService) =>
+    DeleteAttendanceService(d),
   );
 }

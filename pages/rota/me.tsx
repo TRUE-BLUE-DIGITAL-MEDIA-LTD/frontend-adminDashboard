@@ -3,6 +3,8 @@ import { useState } from "react";
 import Swal from "sweetalert2";
 import RotaShell from "../../components/rota/RotaShell";
 import BalanceCard from "../../components/rota/me/BalanceCard";
+import ClockCard from "../../components/rota/me/ClockCard";
+import MyAttendance from "../../components/rota/me/MyAttendance";
 import MyLeaveList from "../../components/rota/me/MyLeaveList";
 import RequestHolidayForm from "../../components/rota/me/RequestHolidayForm";
 import YearSwitch from "../../components/rota/me/YearSwitch";
@@ -74,15 +76,20 @@ function MePage({ user, me: serverMe }: Props) {
             </Link>
           </div>
         ) : (
+          <div className="flex flex-col gap-5">
+          <ClockCard locations={locations} jobRoles={me?.jobRoles ?? []} />
           <div className="grid gap-5 lg:grid-cols-2 lg:items-start">
-            <UpcomingShifts
-              shifts={own.shifts}
-              jobRoles={me?.jobRoles ?? []}
-              showLocation={locations.length > 1}
-              isLoading={own.isLoading}
-              error={own.error}
-              onRetry={own.refetch}
-            />
+            <div className="flex min-w-0 flex-col gap-5">
+              <UpcomingShifts
+                shifts={own.shifts}
+                jobRoles={me?.jobRoles ?? []}
+                showLocation={locations.length > 1}
+                isLoading={own.isLoading}
+                error={own.error}
+                onRetry={own.refetch}
+              />
+              <MyAttendance locations={locations} />
+            </div>
             <div className="flex min-w-0 flex-col gap-5">
             <YearSwitch years={[thisYear, thisYear + 1]} value={year} counts={counts} onChange={setYear} />
             <BalanceCard balance={mine.data?.balance} year={year} />
@@ -111,6 +118,7 @@ function MePage({ user, me: serverMe }: Props) {
               )}
             </section>
             </div>
+          </div>
           </div>
         )}
       </RotaShell>

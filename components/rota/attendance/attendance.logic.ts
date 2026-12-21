@@ -1,0 +1,76 @@
+import moment from "moment-timezone";
+import type { AttendanceFlag, DateStr, GeoPoint } from "../../../models";
+
+export const FLAG_LABEL: Record<AttendanceFlag, string> = {
+  late: "Late",
+  early_finish: "Early finish",
+  no_clock_out: "No clock-out",
+  unscheduled: "Unscheduled",
+  manager_entered: "Entered by manager",
+  edited: "Edited",
+  not_clocked_in: "Not clocked in",
+};
+
+export type FlagTone = "warn" | "bad" | "muted";
+
+const FLAG_TONE: Record<AttendanceFlag, FlagTone> = {
+  late: "warn",
+  early_finish: "warn",
+  no_clock_out: "bad",
+  not_clocked_in: "bad",
+  unscheduled: "muted",
+  manager_entered: "muted",
+  edited: "muted",
+};
+
+/** warn = off schedule, bad = something is missing, muted = information only. */
+export function flagTone(flag: AttendanceFlag): FlagTone {
+  return FLAG_TONE[flag] ?? "muted";
+}
+
+/** 487 -> "8h 07m"; null -> "—". Breaks are not subtracted: this is clocked time. */
+export function formatClocked(minutes: number | null): string {
+  if (minutes === null || minutes === undefined || !Number.isFinite(minutes)) return "—";
+  const total = Math.max(0, Math.round(minutes));
+  const hours = Math.floor(total / 60);
+  return `${hours}h ${String(total % 60).padStart(2, "0")}m`;
+}
+
+/** "±12 m"; from 1000 m (after rounding) "±1.2 km"; null -> "no location". */
+export function formatAccuracy(p: GeoPoint | null): string {
+  if (!p || !Number.isFinite(p.accuracyMeters)) return "no location";
+  const metres = Math.max(0, Math.round(p.accuracyMeters));
+  if (metres >= 1000) return `±${(metres / 1000).toFixed(1)} km`;
+  return `±${metres} m`;
+}
+
+export function mapUrl(p: GeoPoint): string {
+  return `https://www.google.com/maps?q=${p.latitude},${p.longitude}`;
+}
+
+function zoneOf(timezone: string | undefined): string {
+  return timezone && moment.tz.zone(timezone) ? timezone : "UTC";
+}
+
+/** "08:57" for the instant in that IANA zone (UTC when the zone is unknown). */
+export function timeIn(iso: string, timezone: string): string {
+  return moment.tz(iso, zoneOf(timezone)).format("HH:mm");
+}
+
+/** The last `n` UTC days, today included; matches the server's inclusive from/to. */
+export function lastDays(n: number, today: Date): { from: DateStr; to: DateStr } {
+  const to = today.toISOString().slice(0, 10);
+  return { from: shiftDate(to, -(Math.max(1, Math.floor(n)) - 1)), to };
+}
+
+/** Date `days` after `date` (plain calendar maths). */
+export function shiftDate(date: DateStr, days: number): DateStr {
+  return moment.utc(date, "YYYY-MM-DD", true).add(days, "days").format("YYYY-MM-DD");
+}
+
+/** "HH:mm" on `date` in the zone -> ISO UTC instant. Throws when the date or time cannot be read. */
+export function localInputToIso(date: DateStr, time: string, timezone: string): string {
+  const local = moment.tz(`${date} ${time}`, "YYYY-MM-DD HH:mm", true, zoneOf(timezone));
+  if (!local.isValid()) throw new Error("Enter the time as HH:mm");
+  return local.toISOString();
+}
