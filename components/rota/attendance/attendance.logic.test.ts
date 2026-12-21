@@ -215,3 +215,33 @@ describe("edge inputs", () => {
     expect(() => localInputToIso("2099-06-01", "09:60", "Asia/Bangkok")).toThrow();
   });
 });
+
+import { formatDistance, parseLatLng } from "./attendance.logic";
+
+describe("on-site helpers", () => {
+  it("formats a distance", () => {
+    expect(formatDistance(0)).toBe("0 m");
+    expect(formatDistance(849.6)).toBe("850 m");
+    expect(formatDistance(1234)).toBe("1.2 km");
+  });
+
+  it("reads typed coordinates", () => {
+    expect(parseLatLng("13.7563, 100.5018")).toEqual({ latitude: 13.7563, longitude: 100.5018 });
+    expect(parseLatLng("  -33.86 151.2  ")).toEqual({ latitude: -33.86, longitude: 151.2 });
+    expect(parseLatLng("51,-0.12")).toEqual({ latitude: 51, longitude: -0.12 });
+  });
+
+  it("reads a pasted Google Maps link, preferring the pin over the map centre", () => {
+    expect(parseLatLng("https://www.google.com/maps?q=13.7563,100.5018")).toEqual({ latitude: 13.7563, longitude: 100.5018 });
+    expect(parseLatLng("https://www.google.com/maps/@13.75,100.5,17z")).toEqual({ latitude: 13.75, longitude: 100.5 });
+    expect(
+      parseLatLng("https://www.google.com/maps/place/Office/@13.75,100.5,17z/data=!3m1!4b1!4m6!3m5!8m2!3d13.7563!4d100.5018"),
+    ).toEqual({ latitude: 13.7563, longitude: 100.5018 });
+  });
+
+  it("rejects text without a valid position", () => {
+    for (const bad of ["", "office", "13.7563", "91, 100", "13, 181", "https://maps.app.goo.gl/abc123", "1, 2, 3"]) {
+      expect(parseLatLng(bad)).toBeNull();
+    }
+  });
+});

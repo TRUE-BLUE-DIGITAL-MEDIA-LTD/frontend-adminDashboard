@@ -48,6 +48,36 @@ export function mapUrl(p: GeoPoint): string {
   return `https://www.google.com/maps?q=${p.latitude},${p.longitude}`;
 }
 
+/** 850 -> "850 m"; 1234 -> "1.2 km". */
+export function formatDistance(metres: number): string {
+  const m = Math.max(0, Math.round(metres));
+  return m >= 1000 ? `${(m / 1000).toFixed(1)} km` : `${m} m`;
+}
+
+export const DEFAULT_RADIUS_METERS = 200;
+export const MIN_RADIUS_METERS = 50;
+export const MAX_RADIUS_METERS = 5000;
+
+const NUM = "(-?\\d{1,3}(?:\\.\\d+)?)";
+const PIN_PATTERNS = [
+  new RegExp(`!3d${NUM}!4d${NUM}`), // Google Maps place link: the pin itself
+  new RegExp(`[?&](?:q|query|ll)=${NUM}(?:,|%2C)\\s*${NUM}`, "i"),
+  new RegExp(`@${NUM},${NUM}`), // Google Maps link: the map centre
+  new RegExp(`^\\s*${NUM}\\s*[,\\s]\\s*${NUM}\\s*$`), // "13.7563, 100.5018"
+];
+
+/** Reads "lat, lng" or a pasted Google Maps link. Null when no valid position is found. */
+export function parseLatLng(text: string): { latitude: number; longitude: number } | null {
+  for (const pattern of PIN_PATTERNS) {
+    const m = pattern.exec(text ?? "");
+    if (!m) continue;
+    const latitude = Number(m[1]);
+    const longitude = Number(m[2]);
+    if (Math.abs(latitude) <= 90 && Math.abs(longitude) <= 180) return { latitude, longitude };
+  }
+  return null;
+}
+
 function zoneOf(timezone: string | undefined): string {
   return timezone && moment.tz.zone(timezone) ? timezone : "UTC";
 }
