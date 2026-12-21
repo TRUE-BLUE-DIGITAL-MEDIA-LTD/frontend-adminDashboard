@@ -12,15 +12,23 @@ const asyncAct = act as unknown as (cb: () => Promise<void>) => Promise<void>;
 const mocks = vi.hoisted(() => ({
   update: vi.fn(async () => ({})),
   create: vi.fn(async () => ({})),
+  relink: vi.fn(async () => ({})),
 }));
 
 vi.mock("../../../react-query/rota", () => ({
+  useRelinkRotaStaffUser: () => ({ mutateAsync: mocks.relink, isPending: false }),
   useUpdateRotaStaff: () => ({ mutateAsync: mocks.update, isPending: false }),
   useCreateRotaStaff: () => ({ mutateAsync: mocks.create, isPending: false }),
 }));
 vi.mock("sweetalert2", () => ({ default: { fire: vi.fn() } }));
 
+import Swal from "sweetalert2";
 import StaffForm from "./StaffForm";
+
+const button = (text: string) =>
+  [...document.body.querySelectorAll("button")].find(
+    (b) => b.textContent?.trim() === text,
+  ) as HTMLButtonElement | undefined;
 
 const item: StaffListItem = {
   profile: {
@@ -63,6 +71,8 @@ beforeEach(() => {
   root = createRoot(container);
   mocks.update.mockClear();
   mocks.create.mockClear();
+  mocks.relink.mockClear();
+  vi.mocked(Swal.fire).mockReset();
 });
 afterEach(() => {
   act(() => root.unmount());
@@ -134,5 +144,29 @@ describe("StaffForm", () => {
       id: "p1",
       body: { holidayAllowanceDays: 26.5 },
     });
+  });
+
+  it("hides the change-linked-account control from managers", () => {
+    render(false);
+    expect(button("Change linked account")).toBeUndefined();
+  });
+
+  it("as admin relinks the profile to the typed email after confirming", async () => {
+    vi.mocked(Swal.fire).mockResolvedValue({ isConfirmed: true } as never);
+    render(true);
+    act(() => button("Change linked account")!.click());
+    setValue(q<HTMLInputElement>("#staff-relink-email")!, " aom@oxyclick.com ");
+    await asyncAct(async () => button("Link account")!.click());
+    expect(mocks.relink).toHaveBeenCalledWith({ id: "p1", email: "aom@oxyclick.com" });
+    expect(mocks.update).not.toHaveBeenCalled();
+  });
+
+  it("does not relink when the confirmation is cancelled", async () => {
+    vi.mocked(Swal.fire).mockResolvedValue({ isConfirmed: false } as never);
+    render(true);
+    act(() => button("Change linked account")!.click());
+    setValue(q<HTMLInputElement>("#staff-relink-email")!, "aom@oxyclick.com");
+    await asyncAct(async () => button("Link account")!.click());
+    expect(mocks.relink).not.toHaveBeenCalled();
   });
 });

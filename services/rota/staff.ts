@@ -127,6 +127,18 @@ export function UpdateRotaStaffService(
   });
 }
 
+/** `id` is the staff PROFILE id; `email` must belong to an existing account. */
+export type InputRelinkRotaStaffUserService = { id: string; email: string };
+export function RelinkRotaStaffUserService(
+  input: InputRelinkRotaStaffUserService,
+): Promise<StaffProfile> {
+  return rotaRequest({
+    method: "PATCH",
+    path: `/rota/staff/${input.id}/user`,
+    data: { email: input.email },
+  });
+}
+
 export type InputInviteRotaStaffService = { id: string };
 export function InviteRotaStaffService(
   input: InputInviteRotaStaffService,

@@ -16,10 +16,12 @@ import {
   InputGetRotaJobRolesService,
   InputGetRotaLocationsService,
   InputInviteRotaStaffService,
+  InputRelinkRotaStaffUserService,
   InputUpdateRotaJobRoleService,
   InputUpdateRotaLocationService,
   InputUpdateRotaStaffService,
   InviteRotaStaffService,
+  RelinkRotaStaffUserService,
   UpdateRotaJobRoleService,
   UpdateRotaLocationService,
   UpdateRotaStaffService,
@@ -147,6 +149,12 @@ export function useCreateRotaStaff() {
 export function useUpdateRotaStaff() {
   return useRotaMutation("update-staff", (d: InputUpdateRotaStaffService) =>
     UpdateRotaStaffService(d),
+  );
+}
+
+export function useRelinkRotaStaffUser() {
+  return useRotaMutation("relink-staff-user", (d: InputRelinkRotaStaffUserService) =>
+    RelinkRotaStaffUserService(d),
   );
 }
 
