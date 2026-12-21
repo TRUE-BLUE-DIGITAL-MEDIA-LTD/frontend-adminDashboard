@@ -1,0 +1,8 @@
+# Build command, publish directory and the Next.js plugin stay in the Netlify UI.
+# This file only raises Node's memory limit for the build.
+#
+# `next build` type-checks the whole project in one worker, which needs about
+# 2 GB. Node's default heap limit on the build image is also about 2 GB, so the
+# build died with "JavaScript heap out of memory" once the project grew past it.
+[build.environment]
+  NODE_OPTIONS = "--max-old-space-size=4096"
