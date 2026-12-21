@@ -3,6 +3,7 @@ import Swal from "sweetalert2";
 import PopupLayout from "../../../layouts/PopupLayout";
 import type { RotaJobRole, RotaLocation, RotaLevel, StaffListItem } from "../../../models";
 import { useCreateRotaStaff, useUpdateRotaStaff } from "../../../react-query/rota";
+import ChangeLinkedAccount from "./ChangeLinkedAccount";
 import WorkingDaysPicker from "./WorkingDaysPicker";
 import {
   buildCreatePayload,
@@ -213,6 +214,9 @@ export default function StaffForm({ mode, item, isAdmin, locations, jobRoles, on
               disabled={!isCreate}
               onChange={(e) => patch({ email: e.target.value })}
             />
+            {!isCreate && isAdmin && item && (
+              <ChangeLinkedAccount item={item} onDone={onClose} />
+            )}
           </Field>
           <Field label="Level" htmlFor="staff-level">
             <select
