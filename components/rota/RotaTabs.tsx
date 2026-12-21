@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { useRouter } from "next/router";
 import type { IconType } from "react-icons";
-import { FiCalendar, FiSun, FiUser, FiUsers } from "react-icons/fi";
+import { FiCalendar, FiClock, FiSun, FiUser, FiUsers } from "react-icons/fi";
 import { usePendingLeave, useRotaMe } from "../../react-query/rota";
 
 type Tab = { label: string; href: string; show: boolean; icon: IconType };
@@ -22,6 +22,7 @@ export default function RotaTabs() {
   const tabs: Tab[] = [
     { label: "Rota", href: "/rota", show: true, icon: FiCalendar },
     { label: "Leave", href: "/rota/leave", show: isManager, icon: FiSun },
+    { label: "Attendance", href: "/rota/attendance", show: isManager, icon: FiClock },
     { label: "Staff", href: "/rota/staff", show: isManager, icon: FiUsers },
     { label: "Me", href: "/rota/me", show: !!me?.profile, icon: FiUser },
   ];

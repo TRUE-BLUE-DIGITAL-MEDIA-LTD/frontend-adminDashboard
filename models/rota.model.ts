@@ -114,6 +114,32 @@ export interface LeavePreview {
   clashingShifts: RotaShift[];                 // drafts only included for managers of that shift's location
   othersOff: { name: string; date: DateStr }[]; // approved leave of colleagues sharing a location
 }
+// Attendance (GET/POST /rota/attendance...). Positions exist only on self-clocked ends.
+export interface GeoPoint { latitude: number; longitude: number; accuracyMeters: number }
+export type AttendanceSource = 'self' | 'manager';
+export type AttendanceFlag =
+  | 'late' | 'early_finish' | 'no_clock_out' | 'unscheduled'
+  | 'manager_entered' | 'edited' | 'not_clocked_in';
+export interface ShiftRef { id: string; locationId: string; jobRoleId: string | null; startAt: IsoInstant; endAt: IsoInstant }
+export interface AttendanceView {
+  id: string; staffId: string; locationId: string; shiftId: string | null;
+  clockInAt: IsoInstant; clockIn: GeoPoint | null;
+  clockOutAt: IsoInstant | null; clockOut: GeoPoint | null;
+  inSource: AttendanceSource; outSource: AttendanceSource | null;
+  note: string | null; editedAt: IsoInstant | null; editedById: string | null;
+}
+/** GET /rota/attendance/me. `open` is null when the open record is stale. */
+export interface AttendanceMe { open: AttendanceView | null; shift: ShiftRef | null; needsLocation: boolean; locationIds: string[] }
+export interface AttendanceMineRow { record: AttendanceView; shift: ShiftRef | null; flags: AttendanceFlag[] }
+export interface AttendanceDayRow {
+  staffId: string; name: string; image: string; shift: ShiftRef | null;
+  records: AttendanceView[]; flags: AttendanceFlag[];
+  clockedMinutes: number | null; // null when no record is closed
+}
+/** `date` is a calendar day in the location's timezone. */
+export interface AttendanceDay { date: DateStr; locationId: string; rows: AttendanceDayRow[] }
+export interface DeleteAttendanceResult { deleted: true }
+
 export interface AddLeaveResult { created: number; skipped: { staffId: string; reason: string }[] }
 export interface CopyWeekResult { created: number; skipped: number }
 export interface PublishResult { published: number }
@@ -173,6 +199,18 @@ export interface UpdateLeaveBody { // all optional; null only for message, manag
   paid?: boolean; message?: string | null; managerMessage?: string | null;
 }
 export interface PreviewLeaveBody { staffId: string; startDate: DateStr; startHalf: HalfDay; endDate: DateStr; endHalf: HalfDay }
+
+export type ClockBody = GeoPoint; // position is mandatory on both clock endpoints
+export interface ClockInBody extends ClockBody { locationId?: string /* only when unscheduled */ }
+export interface AddAttendanceBody {
+  staffId: string; clockInAt: IsoInstant; clockOutAt?: IsoInstant;
+  shiftId?: string;      // a published shift of that staff member; locationId is then taken from it
+  locationId?: string;   // REQUIRED when no shiftId
+  note?: string;         // <=500
+}
+export interface UpdateAttendanceBody { // all optional; null only for note (clear) and shiftId (unlink)
+  clockInAt?: IsoInstant; clockOutAt?: IsoInstant; note?: string | null; shiftId?: string | null;
+}
 
 // Short aliases used by the UI
 export type Half = HalfDay;
