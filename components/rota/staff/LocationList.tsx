@@ -4,6 +4,14 @@ import type { RotaLocation } from "../../../models";
 import { timezones } from "../../../data/timezones";
 import { useCreateRotaLocation, useUpdateRotaLocation } from "../../../react-query/rota";
 import {
+  DEFAULT_RADIUS_METERS,
+  MAX_RADIUS_METERS,
+  MIN_RADIUS_METERS,
+  mapUrl,
+  parseLatLng,
+} from "../attendance/attendance.logic";
+import { GeoError, getPosition } from "../../../utils/rota/geolocation";
+import {
   fieldClass,
   ghostBtn,
   labelClass,
@@ -29,17 +37,54 @@ function LocationDialog({
   const [name, setName] = useState(location?.name ?? "");
   const [timezone, setTimezone] = useState(location?.timezone ?? "UTC");
   const [error, setError] = useState("");
+  const hadPin = typeof location?.latitude === "number" && typeof location?.longitude === "number";
+  const [position, setPosition] = useState(hadPin ? `${location!.latitude}, ${location!.longitude}` : "");
+  const [radius, setRadius] = useState(String(location?.radiusMeters ?? DEFAULT_RADIUS_METERS));
+  const [pinError, setPinError] = useState("");
+  const [locating, setLocating] = useState(false);
+  const pin = position.trim() ? parseLatLng(position) : null;
+
+  const useMyPosition = async () => {
+    setPinError("");
+    setLocating(true);
+    try {
+      const here = await getPosition();
+      setPosition(`${here.latitude.toFixed(6)}, ${here.longitude.toFixed(6)}`);
+    } catch (err) {
+      setPinError(err instanceof GeoError ? err.message : "Could not get your location.");
+    } finally {
+      setLocating(false);
+    }
+  };
+
+  /** The pin fields to send, or null when the form has an error (already shown). */
+  const pinBody = () => {
+    if (!position.trim()) return hadPin ? { latitude: null, longitude: null, radiusMeters: null } : {};
+    if (!pin) {
+      setPinError("Enter the position as latitude, longitude or paste a Google Maps link");
+      return null;
+    }
+    const metres = Number(radius);
+    if (!Number.isInteger(metres) || metres < MIN_RADIUS_METERS || metres > MAX_RADIUS_METERS) {
+      setPinError(`Radius must be a whole number from ${MIN_RADIUS_METERS} to ${MAX_RADIUS_METERS} metres`);
+      return null;
+    }
+    return { latitude: pin.latitude, longitude: pin.longitude, radiusMeters: metres };
+  };
   const options = timezones.includes(timezone) ? timezones : [timezone, ...timezones];
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     if (!name.trim()) return setError("Name is required");
     setError("");
+    setPinError("");
+    const pinFields = pinBody();
+    if (!pinFields) return;
     try {
       if (location) {
-        await update.mutateAsync({ id: location.id, body: { name: name.trim(), timezone } });
+        await update.mutateAsync({ id: location.id, body: { name: name.trim(), timezone, ...pinFields } });
       } else {
-        await create.mutateAsync({ name: name.trim(), timezone });
+        await create.mutateAsync({ name: name.trim(), timezone, ...pinFields });
       }
       onClose();
     } catch (err) {
@@ -88,6 +133,64 @@ function LocationDialog({
             ))}
           </select>
         </div>
+        <fieldset className="flex flex-col gap-3 rounded-xl border border-line p-3">
+          <legend className="px-1 text-xs font-semibold uppercase tracking-wide text-fg-subtle">
+            Attendance area
+          </legend>
+          <p className="text-xs text-fg-muted">
+            Clock-ins and clock-outs further than the radius from this position are marked Off-site for managers.
+            Nobody is blocked. Leave the position empty for no check.
+          </p>
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="location-position" className={labelClass}>
+              Map position
+            </label>
+            <input
+              id="location-position"
+              className={fieldClass}
+              value={position}
+              placeholder="13.7563, 100.5018 or a Google Maps link"
+              onChange={(e) => setPosition(e.target.value)}
+            />
+            <div className="flex flex-wrap items-center gap-3">
+              <button type="button" className={ghostBtn} onClick={useMyPosition} disabled={locating}>
+                {locating ? "Getting your location…" : "Use my current position"}
+              </button>
+              {pin && (
+                <a
+                  href={mapUrl({ ...pin, accuracyMeters: 0 })}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-sm font-medium text-main-color hover:underline"
+                >
+                  Check on map
+                </a>
+              )}
+            </div>
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="location-radius" className={labelClass}>
+              Allowed radius (metres)
+            </label>
+            <input
+              id="location-radius"
+              type="number"
+              inputMode="numeric"
+              min={MIN_RADIUS_METERS}
+              max={MAX_RADIUS_METERS}
+              step={10}
+              className={fieldClass}
+              value={radius}
+              disabled={!position.trim()}
+              onChange={(e) => setRadius(e.target.value)}
+            />
+          </div>
+          {pinError && (
+            <span role="alert" className="text-xs text-rose-500">
+              {pinError}
+            </span>
+          )}
+        </fieldset>
         <div className="flex justify-end gap-2">
           <button type="button" className={ghostBtn} onClick={onClose}>
             Cancel
@@ -142,11 +245,12 @@ export default function LocationList({ locations, isLoading, canEdit }: Props) {
         <p className="px-5 py-10 text-center text-sm text-fg-subtle">No locations yet.</p>
       ) : (
         <div className="w-full overflow-x-auto">
-          <table className="w-full min-w-[480px] text-left text-sm">
+          <table className="w-full min-w-[600px] text-left text-sm">
             <thead className="border-b border-line text-[11px] font-semibold uppercase tracking-wider text-fg-subtle">
               <tr>
                 <th className="px-5 py-3">Name</th>
                 <th className="px-3 py-3">Timezone</th>
+                <th className="px-3 py-3">Attendance area</th>
                 {canEdit && <th className="px-5 py-3 text-right">Actions</th>}
               </tr>
             </thead>
@@ -162,6 +266,20 @@ export default function LocationList({ locations, isLoading, canEdit }: Props) {
                     )}
                   </td>
                   <td className="px-3 py-3 text-fg-muted">{l.timezone}</td>
+                  <td className="px-3 py-3 text-fg-muted">
+                    {typeof l.latitude === "number" && typeof l.longitude === "number" ? (
+                      <a
+                        href={mapUrl({ latitude: l.latitude, longitude: l.longitude, accuracyMeters: 0 })}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-medium text-main-color hover:underline"
+                      >
+                        {`Within ${l.radiusMeters ?? DEFAULT_RADIUS_METERS} m`}
+                      </a>
+                    ) : (
+                      "Not set"
+                    )}
+                  </td>
                   {canEdit && (
                     <td className="px-5 py-3">
                       <div className="flex justify-end gap-2">

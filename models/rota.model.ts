@@ -15,6 +15,8 @@ export type ShiftAction = 'keep' | 'delete';
 export interface RotaLocation {
   id: string; createAt: IsoInstant; updateAt: IsoInstant;
   name: string; timezone: string; /* IANA */ isArchived: boolean;
+  /** Workplace pin for the attendance on-site check; all null/absent = no check. */
+  latitude?: number | null; longitude?: number | null; radiusMeters?: number | null;
 }
 export interface RotaJobRole {
   id: string; createAt: IsoInstant; updateAt: IsoInstant;
@@ -127,6 +129,9 @@ export interface AttendanceView {
   clockOutAt: IsoInstant | null; clockOut: GeoPoint | null;
   inSource: AttendanceSource; outSource: AttendanceSource | null;
   note: string | null; editedAt: IsoInstant | null; editedById: string | null;
+  /** Manager day view only: distance from the location's pin and whether it is outside the radius. */
+  inDistanceMeters?: number | null; outDistanceMeters?: number | null;
+  inOffSite?: boolean; outOffSite?: boolean;
 }
 /** GET /rota/attendance/me. `open` is null when the open record is stale. */
 export interface AttendanceMe { open: AttendanceView | null; shift: ShiftRef | null; needsLocation: boolean; locationIds: string[] }
@@ -148,8 +153,9 @@ export interface Ok { ok: true }
 
 // Request bodies
 
-export interface CreateLocationBody { name: string /*1-100*/; timezone: string /*1-100, valid IANA*/ }
-export interface UpdateLocationBody { name?: string; timezone?: string; isArchived?: boolean }
+export interface LocationPinBody { latitude?: number | null; longitude?: number | null; radiusMeters?: number | null /*int 50-5000*/ }
+export interface CreateLocationBody extends LocationPinBody { name: string /*1-100*/; timezone: string /*1-100, valid IANA*/ }
+export interface UpdateLocationBody extends LocationPinBody { name?: string; timezone?: string; isArchived?: boolean }
 export interface CreateJobRoleBody { name: string /*1-100*/; colour: string /*^#(3|6 hex)$*/; defaultBreakMinutes: number /*int 0-1440*/ }
 export interface UpdateJobRoleBody { name?: string; colour?: string; defaultBreakMinutes?: number; isArchived?: boolean }
 

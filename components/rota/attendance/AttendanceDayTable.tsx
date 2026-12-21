@@ -7,7 +7,16 @@ import type {
   AttendanceView,
   GeoPoint,
 } from "../../../models";
-import { FLAG_LABEL, flagTone, formatAccuracy, formatClocked, mapUrl, timeIn, type FlagTone } from "./attendance.logic";
+import {
+  FLAG_LABEL,
+  flagTone,
+  formatAccuracy,
+  formatClocked,
+  formatDistance,
+  mapUrl,
+  timeIn,
+  type FlagTone,
+} from "./attendance.logic";
 
 type Props = {
   day: AttendanceDay | undefined;
@@ -55,11 +64,24 @@ function Chips({ flags }: { flags: AttendanceFlag[] }) {
 }
 
 /** One end of a record in the Location column: a map link, or why there is no position. */
-function End({ label, point, source }: { label: "in" | "out"; point: GeoPoint | null; source: AttendanceSource | null }) {
+function End({
+  label,
+  point,
+  source,
+  offSite,
+  distance,
+}: {
+  label: "in" | "out";
+  point: GeoPoint | null;
+  source: AttendanceSource | null;
+  offSite?: boolean;
+  distance?: number | null;
+}) {
   if (!point) {
     return <span>{`${label} ${source === "manager" ? "entered by manager" : "no location"}`}</span>;
   }
   return (
+    <>
     <a
       href={mapUrl(point)}
       target="_blank"
@@ -70,6 +92,16 @@ function End({ label, point, source }: { label: "in" | "out"; point: GeoPoint | 
     >
       {`${label} ${formatAccuracy(point)}`}
     </a>
+    {offSite && (
+      <span
+        data-flag="off_site"
+        title="Outside the location's attendance area"
+        className={`whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-semibold ${TONE_CLASS.warn}`}
+      >
+        {`Off-site${typeof distance === "number" ? ` · ${formatDistance(distance)}` : ""}`}
+      </span>
+    )}
+    </>
   );
 }
 
@@ -162,11 +194,23 @@ function Row({ row, timezone, onSelect }: { row: AttendanceDayRow; timezone: str
           <div className="flex flex-col gap-1">
             {records.map((r) => (
               <div key={r.id} className={`${line} whitespace-nowrap`}>
-                <End label="in" point={r.clockIn} source={r.inSource} />
+                <End
+                  label="in"
+                  point={r.clockIn}
+                  source={r.inSource}
+                  offSite={r.inOffSite}
+                  distance={r.inDistanceMeters}
+                />
                 {r.clockOutAt && (
                   <>
                     <span aria-hidden="true">·</span>
-                    <End label="out" point={r.clockOut} source={r.outSource} />
+                    <End
+                      label="out"
+                      point={r.clockOut}
+                      source={r.outSource}
+                      offSite={r.outOffSite}
+                      distance={r.outDistanceMeters}
+                    />
                   </>
                 )}
               </div>
