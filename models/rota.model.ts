@@ -193,7 +193,7 @@ export interface UpdateShiftBody { // all optional; null allowed ONLY for jobRol
 export interface CopyWeekBody { locationId: string; weekStart: DateStr /* TARGET Monday */ }
 export interface PublishBody { locationId: string; from: DateStr; to: DateStr }
 
-export interface RequestLeaveBody { startDate: DateStr; startHalf: HalfDay; endDate: DateStr; endHalf: HalfDay; message?: string | null /*<=500*/ }
+export interface RequestLeaveBody { type?: LeaveType /*default holiday*/; startDate: DateStr; startHalf: HalfDay; endDate: DateStr; endHalf: HalfDay; message?: string | null /*<=500*/ }
 export interface AddLeaveBody {
   staffIds: string[] /*1-200*/; type: LeaveType;
   startDate: DateStr; startHalf: HalfDay; endDate: DateStr; endHalf: HalfDay;

@@ -196,10 +196,16 @@ describe("decide dialog", () => {
 describe("pending requests", () => {
   const pending = (days: { date: string; year: number; amount: number }[], remaining: number | null) =>
     ({
+      type: "holiday",
       totalDays: days.reduce((s, d) => s + d.amount, 0),
       days,
       balance: { allowance: 10, used: 0, pending: 0, remaining, months: [] },
     }) as unknown as PendingLeave;
+  it("never warns for types that do not use the holiday allowance", () => {
+    const d = [{ date: "2026-12-14", year: 2026, amount: 3 }];
+    expect(exceedsRemaining({ ...pending(d, 2), type: "sickness" }, 2026)).toBe(false);
+  });
+
   it("warns only when this year's days exceed this year's remaining", () => {
     const d = [{ date: "2026-12-14", year: 2026, amount: 3 }];
     expect(exceedsRemaining(pending(d, 2), 2026)).toBe(true);

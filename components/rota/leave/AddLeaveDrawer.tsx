@@ -3,21 +3,18 @@ import PopupLayout from "../../../layouts/PopupLayout";
 import type {
   AddLeaveResult,
   LeavePreview,
-  LeaveType,
   RotaLocation,
   ShiftAction,
 } from "../../../models";
 import { useAddLeave, usePreviewLeave } from "../../../react-query/rota";
-import { leaveTypeLabel } from "../../../utils/rota/format";
 import ClashingShifts from "./ClashingShifts";
 import HalfToggle from "./HalfToggle";
+import LeaveTypePicker, { pill } from "./LeaveTypePicker";
 import WhoElseIsOff from "./WhoElseIsOff";
 import {
   MESSAGE_MAX,
-  MORE_TYPES,
   PREVIEW_BATCH,
   PREVIEW_MAX,
-  VISIBLE_TYPES,
   buildAddPayload,
   canSubmitAdd,
   initialAddValues,
@@ -47,13 +44,6 @@ type Props = {
   onClose: () => void;
 };
 
-const pill = (active: boolean) =>
-  `rounded-full border px-3 py-1.5 text-sm font-semibold transition ${
-    active
-      ? "border-main-color bg-main-color/15 text-main-color"
-      : "border-line text-fg-muted hover:bg-hover hover:text-fg"
-  }`;
-
 function Err({ text }: { text?: string }) {
   return text ? (
     <span role="alert" className="text-xs text-rose-500">
@@ -70,7 +60,6 @@ export default function AddLeaveDrawer({ staff, locations, onClose }: Props) {
 
   const [values, setValues] = useState<AddLeaveValues>(initialAddValues);
   const [errors, setErrors] = useState<AddLeaveErrors>({});
-  const [showMore, setShowMore] = useState(false);
   const [shiftAction, setShiftAction] = useState<ShiftAction | null>(null);
   const [ack, setAck] = useState(false);
   const [done, setDone] = useState<PreviewDone | null>(null);
@@ -186,19 +175,6 @@ export default function AddLeaveDrawer({ staff, locations, onClose }: Props) {
     }
   };
 
-  const typeButton = (t: LeaveType) => (
-    <button
-      key={t}
-      type="button"
-      aria-pressed={values.type === t}
-      className={pill(values.type === t)}
-      onClick={() => patch({ type: t })}
-    >
-      {leaveTypeLabel(t)}
-    </button>
-  );
-  const moreActive = MORE_TYPES.includes(values.type);
-
   if (result) {
     return (
       <PopupLayout title="Leave added" maxWidthClassName="max-w-lg" onClose={onClose}>
@@ -270,21 +246,7 @@ export default function AddLeaveDrawer({ staff, locations, onClose }: Props) {
             <Err text={errors.staffIds} />
           </div>
 
-          <div className="flex flex-col gap-1.5">
-            <span className={labelClass}>Type</span>
-            <div className="flex flex-wrap items-center gap-2">
-              {VISIBLE_TYPES.map(typeButton)}
-              <button
-                type="button"
-                aria-expanded={showMore}
-                className={pill(moreActive)}
-                onClick={() => setShowMore((s) => !s)}
-              >
-                {showMore || moreActive ? "Less ▴" : "More ▾"}
-              </button>
-            </div>
-            {(showMore || moreActive) && <div className="flex flex-wrap gap-2">{MORE_TYPES.map(typeButton)}</div>}
-          </div>
+          <LeaveTypePicker value={values.type} onChange={(type) => patch({ type })} />
 
           <div className="grid gap-4 sm:grid-cols-2">
             {(["start", "end"] as const).map((k) => {

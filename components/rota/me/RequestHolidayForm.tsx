@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import PopupLayout from "../../../layouts/PopupLayout";
-import type { HalfDay, LeavePreview } from "../../../models";
+import type { HalfDay, LeavePreview, LeaveType } from "../../../models";
 import { usePreviewLeave, useRequestLeave } from "../../../react-query/rota";
 import { rotaErrorMessage } from "../../../utils/rota/format";
 import HalfPick from "./HalfPick";
+import LeaveTypePicker from "../leave/LeaveTypePicker";
 import { isValidSpan } from "../leave/leave.logic";
 import { fieldClass, ghostBtn, labelClass, primaryBtn, showRotaError, showRotaSuccess } from "../staff/notify";
 import { dayCountLabel, exceedsBalanceByYear } from "./me.logic";
@@ -31,6 +32,7 @@ export default function RequestHolidayForm({ staffId, remainingByYear, onClose }
   const previewRef = useRef(previewMutation.mutateAsync);
   previewRef.current = previewMutation.mutateAsync;
 
+  const [type, setType] = useState<LeaveType>("holiday");
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
   const [startHalf, setStartHalf] = useState<HalfDay>("am");
@@ -68,7 +70,8 @@ export default function RequestHolidayForm({ staffId, remainingByYear, onClose }
 
   const tooLong = message.length > MESSAGE_MAX;
   const canSend = valid && state.kind === "ready" && !tooLong && !busy;
-  const over = state.kind === "ready" && exceedsBalanceByYear(state.days, remainingByYear);
+  // Only holiday uses up the allowance.
+  const over = type === "holiday" && state.kind === "ready" && exceedsBalanceByYear(state.days, remainingByYear);
 
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -76,8 +79,8 @@ export default function RequestHolidayForm({ staffId, remainingByYear, onClose }
     const note = message.trim();
     try {
       setBusy(true);
-      await request.mutateAsync({ startDate, startHalf, endDate, endHalf, ...(note ? { message: note } : {}) });
-      showRotaSuccess("Holiday requested");
+      await request.mutateAsync({ type, startDate, startHalf, endDate, endHalf, ...(note ? { message: note } : {}) });
+      showRotaSuccess("Leave requested");
       onClose();
     } catch (err) {
       showRotaError(err);
@@ -112,8 +115,9 @@ export default function RequestHolidayForm({ staffId, remainingByYear, onClose }
   };
 
   return (
-    <PopupLayout title="Request holiday" maxWidthClassName="max-w-md" onClose={onClose}>
+    <PopupLayout title="Request leave" maxWidthClassName="max-w-md" onClose={onClose}>
       <form onSubmit={onSubmit} noValidate className="flex min-w-0 flex-col gap-4">
+        <LeaveTypePicker value={type} onChange={setType} />
         {dateField("start")}
         {dateField("end")}
         {dateError && (

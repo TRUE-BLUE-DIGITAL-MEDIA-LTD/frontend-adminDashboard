@@ -97,8 +97,8 @@ describe("canCancel", () => {
     expect(canCancel(leave({ status: "denied" }), today)).toBe(false);
     expect(canCancel(leave({ status: "cancelled" }), today)).toBe(false);
   });
-  it("never other types", () => {
-    expect(canCancel(leave({ type: "sickness" }), today)).toBe(false);
+  it("other types: only while still requested", () => {
+    expect(canCancel(leave({ type: "sickness" }), today)).toBe(true);
     expect(canCancel(leave({ type: "public_holiday", status: "approved", startDate: "2027-01-01" }), today)).toBe(false);
   });
 });
