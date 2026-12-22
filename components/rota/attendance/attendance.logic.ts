@@ -4,6 +4,7 @@ import type { AttendanceFlag, DateStr, GeoPoint } from "../../../models";
 export const FLAG_LABEL: Record<AttendanceFlag, string> = {
   late: "Late",
   early_finish: "Early finish",
+  on_break: "On break",
   no_clock_out: "No clock-out",
   unscheduled: "Unscheduled",
   manager_entered: "Entered by manager",
@@ -16,6 +17,7 @@ export type FlagTone = "warn" | "bad" | "muted";
 const FLAG_TONE: Record<AttendanceFlag, FlagTone> = {
   late: "warn",
   early_finish: "warn",
+  on_break: "muted",
   no_clock_out: "bad",
   not_clocked_in: "bad",
   unscheduled: "muted",
@@ -28,12 +30,17 @@ export function flagTone(flag: AttendanceFlag): FlagTone {
   return FLAG_TONE[flag] ?? "muted";
 }
 
-/** 487 -> "8h 07m"; null -> "—". Breaks are not subtracted: this is clocked time. */
+/** 487 -> "8h 07m"; null -> "—". */
 export function formatClocked(minutes: number | null): string {
   if (minutes === null || minutes === undefined || !Number.isFinite(minutes)) return "—";
   const total = Math.max(0, Math.round(minutes));
   const hours = Math.floor(total / 60);
   return `${hours}h ${String(total % 60).padStart(2, "0")}m`;
+}
+
+/** 45 -> "45m"; 75 -> "1h 15m". */
+export function formatBreak(minutes: number): string {
+  return minutes < 60 ? `${minutes}m` : formatClocked(minutes);
 }
 
 /** "±12 m"; from 1000 m (after rounding) "±1.2 km"; null -> "no location". */

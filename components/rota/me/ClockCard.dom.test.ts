@@ -13,6 +13,8 @@ const mocks = vi.hoisted(() => ({
   mineInput: vi.fn(),
   clockIn: vi.fn(async (_: unknown): Promise<any> => ({})),
   clockOut: vi.fn(async (_: unknown): Promise<any> => ({})),
+  startBreak: vi.fn(async (_: unknown): Promise<any> => ({})),
+  finishShift: vi.fn(async (): Promise<any> => ({})),
   getPosition: vi.fn(async (): Promise<any> => ({})),
   fire: vi.fn(async (_: unknown): Promise<any> => ({ isConfirmed: true })),
 }));
@@ -25,6 +27,8 @@ vi.mock("../../../react-query/rota", () => ({
   },
   useClockIn: () => ({ mutateAsync: mocks.clockIn, isPending: false }),
   useClockOut: () => ({ mutateAsync: mocks.clockOut, isPending: false }),
+  useStartBreak: () => ({ mutateAsync: mocks.startBreak, isPending: false }),
+  useFinishShift: () => ({ mutateAsync: mocks.finishShift, isPending: false }),
 }));
 vi.mock("../../../utils/rota/geolocation", async (importOriginal) => {
   const real = await importOriginal<typeof import("../../../utils/rota/geolocation")>();
@@ -70,7 +74,13 @@ beforeEach(() => {
   mocks.getPosition.mockReset();
   mocks.getPosition.mockResolvedValue(POINT);
   mocks.fire.mockReset();
-  mocks.fire.mockResolvedValue({ isConfirmed: true });
+  // Before the shift ends the clock-out prompt offers a break first; "Finish shift" is its deny button.
+  mocks.fire.mockImplementation(async (o: any) =>
+    o?.showDenyButton ? { isConfirmed: false, isDenied: true } : { isConfirmed: true });
+  mocks.startBreak.mockReset();
+  mocks.startBreak.mockResolvedValue({});
+  mocks.finishShift.mockReset();
+  mocks.finishShift.mockResolvedValue({});
 });
 afterEach(() => {
   act(() => root.unmount());
@@ -238,6 +248,85 @@ describe("ClockCard", () => {
   });
 });
 
+describe("ClockCard breaks", () => {
+  const breakBtn = () => q<HTMLButtonElement>("button[data-break]");
+  const finishBtn = () => q<HTMLButtonElement>("button[data-finish]");
+  const PLANNED = { ...SHIFT, breakMinutes: 30 };
+  const onBreak = () => me({ shift: PLANNED, breakSince: "2099-06-01T05:30:00.000Z" });
+
+  it("Start break appears only once clocked in to a shift", async () => {
+    await renderCard();
+    expect(breakBtn()).toBeNull();
+    await renderCard(me({ open: record({ shiftId: null }), shift: null }));
+    expect(breakBtn()).toBeNull();
+    await renderCard(me({ open: record() }));
+    expect(breakBtn()!.textContent).toBe("Start break");
+  });
+
+  it("Start break sends the position without a prompt", async () => {
+    await renderCard(me({ open: record() }));
+    await press(breakBtn()!);
+    expect(mocks.startBreak).toHaveBeenCalledWith(POINT);
+    expect(mocks.clockOut).not.toHaveBeenCalled();
+    expect(mocks.fire).toHaveBeenCalledTimes(1);
+    expect(mocks.fire).toHaveBeenCalledWith(expect.objectContaining({ title: "Break started" }));
+  });
+
+  it("Clock out mid-shift offers a break, and taking it starts one", async () => {
+    mocks.fire.mockResolvedValueOnce({ isConfirmed: true });
+    await renderCard(me({ open: record() }));
+    await press(clockBtn());
+    expect(mocks.fire).toHaveBeenCalledWith(
+      expect.objectContaining({ title: "Taking a break?", text: "Your shift ends at 17:00.", denyButtonText: "Finish shift" }),
+    );
+    expect(mocks.startBreak).toHaveBeenCalledWith(POINT);
+    expect(mocks.clockOut).not.toHaveBeenCalled();
+  });
+
+  it("Clock out from 5 minutes before the end does not mention a break", async () => {
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date("2099-06-01T09:55:00.000Z") });
+    await renderCard(me({ open: record() }));
+    await press(clockBtn());
+    expect(mocks.fire).toHaveBeenCalledWith(expect.objectContaining({ title: "Clock out now?" }));
+    expect(mocks.clockOut).toHaveBeenCalledWith(POINT);
+  });
+
+  it("a failed Start break is retried as a break", async () => {
+    mocks.getPosition.mockRejectedValueOnce(new GeoError("timeout"));
+    await renderCard(me({ open: record() }));
+    await press(breakBtn()!);
+    expect(mocks.startBreak).not.toHaveBeenCalled();
+    await press(q<HTMLButtonElement>("button[data-retry]")!);
+    expect(mocks.startBreak).toHaveBeenCalledWith(POINT);
+    expect(mocks.clockOut).not.toHaveBeenCalled();
+  });
+
+  it("on a break: says since when and what is planned; End break clocks in", async () => {
+    await renderCard(onBreak());
+    expect(text()).toContain("On break since 12:30 · 30m planned");
+    expect(breakBtn()).toBeNull();
+    expect(clockBtn().textContent).toBe("End break");
+    await press(clockBtn());
+    expect(mocks.clockIn).toHaveBeenCalledWith(POINT);
+    expect(mocks.fire).toHaveBeenCalledWith(expect.objectContaining({ title: "Break ended" }));
+  });
+
+  it("Finish shift from a break confirms the finish time and asks no position", async () => {
+    await renderCard(onBreak());
+    await press(finishBtn()!);
+    expect(mocks.fire).toHaveBeenCalledWith(
+      expect.objectContaining({ text: "Your finish time will be 12:30, when your break started." }),
+    );
+    expect(mocks.finishShift).toHaveBeenCalledTimes(1);
+    expect(mocks.getPosition).not.toHaveBeenCalled();
+
+    mocks.finishShift.mockClear();
+    mocks.fire.mockResolvedValueOnce({ isConfirmed: false });
+    await press(finishBtn()!);
+    expect(mocks.finishShift).not.toHaveBeenCalled();
+  });
+});
+
 describe("MyAttendance", () => {
   const row = (p: Partial<AttendanceMineRow> = {}): AttendanceMineRow => ({
     record: record({ clockOutAt: "2099-06-01T10:04:00.000Z", clockOut: POINT, outSource: "self" }),
@@ -275,6 +364,14 @@ describe("MyAttendance", () => {
     expect(items[1]).toContain("No clock-out");
     expect(items[1]).toContain("Unscheduled");
     expect(items[1]).toContain("—");
+  });
+
+  it("shows the break taken after a record", async () => {
+    mocks.mine = { ...mocks.mine, data: [row({ breakAfterMinutes: 35 }), row({ record: record({ id: "a2" }), breakAfterMinutes: null })] };
+    await render();
+    const items = Array.from(container.querySelectorAll("li")).map((li) => li.textContent ?? "");
+    expect(items[0]).toContain("then 35m break");
+    expect(items[1]).not.toContain("break");
   });
 
   it("shows loading, empty and error-with-retry states", async () => {

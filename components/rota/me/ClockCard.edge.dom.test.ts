@@ -14,6 +14,8 @@ const mocks = vi.hoisted(() => ({
   mineInput: vi.fn(),
   clockIn: vi.fn(async (_: unknown): Promise<any> => ({})),
   clockOut: vi.fn(async (_: unknown): Promise<any> => ({})),
+  startBreak: vi.fn(async (_: unknown): Promise<any> => ({})),
+  finishShift: vi.fn(async (): Promise<any> => ({})),
   getPosition: vi.fn(async (): Promise<any> => ({})),
   fire: vi.fn(async (_: unknown): Promise<any> => ({ isConfirmed: true })),
 }));
@@ -26,6 +28,8 @@ vi.mock("../../../react-query/rota", () => ({
   },
   useClockIn: () => ({ mutateAsync: mocks.clockIn, isPending: false }),
   useClockOut: () => ({ mutateAsync: mocks.clockOut, isPending: false }),
+  useStartBreak: () => ({ mutateAsync: mocks.startBreak, isPending: false }),
+  useFinishShift: () => ({ mutateAsync: mocks.finishShift, isPending: false }),
 }));
 vi.mock("../../../utils/rota/geolocation", async (importOriginal) => {
   const real = await importOriginal<typeof import("../../../utils/rota/geolocation")>();
@@ -70,7 +74,13 @@ beforeEach(() => {
   mocks.getPosition.mockReset();
   mocks.getPosition.mockResolvedValue(POINT);
   mocks.fire.mockReset();
-  mocks.fire.mockResolvedValue({ isConfirmed: true });
+  // Before the shift ends the clock-out prompt offers a break first; "Finish shift" is its deny button.
+  mocks.fire.mockImplementation(async (o: any) =>
+    o?.showDenyButton ? { isConfirmed: false, isDenied: true } : { isConfirmed: true });
+  mocks.startBreak.mockReset();
+  mocks.startBreak.mockResolvedValue({});
+  mocks.finishShift.mockReset();
+  mocks.finishShift.mockResolvedValue({});
 });
 afterEach(() => {
   act(() => root.unmount());
@@ -161,14 +171,14 @@ describe("ClockCard — races", () => {
   });
 
   it("a second tap while the clock-out confirm is open asks and sends only once", async () => {
-    let answer!: (v: { isConfirmed: boolean }) => void;
+    let answer!: (v: { isConfirmed: boolean; isDenied?: boolean }) => void;
     mocks.fire.mockImplementationOnce(() => new Promise((r) => { answer = r; }));
     await renderCard(me({ open: record() }));
     await press(clockBtn());
     await press(clockBtn());
     expect(mocks.fire).toHaveBeenCalledTimes(1);
     expect(mocks.getPosition).not.toHaveBeenCalled();
-    await asyncAct(async () => { answer({ isConfirmed: true }); });
+    await asyncAct(async () => { answer({ isConfirmed: false, isDenied: true }); });
     expect(mocks.getPosition).toHaveBeenCalledTimes(1);
     expect(mocks.clockOut).toHaveBeenCalledTimes(1);
   });

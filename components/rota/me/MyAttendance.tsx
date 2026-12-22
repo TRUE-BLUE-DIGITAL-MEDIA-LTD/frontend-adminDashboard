@@ -1,7 +1,7 @@
 import type { AttendanceFlag, AttendanceMineRow, RotaLocation } from "../../../models";
 import { useMyAttendance } from "../../../react-query/rota";
 import { shiftLocalDate } from "../../../utils/rota/grid";
-import { FLAG_LABEL, flagTone, formatClocked, lastDays, timeIn, type FlagTone } from "../attendance/attendance.logic";
+import { FLAG_LABEL, flagTone, formatBreak, formatClocked, lastDays, timeIn, type FlagTone } from "../attendance/attendance.logic";
 import { formatDate } from "../leave/leave.logic";
 import { ghostBtn } from "../staff/notify";
 import { zoneFor } from "./ClockCard";
@@ -43,6 +43,7 @@ function Row({ row, locations }: { row: AttendanceMineRow; locations: RotaLocati
       </div>
       <p className="text-sm text-fg-muted">
         In {timeIn(record.clockInAt, tz)} · Out {record.clockOutAt ? timeIn(record.clockOutAt, tz) : "—"}
+        {row.breakAfterMinutes ? ` · then ${formatBreak(row.breakAfterMinutes)} break` : ""}
       </p>
       {row.flags.length > 0 && (
         <div className="flex flex-wrap gap-1.5">

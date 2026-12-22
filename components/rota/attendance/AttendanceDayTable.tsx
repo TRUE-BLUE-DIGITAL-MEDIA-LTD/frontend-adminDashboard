@@ -11,6 +11,7 @@ import {
   FLAG_LABEL,
   flagTone,
   formatAccuracy,
+  formatBreak,
   formatClocked,
   formatDistance,
   mapUrl,
@@ -34,7 +35,7 @@ const TONE_CLASS: Record<FlagTone, string> = {
 
 // Flags sit beside the value they describe; anything else goes beside the name.
 const IN_FLAGS: AttendanceFlag[] = ["late"];
-const OUT_FLAGS: AttendanceFlag[] = ["early_finish", "no_clock_out"];
+const OUT_FLAGS: AttendanceFlag[] = ["early_finish", "on_break", "no_clock_out"];
 const OWN_PLACE: AttendanceFlag[] = [...IN_FLAGS, ...OUT_FLAGS, "not_clocked_in"];
 
 /** A person can have several rows on one day (two shifts, or a shift and an unscheduled record). */
@@ -189,6 +190,12 @@ function Row({ row, timezone, onSelect }: { row: AttendanceDayRow; timezone: str
       <td data-col="clocked" className={`${cellClass} whitespace-nowrap tabular-nums text-fg-muted`}>
         {formatClocked(row.clockedMinutes)}
       </td>
+      <td data-col="break" className={`${cellClass} whitespace-nowrap tabular-nums text-fg-muted`}>
+        {row.breakMinutes ? formatBreak(row.breakMinutes) : "—"}
+        {row.shift?.breakMinutes ? (
+          <span className="text-fg-subtle">{` / ${formatBreak(row.shift.breakMinutes)} planned`}</span>
+        ) : null}
+      </td>
       <td data-col="location" className={`${cellClass} text-fg-muted`}>
         {records.length > 0 && (
           <div className="flex flex-col gap-1">
@@ -239,7 +246,7 @@ export default function AttendanceDayTable({ day, timezone, isLoading, onSelect 
   }
   return (
     <div className="w-full overflow-x-auto">
-      <table className="w-full min-w-[820px] text-left text-sm">
+      <table className="w-full min-w-[920px] text-left text-sm">
         <thead className="border-b border-line text-[11px] font-semibold uppercase tracking-wider text-fg-subtle">
           <tr>
             <th className="px-5 py-3">Name</th>
@@ -247,6 +254,7 @@ export default function AttendanceDayTable({ day, timezone, isLoading, onSelect 
             <th className="px-3 py-3">In</th>
             <th className="px-3 py-3">Out</th>
             <th className="px-3 py-3">Clocked</th>
+            <th className="px-3 py-3">Break</th>
             <th className="px-3 py-3">Location</th>
           </tr>
         </thead>

@@ -120,9 +120,12 @@ export interface LeavePreview {
 export interface GeoPoint { latitude: number; longitude: number; accuracyMeters: number }
 export type AttendanceSource = 'self' | 'manager';
 export type AttendanceFlag =
-  | 'late' | 'early_finish' | 'no_clock_out' | 'unscheduled'
+  | 'late' | 'early_finish' | 'on_break' | 'no_clock_out' | 'unscheduled'
   | 'manager_entered' | 'edited' | 'not_clocked_in';
-export interface ShiftRef { id: string; locationId: string; jobRoleId: string | null; startAt: IsoInstant; endAt: IsoInstant }
+export interface ShiftRef {
+  id: string; locationId: string; jobRoleId: string | null; startAt: IsoInstant; endAt: IsoInstant;
+  breakMinutes?: number; // the planned break
+}
 export interface AttendanceView {
   id: string; staffId: string; locationId: string; shiftId: string | null;
   clockInAt: IsoInstant; clockIn: GeoPoint | null;
@@ -134,12 +137,19 @@ export interface AttendanceView {
   inOffSite?: boolean; outOffSite?: boolean;
 }
 /** GET /rota/attendance/me. `open` is null when the open record is stale. */
-export interface AttendanceMe { open: AttendanceView | null; shift: ShiftRef | null; needsLocation: boolean; locationIds: string[] }
-export interface AttendanceMineRow { record: AttendanceView; shift: ShiftRef | null; flags: AttendanceFlag[] }
+export interface AttendanceMe {
+  open: AttendanceView | null; shift: ShiftRef | null; needsLocation: boolean; locationIds: string[];
+  breakSince?: IsoInstant | null; // set while on a break; `shift` is then the one it belongs to
+}
+export interface AttendanceMineRow {
+  record: AttendanceView; shift: ShiftRef | null; flags: AttendanceFlag[];
+  breakAfterMinutes?: number | null; // break between this record and the shift's next one
+}
 export interface AttendanceDayRow {
   staffId: string; name: string; image: string; shift: ShiftRef | null;
   records: AttendanceView[]; flags: AttendanceFlag[];
   clockedMinutes: number | null; // null when no record is closed
+  breakMinutes?: number; // taken so far, not counting a break still running
 }
 /** `date` is a calendar day in the location's timezone. */
 export interface AttendanceDay { date: DateStr; locationId: string; rows: AttendanceDayRow[] }
