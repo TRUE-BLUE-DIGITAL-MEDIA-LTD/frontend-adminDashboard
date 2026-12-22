@@ -7,6 +7,8 @@ import {
   AddAttendanceService,
   ClockInService,
   ClockOutService,
+  FinishShiftService,
+  StartBreakService,
   DeleteAttendanceService,
   GetAttendanceDayService,
   GetAttendanceMeService,
@@ -50,6 +52,13 @@ describe("attendance services follow the shared API contract", () => {
       path: "/rota/attendance/clock-out",
       data: point,
     });
+  });
+
+  it("POST start-break sends the position; finish-shift sends an empty body", async () => {
+    await StartBreakService(point);
+    expect(rotaRequest).toHaveBeenLastCalledWith({ method: "POST", path: "/rota/attendance/start-break", data: point });
+    await FinishShiftService();
+    expect(rotaRequest).toHaveBeenLastCalledWith({ method: "POST", path: "/rota/attendance/finish-shift", data: {} });
   });
 
   it("GET /rota/attendance/mine sends from/to as query", async () => {

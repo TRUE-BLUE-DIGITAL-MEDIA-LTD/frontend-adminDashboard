@@ -1,14 +1,18 @@
 import { useRef, useState } from "react";
 import Swal from "sweetalert2";
 import type { ClockInBody, GeoPoint, RotaJobRole, RotaLocation } from "../../../models";
-import { useAttendanceMe, useClockIn, useClockOut } from "../../../react-query/rota";
+import { useAttendanceMe, useClockIn, useClockOut, useFinishShift, useStartBreak } from "../../../react-query/rota";
 import { GeoError, geoMessage, getPosition, type GeoFailure } from "../../../utils/rota/geolocation";
-import { formatAccuracy, timeIn } from "../attendance/attendance.logic";
+import { formatAccuracy, formatBreak, timeIn } from "../attendance/attendance.logic";
 import { fieldClass, ghostBtn, labelClass, primaryBtn, showRotaError, showRotaSuccess } from "../staff/notify";
 
 type Props = { locations: RotaLocation[]; jobRoles: RotaJobRole[] };
-type Action = "in" | "out";
+type Action = "in" | "out" | "break";
 type Phase = "idle" | "locating" | "saving";
+
+const DONE: Record<Action, string> = { in: "Clocked in", out: "Clocked out", break: "Break started" };
+/** A clock-out this close to the shift's end is a finish, not a break (the server's grace). */
+const FINISH_GRACE_MS = 5 * 60_000;
 
 /** Zone of a location the page knows; otherwise the device's own zone. */
 export function zoneFor(locations: RotaLocation[], locationId: string | undefined): string {
@@ -27,7 +31,10 @@ export default function ClockCard({ locations, jobRoles }: Props) {
   const meQuery = useAttendanceMe();
   const clockIn = useClockIn();
   const clockOut = useClockOut();
+  const startBreak = useStartBreak();
+  const finishShift = useFinishShift();
   const [phase, setPhase] = useState<Phase>("idle");
+  const [pressed, setPressed] = useState<Action>("in");
   const [failure, setFailure] = useState<{ reason: GeoFailure; action: Action } | null>(null);
   const [chosenLocationId, setChosenLocationId] = useState("");
   // State updates are async; the ref stops a double tap from starting two clockings.
@@ -52,7 +59,8 @@ export default function ClockCard({ locations, jobRoles }: Props) {
   }
 
   const { open, shift } = me;
-  const action: Action = open ? "out" : "in";
+  const breakSince = open ? null : me.breakSince ?? null;
+  const main: Action = open ? "out" : "in";
   const ownLocations = locations.filter((l) => me.locationIds.includes(l.id));
   const mustChoose = !open && me.needsLocation;
   const locationId = mustChoose && me.locationIds.includes(chosenLocationId) ? chosenLocationId : "";
@@ -76,21 +84,74 @@ export default function ClockCard({ locations, jobRoles }: Props) {
     return me.locationIds.length === 1 ? { ...point, locationId: me.locationIds[0] } : point;
   };
 
-  const run = async (which: Action, confirmFirst: boolean) => {
+  /** What a press on Clock out should do: finish, a break instead, or nothing. */
+  const confirmOut = async (): Promise<Action | null> => {
+    if (shift && Date.now() < new Date(shift.endAt).getTime() - FINISH_GRACE_MS) {
+      const answer = await Swal.fire({
+        title: "Taking a break?",
+        text: `Your shift ends at ${timeIn(shift.endAt, zoneFor(locations, shift.locationId))}.`,
+        icon: "question",
+        confirmButtonText: "Start break",
+        showDenyButton: true,
+        denyButtonText: "Finish shift",
+        showCancelButton: true,
+        cancelButtonText: "Not yet",
+      });
+      if (answer.isConfirmed) return "break";
+      return answer.isDenied ? "out" : null;
+    }
+    const answer = await Swal.fire({
+      title: "Clock out now?",
+      icon: "question",
+      showCancelButton: true,
+      confirmButtonText: "Clock out",
+      cancelButtonText: "Not yet",
+    });
+    return answer.isConfirmed ? "out" : null;
+  };
+
+  /** Not coming back from the break: no position needed, the break's start is the finish. */
+  const finishFromBreak = async () => {
+    if (busy.current || !breakSince) return;
+    busy.current = true;
+    try {
+      const at = timeIn(breakSince, zoneFor(locations, shift?.locationId));
+      const answer = await Swal.fire({
+        title: "Finish your shift?",
+        text: `Your finish time will be ${at}, when your break started.`,
+        icon: "question",
+        showCancelButton: true,
+        confirmButtonText: "Finish shift",
+        cancelButtonText: "Not yet",
+      });
+      if (!answer.isConfirmed) return;
+      setFailure(null);
+      setPhase("saving");
+      try {
+        await finishShift.mutateAsync();
+        showRotaSuccess("Shift finished");
+      } catch (err) {
+        showRotaError(err);
+        meQuery.refetch();
+      }
+    } finally {
+      busy.current = false;
+      setPhase("idle");
+    }
+  };
+
+  const run = async (asked: Action, confirmFirst: boolean) => {
+    let which = asked;
     if (busy.current) return;
     if (which === "in" && mustChoose && !locationId) return;
     busy.current = true;
     try {
       if (which === "out" && confirmFirst) {
-        const ok = await Swal.fire({
-          title: "Clock out now?",
-          icon: "question",
-          showCancelButton: true,
-          confirmButtonText: "Clock out",
-          cancelButtonText: "Not yet",
-        });
-        if (!ok.isConfirmed) return;
+        const chosen = await confirmOut();
+        if (!chosen) return;
+        which = chosen;
       }
+      setPressed(which);
       setFailure(null);
       setPhase("locating");
       let point: GeoPoint;
@@ -104,8 +165,9 @@ export default function ClockCard({ locations, jobRoles }: Props) {
       setPhase("saving");
       try {
         if (which === "in") await clockIn.mutateAsync(clockInBody(point));
+        else if (which === "break") await startBreak.mutateAsync(point);
         else await clockOut.mutateAsync(point);
-        showRotaSuccess(which === "in" ? "Clocked in" : "Clocked out");
+        showRotaSuccess(which === "in" && breakSince ? "Break ended" : DONE[which]);
       } catch (err) {
         showRotaError(err);
         // The card may be out of date (already clocked in elsewhere, shift window passed).
@@ -120,9 +182,13 @@ export default function ClockCard({ locations, jobRoles }: Props) {
   const working = phase !== "idle";
   // A failure belongs to the action that failed. If the card has since flipped (a manager
   // entered the clock-in), it is stale: showing its "Try again" would clock the other way.
-  const shownFailure = failure && failure.action === action ? failure : null;
-  const idleLabel = action === "in" ? "Clock in" : "Clock out";
-  const label = phase === "locating" ? "Getting your location…" : phase === "saving" ? "Saving…" : idleLabel;
+  const shownFailure = failure && (failure.action === "in") === (main === "in") ? failure : null;
+  const canBreak = !!open && !!shift;
+  const busyLabel = phase === "locating" ? "Getting your location…" : "Saving…";
+  const idleLabel = main === "out" ? "Clock out" : breakSince ? "End break" : "Clock in";
+  // Progress shows on the button for what is being done, which the prompt may have changed.
+  const breakBusy = working && canBreak && pressed === "break";
+  const label = working && !breakBusy ? busyLabel : idleLabel;
 
   return (
     <section aria-label="Clock in and out" className={cardClass}>
@@ -131,6 +197,12 @@ export default function ClockCard({ locations, jobRoles }: Props) {
         <p className="text-sm text-fg-muted">
           Clocked in {timeIn(open.clockInAt, zoneFor(locations, open.locationId))} ·{" "}
           {open.clockIn ? `location saved ${formatAccuracy(open.clockIn)}` : "entered by manager"}
+        </p>
+      )}
+      {breakSince && (
+        <p className="text-sm text-fg-muted">
+          On break since {timeIn(breakSince, zoneFor(locations, shift?.locationId))}
+          {shift?.breakMinutes ? ` · ${formatBreak(shift.breakMinutes)} planned` : ""}
         </p>
       )}
       {mustChoose && (
@@ -154,15 +226,37 @@ export default function ClockCard({ locations, jobRoles }: Props) {
           </select>
         </div>
       )}
+      {canBreak && (
+        <button
+          type="button"
+          data-break
+          className={`${primaryBtn} min-h-[48px] w-full text-base`}
+          disabled={working}
+          onClick={() => run("break", false)}
+        >
+          {breakBusy ? busyLabel : "Start break"}
+        </button>
+      )}
       <button
         type="button"
-        data-clock={action}
-        className={`${primaryBtn} min-h-[48px] w-full text-base`}
+        data-clock={main}
+        className={`${canBreak ? ghostBtn : primaryBtn} min-h-[48px] w-full text-base`}
         disabled={working || (mustChoose && !locationId)}
-        onClick={() => run(action, true)}
+        onClick={() => run(main, true)}
       >
         {label}
       </button>
+      {breakSince && (
+        <button
+          type="button"
+          data-finish
+          className={`${ghostBtn} min-h-[48px] w-full text-base`}
+          disabled={working}
+          onClick={finishFromBreak}
+        >
+          Finish shift
+        </button>
+      )}
       <p aria-live="polite" className="sr-only">
         {phase === "locating" ? "Getting your location" : ""}
       </p>

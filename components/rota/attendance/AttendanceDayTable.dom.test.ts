@@ -122,6 +122,17 @@ describe("AttendanceDayTable", () => {
     expect(chips(cell("s3", "name"))).toEqual(["Unscheduled"]);
   });
 
+  it("shows break taken against planned, and On break beside the last out time", () => {
+    const base = ROWS[3];
+    render({ ...DAY, rows: [
+      { ...base, breakMinutes: 75, shift: { ...base.shift!, breakMinutes: 30 }, flags: ["on_break"] },
+      row("s9", "Zed", {}),
+    ] });
+    expect(cell("s4", "break")!.textContent).toBe("1h 15m / 30m planned");
+    expect(chips(cell("s4", "out"))).toEqual(["On break"]);
+    expect(cell("s9", "break")!.textContent).toBe("—");
+  });
+
   it("lists each record of a two-record row on its own line with the summed time", () => {
     render();
     const ins = Array.from(cell("s4", "in")!.querySelectorAll("[data-record]")).map((e) => e.textContent);

@@ -32,6 +32,24 @@ export function ClockOutService(body: ClockBody): Promise<AttendanceView> {
   });
 }
 
+/** Clock out for a break; clocking in again continues the same shift. */
+export function StartBreakService(body: ClockBody): Promise<AttendanceView> {
+  return rotaRequest({
+    method: "POST",
+    path: "/rota/attendance/start-break",
+    data: body,
+  });
+}
+
+/** Not coming back from the running break: the finish is when it started. */
+export function FinishShiftService(): Promise<AttendanceView> {
+  return rotaRequest({
+    method: "POST",
+    path: "/rota/attendance/finish-shift",
+    data: {},
+  });
+}
+
 /** from/to are UTC days, inclusive; the server allows at most 31. */
 export type InputGetMyAttendanceService = { from: DateStr; to: DateStr };
 export function GetMyAttendanceService(

@@ -210,10 +210,10 @@ describe("AttendanceDayTable — rows", () => {
     expect(container.textContent).toContain("No shifts or attendance on this day");
   });
 
-  it("the header has the six columns in order", () => {
+  it("the header has the seven columns in order", () => {
     render([row("s1", "Ann", { shift: shift("sh1") })]);
     expect(Array.from(container.querySelectorAll("thead th")).map((th) => th.textContent)).toEqual([
-      "Name", "Shift", "In", "Out", "Clocked", "Location",
+      "Name", "Shift", "In", "Out", "Clocked", "Break", "Location",
     ]);
   });
 });

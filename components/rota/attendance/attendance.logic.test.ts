@@ -19,6 +19,7 @@ describe("FLAG_LABEL / flagTone", () => {
     expect(FLAG_LABEL).toEqual({
       late: "Late",
       early_finish: "Early finish",
+      on_break: "On break",
       no_clock_out: "No clock-out",
       unscheduled: "Unscheduled",
       manager_entered: "Entered by manager",
@@ -30,7 +31,7 @@ describe("FLAG_LABEL / flagTone", () => {
   it("gives every flag a tone", () => {
     const tones: Record<AttendanceFlag, string> = {
       late: "warn",
-      early_finish: "warn",
+      early_finish: "warn", on_break: "muted",
       no_clock_out: "bad",
       not_clocked_in: "bad",
       unscheduled: "muted",

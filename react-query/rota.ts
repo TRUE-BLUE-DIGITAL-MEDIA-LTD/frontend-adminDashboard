@@ -61,6 +61,7 @@ import {
   ClockInService,
   ClockOutService,
   DeleteAttendanceService,
+  FinishShiftService,
   GetAttendanceDayService,
   GetAttendanceMeService,
   GetMyAttendanceService,
@@ -68,6 +69,7 @@ import {
   InputGetAttendanceDayService,
   InputGetMyAttendanceService,
   InputUpdateAttendanceService,
+  StartBreakService,
   UpdateAttendanceService,
 } from "../services/rota/attendance";
 import {
@@ -383,6 +385,14 @@ export function useClockIn() {
 
 export function useClockOut() {
   return useRotaMutation("clock-out", (d: ClockBody) => ClockOutService(d));
+}
+
+export function useStartBreak() {
+  return useRotaMutation("start-break", (d: ClockBody) => StartBreakService(d));
+}
+
+export function useFinishShift() {
+  return useRotaMutation("finish-shift", (_: void) => FinishShiftService());
 }
 
 export function useAddAttendance() {
