@@ -16,6 +16,6 @@ export const LEAVE_TONE: Record<LeaveType | "off", string> = {
   study: "border-emerald-500/30 bg-emerald-500/10 text-emerald-500",
   training: "border-cyan-500/30 bg-cyan-500/10 text-cyan-500",
   furlough: "border-lime-500/30 bg-lime-500/10 text-lime-500",
-  other: MUTED,
+  other: "border-yellow-400/50 bg-yellow-400/20 text-yellow-700 dark:text-yellow-300",
   off: MUTED,
 };
