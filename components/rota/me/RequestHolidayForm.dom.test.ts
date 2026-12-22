@@ -96,7 +96,7 @@ describe("RequestHolidayForm", () => {
     expect(send().disabled).toBe(false);
     await asyncAct(async () => send().click());
     expect(mocks.request).toHaveBeenCalledWith({
-      startDate: "2026-12-14", startHalf: "am", endDate: "2026-12-15", endHalf: "pm",
+      type: "holiday", startDate: "2026-12-14", startHalf: "am", endDate: "2026-12-15", endHalf: "pm",
     });
   });
 
@@ -141,6 +141,20 @@ describe("RequestHolidayForm", () => {
     expect(text()).not.toContain("9 working days");
   });
 
+  it("sends the chosen type and does not compare other types with the holiday balance", async () => {
+    mocks.preview.mockResolvedValue(ok(3));
+    await renderForm(2);
+    await fill();
+    const pick = (label: string) =>
+      act(() => [...document.body.querySelectorAll("button")].find((b) => b.textContent === label)!.click());
+    pick("Sickness");
+    expect(text()).not.toContain("more than your remaining balance");
+    pick("More ▾");
+    pick("Compassionate");
+    await asyncAct(async () => send().click());
+    expect(mocks.request).toHaveBeenCalledWith(expect.objectContaining({ type: "compassionate" }));
+  });
+
   it("sends the message and pm start half", async () => {
     mocks.preview.mockResolvedValue(ok(1));
     await renderForm();
@@ -150,7 +164,7 @@ describe("RequestHolidayForm", () => {
     setValue(q<HTMLTextAreaElement>("#holiday-message")!, " Family trip ");
     await asyncAct(async () => send().click());
     expect(mocks.request).toHaveBeenCalledWith({
-      startDate: "2026-12-14", startHalf: "pm", endDate: "2026-12-15", endHalf: "pm", message: "Family trip",
+      type: "holiday", startDate: "2026-12-14", startHalf: "pm", endDate: "2026-12-15", endHalf: "pm", message: "Family trip",
     });
   });
 });

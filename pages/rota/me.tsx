@@ -94,7 +94,7 @@ function MePage({ user, me: serverMe }: Props) {
             <YearSwitch years={[thisYear, thisYear + 1]} value={year} counts={counts} onChange={setYear} />
             <BalanceCard balance={mine.data?.balance} year={year} />
             <button type="button" className={`${primaryBtn} min-h-[44px] w-full`} onClick={() => setRequesting(true)}>
-              Request holiday
+              Request leave
             </button>
             <section aria-label="My leave" className="flex flex-col gap-3">
               <h2 className="text-xs font-semibold uppercase tracking-wide text-fg-subtle">My leave</h2>

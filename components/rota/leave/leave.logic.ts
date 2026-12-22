@@ -347,8 +347,9 @@ export function buildDecideBody(
 
 // ---- Pending list ----
 
-/** Balance on a pending row is for the current UTC year, so compare only that year's days. */
+/** Only holiday uses the allowance. The balance is for the current UTC year, so compare only that year's days. */
 export function exceedsRemaining(leave: PendingLeave, currentYear: number): boolean {
+  if (leave.type !== "holiday") return false;
   const remaining = leave.balance?.remaining;
   if (remaining === null || remaining === undefined) return false;
   const days = (leave.days ?? [])

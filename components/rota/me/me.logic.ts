@@ -69,11 +69,10 @@ export function groupLeaveByMonth(records: RotaLeave[]): LeaveMonth[] {
   return [...groups.values()];
 }
 
-/** Mirrors the server: own holiday, requested, or approved and not yet started. */
+/** Mirrors the server: any own request still undecided, or approved holiday not yet started. */
 export function canCancel(leave: Pick<RotaLeave, "type" | "status" | "startDate">, todayIso: DateStr): boolean {
-  if (leave.type !== "holiday") return false;
   if (leave.status === "requested") return true;
-  return leave.status === "approved" && leave.startDate > todayIso;
+  return leave.type === "holiday" && leave.status === "approved" && leave.startDate > todayIso;
 }
 
 /** "1 working day", "1½ working days", "½ working day". */
