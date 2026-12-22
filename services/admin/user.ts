@@ -176,3 +176,27 @@ export async function UpdateUserService(
     throw err.response.data;
   }
 }
+
+/** Replaces the signed-in person's profile photo. Returns the new photo address. */
+export async function UploadUserPhotoService(
+  photo: Blob,
+): Promise<{ image: string }> {
+  try {
+    const cookies = parseCookies();
+    const access_token = cookies.access_token;
+    const data = new FormData();
+    data.append("photo", photo, "profile.jpg");
+    const res = await axios({
+      method: "POST",
+      url: `${process.env.NEXT_PUBLIC_SERVER_URL}/v1/user/photo`,
+      data,
+      headers: {
+        Authorization: "Bearer " + access_token,
+      },
+    });
+    return res.data;
+  } catch (err: any) {
+    console.log(err);
+    throw err?.response?.data ?? err;
+  }
+}
