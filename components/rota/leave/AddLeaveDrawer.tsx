@@ -280,7 +280,7 @@ export default function AddLeaveDrawer({ staff, locations, onClose }: Props) {
                 className={pill(moreActive)}
                 onClick={() => setShowMore((s) => !s)}
               >
-                More ▾
+                {showMore || moreActive ? "Less ▴" : "More ▾"}
               </button>
             </div>
             {(showMore || moreActive) && <div className="flex flex-wrap gap-2">{MORE_TYPES.map(typeButton)}</div>}

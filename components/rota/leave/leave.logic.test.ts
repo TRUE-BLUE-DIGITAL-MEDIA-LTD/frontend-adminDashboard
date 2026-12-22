@@ -77,7 +77,7 @@ describe("buildSummaryRow", () => {
 describe("leave types", () => {
   it("shows three pills and the rest under More", () => {
     expect(VISIBLE_TYPES).toEqual(["holiday", "sickness", "public_holiday"]);
-    expect(MORE_TYPES).toHaveLength(8);
+    expect(MORE_TYPES).toHaveLength(10);
     expect(MORE_TYPES).not.toContain("holiday");
     expect(MORE_TYPES).toContain("other");
   });

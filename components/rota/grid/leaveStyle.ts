@@ -12,8 +12,10 @@ export const LEAVE_TONE: Record<LeaveType | "off", string> = {
   compassionate: "border-teal-500/30 bg-teal-500/10 text-teal-500",
   maternity_paternity: "border-pink-500/30 bg-pink-500/10 text-pink-500",
   parental: "border-indigo-500/30 bg-indigo-500/10 text-indigo-500",
+  carers_leave: "border-violet-500/30 bg-violet-500/10 text-violet-500",
   study: "border-emerald-500/30 bg-emerald-500/10 text-emerald-500",
   training: "border-cyan-500/30 bg-cyan-500/10 text-cyan-500",
+  furlough: "border-lime-500/30 bg-lime-500/10 text-lime-500",
   other: MUTED,
   off: MUTED,
 };

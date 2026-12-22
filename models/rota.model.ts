@@ -5,7 +5,7 @@ export type RotaLevel = 'employee' | 'manager' | 'admin';
 export type LeaveType =
   | 'holiday' | 'sickness' | 'public_holiday' | 'absence_authorised'
   | 'absence_unauthorised' | 'compassionate' | 'maternity_paternity'
-  | 'parental' | 'study' | 'training' | 'other';
+  | 'parental' | 'carers_leave' | 'study' | 'training' | 'furlough' | 'other';
 export type LeaveStatus = 'requested' | 'approved' | 'denied' | 'cancelled';
 export type HalfDay = 'am' | 'pm';
 export type DateStr = string;    // YYYY-MM-DD

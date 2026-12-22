@@ -30,8 +30,10 @@ export const MORE_TYPES: LeaveType[] = [
   "compassionate",
   "maternity_paternity",
   "parental",
+  "carers_leave",
   "study",
   "training",
+  "furlough",
   "other",
 ];
 export const ALL_TYPES: LeaveType[] = [...VISIBLE_TYPES, ...MORE_TYPES];

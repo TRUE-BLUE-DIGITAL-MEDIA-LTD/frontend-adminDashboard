@@ -20,9 +20,11 @@ const LEAVE_LABELS: Record<LeaveType | "off", string> = {
   compassionate: "Compassionate",
   maternity_paternity: "Maternity / Paternity",
   parental: "Parental",
-  study: "Study",
+  carers_leave: "Carer's Leave",
+  study: "Study Leave",
   training: "Training",
-  other: "Other",
+  furlough: "Furlough",
+  other: "Other Leave",
   off: "Off",
 };
 
