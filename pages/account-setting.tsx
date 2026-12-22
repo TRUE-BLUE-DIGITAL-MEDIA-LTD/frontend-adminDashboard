@@ -13,6 +13,7 @@ import {
   TextField,
 } from "react-aria-components";
 import Swal from "sweetalert2";
+import ProfilePhotoField from "../components/account/ProfilePhotoField";
 
 function Index({ user }: { user: User }) {
   const [updateUserData, setUpdateUserData] = useState<{
@@ -94,6 +95,12 @@ function Index({ user }: { user: User }) {
           <Label className="text-base font-normal text-fg-muted">
             Update your account information
           </Label>
+
+          <ProfilePhotoField
+            name={user.name}
+            image={user.image}
+            onChanged={() => window.location.reload()}
+          />
 
           <TextField
             isRequired
