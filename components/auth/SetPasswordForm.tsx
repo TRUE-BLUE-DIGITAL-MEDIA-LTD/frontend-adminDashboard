@@ -1,7 +1,8 @@
 import React, { useRef, useState } from "react";
 import Link from "next/link";
-import { Avatar, TextField, Typography } from "@mui/material";
-import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
+import { Avatar, Typography } from "../ui/misc";
+import { TextField } from "../ui/textField";
+import { LockOutlinedIcon } from "../ui/icons";
 import ThemeToggle from "../common/ThemeToggle";
 import { useAcceptStaffInvite } from "../../react-query/rota";
 import { rotaErrorMessage } from "../../utils/rota/format";
@@ -14,12 +15,12 @@ const BUTTON =
 
 function Shell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex h-screen w-screen items-center justify-center bg-gradient-to-b from-second-color to-supper-main-color text-fg dark:from-panel dark:to-surface">
+    <div className="flex min-h-[100dvh] w-full items-center justify-center bg-gradient-to-b from-second-color to-supper-main-color text-fg dark:from-panel dark:to-surface">
       <div className="fixed right-4 top-4 z-50">
         <ThemeToggle compact />
       </div>
-      <div className="flex w-8/12 flex-col items-center justify-center gap-2">
-        <Avatar sx={{ m: 1, bgcolor: "secondary.main" }}>
+      <div className="flex w-full flex-col items-center px-4 py-16 sm:w-8/12 justify-center gap-2">
+        <Avatar className="m-2 bg-main-color text-white">
           <LockOutlinedIcon />
         </Avatar>
         {children}
@@ -96,7 +97,7 @@ export default function SetPasswordForm({ token }: { token: string | undefined }
       <Typography component="h1" variant="h5">
         Set your password
       </Typography>
-      <form className="flex w-96 flex-col" onSubmit={handleSubmit} noValidate>
+      <form className="flex w-full max-w-sm flex-col" onSubmit={handleSubmit} noValidate>
         <TextField
           margin="normal"
           required

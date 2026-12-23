@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import QRCode from "qrcode";
 import { ErrorMessages, User } from "../../models";
-import Swal from "sweetalert2";
+import Swal from "../../components/ui/swal";
 import {
   GenerateTOTPService,
   VerifyTOTPService,
@@ -88,8 +88,8 @@ function SetupTotp({ user }: { user: User }) {
           />
         </Head>
 
-        <main className="flex min-h-screen flex-col items-center justify-center gap-2">
-          <div className="flex h-96 w-96 flex-col items-center justify-start gap-2 rounded-2xl bg-panel p-5 font-Poppins drop-shadow-lg">
+        <main className="flex min-h-screen flex-col items-center justify-center gap-2 px-4">
+          <div className="flex min-h-96 w-full max-w-sm flex-col items-center justify-start gap-2 rounded-2xl bg-panel p-5 font-Poppins drop-shadow-lg">
             <h1 className="text-center text-lg font-semibold">
               Setup Two Factor Authentication
             </h1>
@@ -114,7 +114,7 @@ function SetupTotp({ user }: { user: User }) {
                 />
               )}
             </div>
-            <form onSubmit={handleConfirm} className="flex w-60 flex-col gap-2">
+            <form onSubmit={handleConfirm} className="flex w-full max-w-[15rem] flex-col gap-2">
               {isLoading ? (
                 <div className="h-10 w-full animate-pulse rounded-md bg-panel-raised" />
               ) : (

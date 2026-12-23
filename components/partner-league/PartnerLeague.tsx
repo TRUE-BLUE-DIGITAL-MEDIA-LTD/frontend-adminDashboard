@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { useGetPartnerLeagueTable, useGetTimezone } from "../../react-query";
-import { Skeleton } from "@mui/material";
+import { Skeleton } from "../ui/skeleton";
 import { countries } from "../../data/country";
 import { a } from "react-spring";
 import { FaAward, FaChartBar, FaCrown, FaPeopleGroup } from "react-icons/fa6";
@@ -148,11 +148,11 @@ function PartnerLeague({ user }: Props) {
   }, [timePeriod]); // This effect runs whenever timePeriod changes
 
   return (
-    <div className="min-h-screen bg-panel-raised p-4 font-sans">
-      <header className="flex w-full flex-col items-center justify-center gap-5 p-5">
+    <div className="min-h-screen bg-panel-raised p-2 font-sans sm:p-4">
+      <header className="flex w-full flex-col items-center justify-center gap-5 p-1 sm:p-5">
         <NewsPartnerLeague />
         <section className="mx-auto flex w-full max-w-7xl flex-col justify-start">
-          <h1 className="w-full text-start text-3xl font-bold text-fg">
+          <h1 className="w-full text-start text-2xl font-bold text-fg sm:text-3xl">
             Partner Events Ranking
           </h1>
           <h4 className="mt-1 text-start text-fg-muted">
@@ -161,10 +161,10 @@ function PartnerLeague({ user }: Props) {
         </section>
         <section
           className="my-5 flex w-full max-w-7xl flex-wrap items-end gap-4
-          rounded-xl border border-line bg-panel p-6 shadow-sm"
+          rounded-xl border border-line bg-panel p-4 shadow-sm sm:p-6"
         >
           {/* Time Period Dropdown */}
-          <div className="flex flex-col">
+          <div className="flex w-full flex-col sm:w-auto">
             <label
               htmlFor="time-period"
               className="mb-1 text-sm font-medium text-fg-muted"
@@ -175,7 +175,7 @@ function PartnerLeague({ user }: Props) {
               id="time-period"
               value={timePeriod}
               onChange={(e) => setTimePeriod(e.target.value as TimePeriod)}
-              className="h-10 w-60 rounded-lg border-line shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+              className="h-10 w-full rounded-lg sm:w-60 border-line shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
             >
               {timePeriods.map((time) => (
                 <option key={time} value={time}>
@@ -185,7 +185,7 @@ function PartnerLeague({ user }: Props) {
             </select>
           </div>
           {/* Country Dropdown */}
-          <div className="flex flex-col">
+          <div className="flex w-full flex-col sm:w-auto">
             <label
               htmlFor="country"
               className="mb-1 text-sm font-medium text-fg-muted"
@@ -196,7 +196,7 @@ function PartnerLeague({ user }: Props) {
               id="country"
               value={country}
               onChange={(e) => setCountry(e.target.value)}
-              className="h-10 w-60 rounded-lg border-line shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+              className="h-10 w-full rounded-lg sm:w-60 border-line shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
             >
               {[
                 {
@@ -214,7 +214,7 @@ function PartnerLeague({ user }: Props) {
             </select>
           </div>
           {/* From Date Input */}
-          <div className="flex flex-col">
+          <div className="flex w-full flex-col sm:w-auto">
             <label
               htmlFor="from-date"
               className="mb-1 text-sm font-medium text-fg-muted"
@@ -223,7 +223,7 @@ function PartnerLeague({ user }: Props) {
             </label>
             <input
               id="from-date"
-              className="h-10 w-60 rounded-lg border-line p-2 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 disabled:cursor-not-allowed disabled:bg-panel-raised"
+              className="h-10 w-full rounded-lg sm:w-60 border-line p-2 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 disabled:cursor-not-allowed disabled:bg-panel-raised"
               type="date"
               value={fromDate}
               onChange={(e) => setFromDate(e.target.value)}
@@ -231,7 +231,7 @@ function PartnerLeague({ user }: Props) {
             />
           </div>
           {/* To Date Input */}
-          <div className="flex flex-col">
+          <div className="flex w-full flex-col sm:w-auto">
             <label
               htmlFor="to-date"
               className="mb-1 text-sm font-medium text-fg-muted"
@@ -240,7 +240,7 @@ function PartnerLeague({ user }: Props) {
             </label>
             <input
               id="to-date"
-              className="h-10 w-60 rounded-lg border-line p-2 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 disabled:cursor-not-allowed disabled:bg-panel-raised"
+              className="h-10 w-full rounded-lg sm:w-60 border-line p-2 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 disabled:cursor-not-allowed disabled:bg-panel-raised"
               type="date"
               value={toDate}
               min={fromDate}
@@ -254,17 +254,17 @@ function PartnerLeague({ user }: Props) {
       {table.isLoading ? (
         <Skeleton height={200} />
       ) : table.data && table.data.length > 0 ? (
-        <main className="min-h-screen  p-4 font-sans text-fg md:p-8">
+        <main className="min-h-screen p-1 font-sans text-fg sm:p-4 md:p-8">
           <div className="mx-auto max-w-7xl">
             {table.data.length > 2 && (
               <header className="flex w-full flex-col items-start justify-center gap-5">
                 <section className="flex w-full flex-col items-center justify-center gap-2">
-                  <h1 className="text-3xl font-bold">Championship Podium</h1>
-                  <h3 className="text-lg text-fg-muted">
+                  <h1 className="text-center text-2xl font-bold sm:text-3xl">Championship Podium</h1>
+                  <h3 className="text-center text-base text-fg-muted sm:text-lg">
                     Top 3 performers of the season
                   </h3>
                 </section>
-                <section className="mb-8 flex w-full items-end  justify-center space-x-8 drop-shadow-md">
+                <section className="mb-8 flex w-full items-end justify-center space-x-2 drop-shadow-md [overflow-wrap:anywhere] sm:space-x-8">
                   <div className="flex flex-col items-center">
                     <div className="relative mb-4">
                       <div className="gradient-silver silver-glow flex h-20 w-20 items-center justify-center rounded-full border-4 border-line">
@@ -345,7 +345,7 @@ function PartnerLeague({ user }: Props) {
                   </div>
                 </section>
 
-                <section className="flex w-full items-center justify-center gap-2">
+                <section className="flex w-full flex-col items-center justify-center gap-2 sm:flex-row">
                   {stats_overviews.map((stats, index) => {
                     let number = 0;
 
@@ -372,7 +372,7 @@ function PartnerLeague({ user }: Props) {
                     return (
                       <div
                         key={index}
-                        className="w-60 rounded-xl border border-line bg-panel p-6 shadow-sm"
+                        className="w-full rounded-xl border border-line bg-panel p-4 shadow-sm sm:p-6 md:w-60"
                       >
                         <div className="flex items-center justify-between">
                           <div>
@@ -407,43 +407,43 @@ function PartnerLeague({ user }: Props) {
                       <tr className="bg-panel">
                         <th
                           scope="col"
-                          className="px-6 py-4 text-left text-xs font-medium uppercase tracking-wider text-fg-subtle"
+                          className="px-3 py-4 sm:px-6 text-left text-xs font-medium uppercase tracking-wider text-fg-subtle"
                         >
                           #
                         </th>
                         <th
                           scope="col"
-                          className="px-6 py-4 text-left text-xs font-medium uppercase tracking-wider text-fg-subtle"
+                          className="px-3 py-4 sm:px-6 text-left text-xs font-medium uppercase tracking-wider text-fg-subtle"
                         >
                           Partner
                         </th>
                         <th
                           scope="col"
-                          className="px-6 py-4 text-left text-xs font-medium uppercase tracking-wider text-fg-subtle"
+                          className="px-3 py-4 sm:px-6 text-left text-xs font-medium uppercase tracking-wider text-fg-subtle"
                         >
                           <div className="flex items-center gap-1">CV</div>
                         </th>
                         <th
                           scope="col"
-                          className="px-6 py-4 text-left text-xs font-medium uppercase tracking-wider text-fg-subtle"
+                          className="px-3 py-4 sm:px-6 text-left text-xs font-medium uppercase tracking-wider text-fg-subtle"
                         >
                           <div className="flex items-center gap-1">CVR</div>
                         </th>
                         <th
                           scope="col"
-                          className="px-6 py-4 text-left text-xs font-medium uppercase tracking-wider text-fg-subtle"
+                          className="px-3 py-4 sm:px-6 text-left text-xs font-medium uppercase tracking-wider text-fg-subtle"
                         >
                           <div className="flex items-center gap-1">EVT</div>
                         </th>
                         <th
                           scope="col"
-                          className="px-6 py-4 text-left text-xs font-medium uppercase tracking-wider text-fg-subtle"
+                          className="px-3 py-4 sm:px-6 text-left text-xs font-medium uppercase tracking-wider text-fg-subtle"
                         >
                           <div className="flex items-center gap-1">EVR</div>
                         </th>
                         <th
                           scope="col"
-                          className="px-6 py-4 text-left text-xs font-medium uppercase tracking-wider text-fg-subtle"
+                          className="px-3 py-4 sm:px-6 text-left text-xs font-medium uppercase tracking-wider text-fg-subtle"
                         >
                           <div className="flex items-center gap-1">GEO</div>
                         </th>
@@ -475,7 +475,7 @@ function PartnerLeague({ user }: Props) {
                               key={index}
                               className="border-b transition-colors duration-200 hover:bg-hover"
                             >
-                              <td className="whitespace-nowrap px-6 py-4 text-sm font-medium text-fg-muted">
+                              <td className="whitespace-nowrap px-3 py-4 sm:px-6 text-sm font-medium text-fg-muted">
                                 {position === 1 ? (
                                   <div className="flex items-center space-x-3">
                                     <div className="gradient-gold flex h-8 w-8 items-center justify-center rounded-full text-sm font-bold text-white">
@@ -509,7 +509,7 @@ function PartnerLeague({ user }: Props) {
                                   </div>
                                 )}
                               </td>
-                              <td className="whitespace-nowrap px-6 py-4 text-sm text-fg-muted">
+                              <td className="whitespace-nowrap px-3 py-4 sm:px-6 text-sm text-fg-muted">
                                 <div className="flex items-center space-x-3">
                                   <div>
                                     <div className="font-semibold text-fg">
@@ -523,7 +523,7 @@ function PartnerLeague({ user }: Props) {
                                   </div>
                                 </div>
                               </td>
-                              <td className="px-6 py-4 text-center">
+                              <td className="px-3 py-4 sm:px-6 text-center">
                                 <span
                                   className={`rounded-full px-3 py-1 text-sm font-semibold 
                                     ${partner.sumCv === 0 ? "bg-panel-raised text-fg" : partner.sumCv > 0 && partner.sumCv < 10 ? "bg-yellow-500/15 text-yellow-900 dark:text-yellow-400" : "bg-blue-500/15 text-blue-900 dark:text-blue-400"}
@@ -532,10 +532,10 @@ function PartnerLeague({ user }: Props) {
                                   {partner.sumCv}
                                 </span>
                               </td>
-                              <td className="whitespace-nowrap px-6 py-4 text-sm font-bold text-fg-muted">
+                              <td className="whitespace-nowrap px-3 py-4 sm:px-6 text-sm font-bold text-fg-muted">
                                 {(Number.isNaN(cvr) ? 0 : cvr)?.toFixed(2)} %
                               </td>
-                              <td className="px-6 py-4 text-center">
+                              <td className="px-3 py-4 sm:px-6 text-center">
                                 <span
                                   className={`rounded-full px-3 py-1 text-sm font-semibold 
                                     ${partner.sumCv === 0 ? "bg-panel-raised text-fg" : partner.sumCv > 0 && partner.sumCv < 10 ? "bg-yellow-500/15 text-yellow-900 dark:text-yellow-400" : "bg-blue-500/15 text-blue-900 dark:text-blue-400"}
@@ -544,10 +544,10 @@ function PartnerLeague({ user }: Props) {
                                   {partner.sumEvent}
                                 </span>
                               </td>
-                              <td className="whitespace-nowrap px-6 py-4 text-sm font-bold text-fg-muted">
+                              <td className="whitespace-nowrap px-3 py-4 sm:px-6 text-sm font-bold text-fg-muted">
                                 {(Number.isNaN(evr) ? 0 : evr)?.toFixed(2)} %
                               </td>
-                              <td className="flex gap-2 whitespace-nowrap px-6 py-4 text-sm text-fg-muted hover:cursor-pointer">
+                              <td className="flex gap-2 whitespace-nowrap px-3 py-4 sm:px-6 text-sm text-fg-muted hover:cursor-pointer">
                                 {country}
                                 <svg
                                   xmlns="http://www.w3.org/2000/svg"
@@ -574,11 +574,11 @@ function PartnerLeague({ user }: Props) {
                                       key={a.country}
                                       className="bg-panel-raised transition-colors duration-200 "
                                     >
-                                      <td className="whitespace-nowrap px-6 py-4 text-sm font-medium text-fg-muted"></td>
-                                      <td className="whitespace-nowrap px-6 py-4 text-sm text-fg-muted">
+                                      <td className="whitespace-nowrap px-3 py-4 sm:px-6 text-sm font-medium text-fg-muted"></td>
+                                      <td className="whitespace-nowrap px-3 py-4 sm:px-6 text-sm text-fg-muted">
                                         <div className="flex items-center"></div>
                                       </td>
-                                      <td className="px-6 py-4 text-center">
+                                      <td className="px-3 py-4 sm:px-6 text-center">
                                         <span
                                           className={`rounded-full px-3 py-1 text-sm font-semibold 
                                     ${a.cv === 0 ? "bg-panel-raised text-fg" : a.cv > 0 && a.cv < 10 ? "bg-yellow-500/15 text-yellow-900 dark:text-yellow-400" : "bg-blue-500/15 text-blue-900 dark:text-blue-400"}
@@ -587,10 +587,10 @@ function PartnerLeague({ user }: Props) {
                                           {a.cv}
                                         </span>
                                       </td>
-                                      <td className="whitespace-nowrap px-6 py-4 text-sm font-bold text-fg-muted">
+                                      <td className="whitespace-nowrap px-3 py-4 sm:px-6 text-sm font-bold text-fg-muted">
                                         {a.cvr && a.cvr?.toFixed(2)}%
                                       </td>
-                                      <td className="px-6 py-4 text-center">
+                                      <td className="px-3 py-4 sm:px-6 text-center">
                                         <span
                                           className={`rounded-full px-3 py-1 text-sm font-semibold 
                                     ${a.event === 0 ? "bg-panel-raised text-fg" : a.event > 0 && a.event < 10 ? "bg-yellow-500/15 text-yellow-900 dark:text-yellow-400" : "bg-blue-500/15 text-blue-900 dark:text-blue-400"}
@@ -599,10 +599,10 @@ function PartnerLeague({ user }: Props) {
                                           {a.event}
                                         </span>
                                       </td>
-                                      <td className="whitespace-nowrap px-6 py-4 text-sm font-bold text-fg-muted">
+                                      <td className="whitespace-nowrap px-3 py-4 sm:px-6 text-sm font-bold text-fg-muted">
                                         {a.evr?.toFixed(2)}%
                                       </td>
-                                      <td className="flex gap-2 whitespace-nowrap px-6 py-4 text-sm text-fg-muted hover:cursor-pointer">
+                                      <td className="flex gap-2 whitespace-nowrap px-3 py-4 sm:px-6 text-sm text-fg-muted hover:cursor-pointer">
                                         {a.country}
                                       </td>
                                     </tr>

@@ -13,7 +13,7 @@ import {
 const inputClass =
   "w-full rounded-lg border border-line bg-surface/40 px-3 py-2 text-sm text-fg outline-none transition focus:border-main-color";
 const iconButtonClass =
-  "inline-flex h-7 w-7 items-center justify-center rounded-full border border-line text-fg-muted transition hover:border-main-color hover:text-main-color disabled:cursor-not-allowed disabled:opacity-30";
+  "inline-flex h-10 w-10 items-center justify-center rounded-full border border-line text-fg-muted transition hover:border-main-color hover:text-main-color disabled:cursor-not-allowed disabled:opacity-30";
 
 export interface ContentFieldProps {
   /** Shown above the field; omitted for the root of a tab and for list items. */
@@ -94,7 +94,7 @@ function GroupField({ label, shape, value, path, siteUrl, onChange }: ContentFie
   ));
   if (!label) return <div className="flex flex-col gap-4">{fields}</div>;
   return (
-    <fieldset className="rounded-xl border border-line p-4">
+    <fieldset className="min-w-0 rounded-xl border border-line p-3 sm:p-4">
       <legend className="px-2 text-sm font-semibold text-fg">{label}</legend>
       <div className="flex flex-col gap-4">{fields}</div>
     </fieldset>
@@ -139,7 +139,7 @@ function ListField({ label, shape, value, path, siteUrl, onChange }: ContentFiel
   );
 
   return (
-    <fieldset className="rounded-xl border border-line p-4">
+    <fieldset className="min-w-0 rounded-xl border border-line p-3 sm:p-4">
       <legend className="px-2 text-sm font-semibold text-fg">
         {name} <span className="font-normal text-fg-subtle">({items.length})</span>
       </legend>
@@ -148,8 +148,8 @@ function ListField({ label, shape, value, path, siteUrl, onChange }: ContentFiel
           itemsAreText ? (
             // Index keys are safe here: every input is controlled, so a moved
             // or removed item re-renders with the right text.
-            <div key={i} className="flex items-start gap-2">
-              <div className="min-w-0 flex-1">
+            <div key={i} className="flex flex-col items-end gap-2 sm:flex-row sm:items-start">
+              <div className="w-full min-w-0 sm:flex-1">
                 <ContentField
                   shape={itemShape}
                   value={item}
@@ -163,7 +163,7 @@ function ListField({ label, shape, value, path, siteUrl, onChange }: ContentFiel
           ) : (
             <div key={i} className="rounded-lg border border-line bg-surface/30 p-3">
               <div className="mb-3 flex items-center justify-between gap-3">
-                <p className="min-w-0 truncate text-xs font-semibold text-fg-muted">
+                <p className="min-w-0 break-words text-xs font-semibold text-fg-muted">
                   <span className="text-main-color">#{i + 1}</span>{" "}
                   {summarize(item)}
                 </p>
@@ -182,7 +182,7 @@ function ListField({ label, shape, value, path, siteUrl, onChange }: ContentFiel
         <button
           type="button"
           onClick={() => onChange(path, [...items, blankOf(itemShape)])}
-          className="inline-flex items-center gap-2 self-start rounded-full border border-dashed border-line px-3 py-1.5 text-xs font-semibold text-fg-muted transition hover:border-main-color hover:text-main-color"
+          className="inline-flex min-h-10 items-center gap-2 self-start rounded-full border border-dashed border-line px-3 py-1.5 text-xs font-semibold text-fg-muted transition hover:border-main-color hover:text-main-color"
         >
           <FiPlus />
           Add to {name.toLowerCase()}

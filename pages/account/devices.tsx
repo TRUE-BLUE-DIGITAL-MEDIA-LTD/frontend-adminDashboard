@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import Swal from 'sweetalert2';
+import Swal from "../../components/ui/swal";
 import {
   ListTrustedDevicesService,
   RevokeTrustedDeviceService,
@@ -72,11 +72,11 @@ export default function TrustedDevicesPage() {
   return (
     <DashboardLayout user={user.data}>
       <div className="min-h-screen w-full bg-surface font-Poppins text-fg">
-        <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
+        <div className="mx-auto max-w-3xl px-4 py-6 sm:px-6 sm:py-10">
           <p className="text-xs font-semibold uppercase tracking-[0.14em] text-main-color">
             Security
           </p>
-          <h1 className="mt-1 mb-2 text-3xl font-semibold tracking-tight text-fg">
+          <h1 className="mt-1 mb-2 text-2xl font-semibold sm:text-3xl tracking-tight text-fg">
             Trusted Devices
           </h1>
           <p className="mb-6 text-sm text-fg-muted">
@@ -99,8 +99,8 @@ export default function TrustedDevicesPage() {
                 className="rounded-2xl border border-line bg-panel p-4 text-fg shadow-none"
               >
                 <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <div className="flex items-center gap-2">
+                  <div className="min-w-0 [overflow-wrap:anywhere]">
+                    <div className="flex flex-wrap items-center gap-2">
                       <span className="font-medium">
                         {d.browser ?? 'Unknown browser'}
                         {d.os ? ` on ${d.os}` : ''}
@@ -125,7 +125,7 @@ export default function TrustedDevicesPage() {
                   </div>
                   <button
                     onClick={() => revoke(d)}
-                    className="rounded-full bg-rose-600 px-3.5 py-1.5 text-sm text-white transition hover:bg-rose-700"
+                    className="min-h-10 shrink-0 rounded-full bg-rose-600 px-3.5 py-1.5 text-sm text-white transition hover:bg-rose-700"
                   >
                     Revoke
                   </button>

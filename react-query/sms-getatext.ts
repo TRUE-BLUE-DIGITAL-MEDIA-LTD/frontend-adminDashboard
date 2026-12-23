@@ -1,5 +1,5 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
-import Swal from "sweetalert2";
+import Swal from "../components/ui/swal";
 import { GetatextPrice, SmsGetatext, SmsGetatextAccount } from "../models";
 import {
   buySmsGetatextNumber,

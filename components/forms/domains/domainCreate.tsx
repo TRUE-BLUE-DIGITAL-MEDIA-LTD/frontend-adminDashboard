@@ -3,8 +3,8 @@ import { Domain } from "../../../models";
 import { UseQueryResult } from "@tanstack/react-query";
 import { useCreateDomain } from "../../../react-query/domain";
 import { ResponseGetAllDomainsByPage } from "../../../services/admin/domain";
-import Swal from "sweetalert2";
-import { TextField } from "@mui/material";
+import Swal from "../../ui/swal";
+import { TextField } from "../../ui/textField";
 import SpinLoading from "../../loadings/spinLoading";
 interface DomainCreate {
   setTriggerCreateDomain: React.Dispatch<React.SetStateAction<boolean>>;
@@ -48,8 +48,8 @@ function DomainCreate({ setTriggerCreateDomain, domains }: DomainCreate) {
     }
   };
   return (
-    <div className="fixed bottom-0 left-0 right-0 top-0 z-50 m-auto flex h-screen w-screen items-center justify-center font-Poppins">
-      <main className="flex h-max w-96 flex-col items-center  justify-start gap-5 rounded-lg bg-panel p-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 font-Poppins">
+      <main className="flex h-max max-h-[90dvh] w-full max-w-sm flex-col items-center overflow-y-auto justify-start gap-5 rounded-lg bg-panel p-4">
         <h3 className="text-lg font-bold text-main-color">Fill Information</h3>
         <TextField
           onChange={handleChange}
@@ -66,13 +66,13 @@ function DomainCreate({ setTriggerCreateDomain, domains }: DomainCreate) {
         ) : isVaildDomain ? (
           <button
             onClick={handleCreateDomain}
-            className="rounded-full bg-blue-500 px-5 py-1 text-lg font-normal text-white transition
+            className="min-h-10 rounded-full bg-blue-500 px-5 py-1 text-lg font-normal text-white transition
      duration-150 hover:bg-blue-700 active:scale-110"
           >
             Create
           </button>
         ) : (
-          <button className="rounded-full border border-line-strong bg-panel-raised px-5 py-1 text-lg font-normal text-fg">
+          <button className="rounded-full border border-line-strong min-h-10 bg-panel-raised px-5 py-1 text-lg font-normal text-fg">
             Create
           </button>
         )}
@@ -82,7 +82,7 @@ function DomainCreate({ setTriggerCreateDomain, domains }: DomainCreate) {
           setTriggerCreateDomain(() => false);
           document.body.style.overflow = "auto";
         }}
-        className="fixed bottom-0 left-0 right-0 top-0 -z-10 m-auto h-screen w-screen bg-scrim "
+        className="fixed bottom-0 left-0 right-0 top-0 -z-10 m-auto  bg-scrim "
       ></footer>
     </div>
   );

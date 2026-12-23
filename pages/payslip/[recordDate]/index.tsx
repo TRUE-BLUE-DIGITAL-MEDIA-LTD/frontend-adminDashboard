@@ -29,12 +29,12 @@ function Index({
             className={`${index === 0 ? "break-after-avoid" : "print"} flex  flex-col items-center justify-start gap-5 p-5 font-Poppins`}
             key={payslip.id}
           >
-            <div className="flex w-11/12 justify-between">
+            <div className="flex w-11/12 justify-between [@media_screen_and_(max-width:767px)]:flex-col [@media_screen_and_(max-width:767px)]:gap-3">
               <div className="flex w-max flex-col items-start justify-center gap-5">
                 <h1 className="text-4xl font-bold">Payslip</h1>
               </div>
-              <div className="flex w-max flex-col items-end gap-5">
-                <div className="relative h-24 w-72 overflow-hidden">
+              <div className="flex w-max flex-col items-end gap-5 [@media_screen_and_(max-width:767px)]:w-full [@media_screen_and_(max-width:767px)]:items-start [@media_screen_and_(max-width:767px)]:[overflow-wrap:anywhere]">
+                <div className="relative h-24 w-72 overflow-hidden [@media_screen_and_(max-width:767px)]:max-w-full">
                   <Image
                     fill
                     alt="logo"
@@ -89,7 +89,8 @@ function Index({
                 </h2>
               </li>
             </ul>
-            <table className="w-11/12 table-auto border-collapse  ">
+            <div className="contents [@media_screen_and_(max-width:767px)]:block [@media_screen_and_(max-width:767px)]:w-full [@media_screen_and_(max-width:767px)]:overflow-x-auto">
+            <table className="w-11/12 table-auto border-collapse [@media_screen_and_(max-width:767px)]:w-full [@media_screen_and_(max-width:767px)]:min-w-[560px]">
               <thead>
                 <tr className=" bg-panel-raised  ">
                   <th className="px-4 py-5">Payments</th>
@@ -184,6 +185,7 @@ function Index({
                 </tr>
               </tbody>
             </table>
+            </div>
             <div className="mt-5 flex w-11/12 flex-col">
               <h2 className="text-lg font-semibold">Note</h2>
               <div className="line-clamp-3 max-h-40 w-full  break-words">
@@ -195,6 +197,7 @@ function Index({
       })}
 
       <div className="print flex w-full flex-col items-center gap-5 ">
+        <div className="contents [@media_screen_and_(max-width:767px)]:block [@media_screen_and_(max-width:767px)]:w-full [@media_screen_and_(max-width:767px)]:overflow-x-auto">
         <table className="mt-5 w-96 table-auto border-collapse border-fg ">
           <thead>
             <tr className=" border-2 border-fg bg-panel-raised drop-shadow-md">
@@ -303,6 +306,7 @@ function Index({
             </tr>
           </tbody>
         </table>
+        </div>
       </div>
       <div className="print w-full rounded-lg bg-panel-raised p-5 ring-1 ring-line-strong">
         <h2 className="flex items-center justify-start gap-2 text-xl font-semibold text-fg">
@@ -310,17 +314,17 @@ function Index({
           {moment(payslips[0].recordDate).format("MMMM YYYY")}
         </h2>
         <ul className="mt-5 grid w-full grid-cols-1 gap-5">
-          <li className="grid w-full grid-cols-2">
+          <li className="grid w-full grid-cols-2 [@media_screen_and_(max-width:767px)]:gap-3 [@media_screen_and_(max-width:767px)]:[&>span]:text-base">
             <span className="text-xl">รายการ</span>
             <span className="font-semibold">ยอดเงิน</span>
           </li>
-          <li className="grid w-full grid-cols-2">
+          <li className="grid w-full grid-cols-2 [@media_screen_and_(max-width:767px)]:gap-3 [@media_screen_and_(max-width:767px)]:[&>span]:text-base">
             <span className="text-xl">ค่าประกันสังคมจากบริษัท</span>
             <span className="font-semibold">
               {Number(companySocialSecurity).toLocaleString()}
             </span>
           </li>
-          <li className="grid w-full grid-cols-2">
+          <li className="grid w-full grid-cols-2 [@media_screen_and_(max-width:767px)]:gap-3 [@media_screen_and_(max-width:767px)]:[&>span]:text-base">
             <span className="text-xl">ประกันสังคมพนักงาน</span>
             <span className="font-semibold">
               {payslips
@@ -330,13 +334,13 @@ function Index({
                 .toLocaleString()}
             </span>
           </li>
-          <li className="grid w-full grid-cols-2">
+          <li className="grid w-full grid-cols-2 [@media_screen_and_(max-width:767px)]:gap-3 [@media_screen_and_(max-width:767px)]:[&>span]:text-base">
             <span className="text-xl">ค่าปรึกษาบัญชี</span>
             <span className="font-semibold">
               {Number(consultingFee).toLocaleString()}
             </span>
           </li>
-          <li className="grid w-full grid-cols-2">
+          <li className="grid w-full grid-cols-2 [@media_screen_and_(max-width:767px)]:gap-3 [@media_screen_and_(max-width:767px)]:[&>span]:text-base">
             <span className="text-xl">Total Tax</span>
             <span className="font-semibold">
               {payslips
@@ -346,7 +350,7 @@ function Index({
                 .toLocaleString()}
             </span>
           </li>
-          <li className="grid w-full grid-cols-2">
+          <li className="grid w-full grid-cols-2 [@media_screen_and_(max-width:767px)]:gap-3 [@media_screen_and_(max-width:767px)]:[&>span]:text-base">
             <span className="text-xl">
               Total To Transfer - ยอดรวมที่ต้องโอน
             </span>

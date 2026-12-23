@@ -50,15 +50,15 @@ function SpeedByRegionSection({ latest, isLoading, isProbing, onProbeNow }: Prop
   })).filter((g) => g.rows.length > 0);
 
   return (
-    <section className="rounded-xl border bg-panel p-6 shadow-sm">
-      <div className="mb-6 flex items-center justify-between border-b pb-3">
+    <section className="rounded-xl border bg-panel p-4 shadow-sm sm:p-6">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b pb-3">
         <h2 className="flex items-center gap-2 text-xl font-semibold text-fg">
           <MdSpeed className="text-blue-600" /> Load Speed by Region
         </h2>
         <button
           onClick={onProbeNow}
           disabled={isProbing}
-          className="flex items-center gap-2 rounded-lg bg-blue-500/10 px-4 py-2 text-sm font-medium text-blue-700 dark:text-blue-400 transition hover:bg-blue-500/15 active:scale-95 disabled:opacity-50"
+          className="flex min-h-10 items-center gap-2 rounded-lg bg-blue-500/10 px-4 py-2 text-sm font-medium text-blue-700 dark:text-blue-400 transition hover:bg-blue-500/15 active:scale-95 disabled:opacity-50"
         >
           {isProbing ? <SpinLoading /> : <><MdUpdate /> Probe now</>}
         </button>
@@ -68,6 +68,7 @@ function SpeedByRegionSection({ latest, isLoading, isProbing, onProbeNow }: Prop
       ) : latest.length === 0 ? (
         <p className="text-sm text-fg-muted">No regions configured.</p>
       ) : (
+        <div className="relative overflow-x-auto">
         <table className="w-full text-left">
           <thead className="text-xs uppercase tracking-wider text-fg-muted">
             <tr>
@@ -89,6 +90,7 @@ function SpeedByRegionSection({ latest, isLoading, isProbing, onProbeNow }: Prop
             ))}
           </tbody>
         </table>
+        </div>
       )}
     </section>
   );

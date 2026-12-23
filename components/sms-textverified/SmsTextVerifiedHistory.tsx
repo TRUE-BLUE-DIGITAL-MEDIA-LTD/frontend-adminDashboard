@@ -29,16 +29,16 @@ function SmsTextVerifiedHistory() {
           <SelectNumber textverified={selectSmsTextVerified} />
         </PopupLayout>
       )}
-      <div className="mt-1 overflow-auto lg:w-10/12 xl:w-10/12 2xl:w-7/12">
+      <div className="mt-1 w-full overflow-auto px-4 sm:px-0 lg:w-10/12 xl:w-10/12 2xl:w-7/12">
         <table className="w-max min-w-full border">
           <thead>
             <tr className="bg-panel-raised">
-              <th>Date</th>
-              <th>Phone Number</th>
-              <th>Country</th>
-              <th>Service</th>
-              <th>Price</th>
-              <th>Option</th>
+              <th className="px-2">Date</th>
+              <th className="px-2">Phone Number</th>
+              <th className="px-2">Country</th>
+              <th className="px-2">Service</th>
+              <th className="px-2">Price</th>
+              <th className="px-2">Option</th>
             </tr>
           </thead>
           <tbody>

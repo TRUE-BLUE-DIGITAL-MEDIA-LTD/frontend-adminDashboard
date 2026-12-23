@@ -1,14 +1,16 @@
-import { Box, Button, Pagination, TextField } from "@mui/material";
+import { Button } from "../components/ui/button";
+import { Pagination } from "../components/ui/pagination";
+import { TextField } from "../components/ui/textField";
 import { useQuery } from "@tanstack/react-query";
 import moment from "moment";
 import { GetServerSideProps, GetServerSidePropsContext } from "next";
 import Head from "next/head";
 import Image from "next/image";
 import { parseCookies } from "nookies";
-import { Calendar } from "primereact/calendar";
-import { Dropdown } from "primereact/dropdown";
-import { MultiSelect } from "primereact/multiselect";
-import { Nullable } from "primereact/ts-helpers";
+import { Calendar } from "../components/ui/calendar";
+import { Dropdown } from "../components/ui/dropdown";
+import { MultiSelect } from "../components/ui/multiSelect";
+import { Nullable } from "../components/ui/types";
 import { FormEvent, ReactNode, useEffect, useState } from "react";
 import { IconType } from "react-icons";
 import { BiCategoryAlt, BiImages } from "react-icons/bi";
@@ -197,18 +199,18 @@ function Index({ user }: { user: User }) {
         <meta name="description" content="Account History" />
       </Head>
       <DashboardLayout user={user}>
-        <main className="flex min-h-screen w-full flex-col items-center justify-start gap-4 bg-surface px-4 py-10 font-Poppins text-fg sm:px-6 lg:px-8">
+        <main className="flex min-h-screen w-full flex-col items-center justify-start gap-4 bg-surface px-4 py-6 font-Poppins sm:py-10 text-fg sm:px-6 lg:px-8">
           <div className="flex w-full max-w-7xl flex-col gap-1">
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-main-color">
               Activity
             </p>
-            <h1 className="text-3xl font-semibold tracking-tight text-fg">
+            <h1 className="text-2xl font-semibold tracking-tight text-fg sm:text-3xl">
               Account History
             </h1>
           </div>
           <header className="flex w-full max-w-7xl flex-wrap justify-start gap-3 rounded-2xl border border-line bg-panel p-4 text-fg shadow-none">
             {(user.role === "admin" || user.role === "manager") && (
-              <div className={`flex flex-col`}>
+              <div className={`flex w-full flex-col sm:w-auto`}>
                 <label className="text-xs ">Select Users</label>
                 <MultiSelect
         panelClassName="oxy-overlay-panel"
@@ -244,12 +246,12 @@ function Index({ user }: { user: User }) {
                       </div>
                     </section>
                   )}
-                  className={`h-10 w-72 rounded border  border-line-strong text-fg `}
+                  className={`h-10 w-full rounded border border-line-strong text-fg sm:w-72`}
                 />
               </div>
             )}
 
-            <div className="flex flex-col">
+            <div className="flex w-full flex-col sm:w-auto">
               <label className="text-xs ">Select Action</label>
               <MultiSelect
         panelClassName="oxy-overlay-panel"
@@ -270,11 +272,11 @@ function Index({ user }: { user: User }) {
                     <span>{option.title}</span>
                   </div>
                 )}
-                className="h-10 w-72 rounded  border border-line-strong text-fg "
+                className="h-10 w-full rounded border border-line-strong text-fg sm:w-72"
               />
             </div>
 
-            <label className="flex flex-col">
+            <label className="flex w-full flex-col sm:w-auto">
               <span className="text-xs">Seach Description</span>
               <div className="relative  flex flex-col">
                 <input
@@ -287,12 +289,12 @@ function Index({ user }: { user: User }) {
                   }}
                   type="text"
                   placeholder="Search Description"
-                  className="h-10 w-72 rounded border border-line-strong p-2 pl-10 text-fg outline-none placeholder:text-fg-subtle  focus:ring-2 active:ring-2"
+                  className="h-10 w-full rounded border border-line-strong p-2 pl-10 sm:w-72 text-fg outline-none placeholder:text-fg-subtle  focus:ring-2 active:ring-2"
                 />
                 <IoSearchCircleSharp className="text-super-main-color absolute bottom-0 left-2 top-0 m-auto text-3xl" />
               </div>
             </label>
-            <div className="flex flex-col">
+            <div className="flex w-full flex-col sm:w-auto">
               <label htmlFor="time-period" className=" text-xs ">
                 Time Period
               </label>
@@ -304,7 +306,7 @@ function Index({ user }: { user: User }) {
                   setTimePeriod(newTimePeriod);
                   hanldeDateChanging(newTimePeriod);
                 }}
-                className="h-10 w-32 rounded border border-line-strong text-fg "
+                className="h-10 w-full rounded border border-line-strong text-fg sm:w-32"
               >
                 {timePeriods.map((time) => (
                   <option key={time} value={time}>
@@ -313,11 +315,11 @@ function Index({ user }: { user: User }) {
                 ))}
               </select>
             </div>
-            <label className="flex flex-col">
+            <label className="flex w-full flex-col sm:w-auto">
               <span className="text-xs">Pick Time Start</span>
               <Calendar
         panelClassName="oxy-overlay-panel"
-                className="h-10 w-72 rounded  border border-line-strong text-fg "
+                className="h-10 w-full rounded border border-line-strong text-fg sm:w-72"
                 value={dateStart?.delay}
                 showTime
                 hourFormat="24"
@@ -344,11 +346,11 @@ function Index({ user }: { user: User }) {
                 showIcon
               />
             </label>
-            <label className="flex flex-col">
+            <label className="flex w-full flex-col sm:w-auto">
               <span className="text-xs">Pick Time End</span>
               <Calendar
         panelClassName="oxy-overlay-panel"
-                className="h-10 w-72 rounded  border border-line-strong text-fg "
+                className="h-10 w-full rounded border border-line-strong text-fg sm:w-72"
                 value={dateEnd?.delay}
                 showTime
                 hourFormat="24"
@@ -381,8 +383,8 @@ function Index({ user }: { user: User }) {
               className="min-h-60 w-full max-w-7xl overflow-auto rounded-2xl  border border-line
            bg-panel text-fg shadow-none  "
             >
-              <table className="w-max min-w-full border-collapse ">
-                <thead className="">
+              <table className="block w-full border-collapse md:table md:w-max md:min-w-full">
+                <thead className="hidden md:table-header-group">
                   <tr className="sticky top-0 z-20 h-10 bg-hover text-xs font-semibold uppercase tracking-wide text-fg-muted">
                     <td className="pl-5">Account</td>
                     <td>Create At</td>
@@ -390,29 +392,29 @@ function Index({ user }: { user: User }) {
                     <td>Description</td>
                   </tr>
                 </thead>
-                <tbody>
+                <tbody className="block md:table-row-group">
                   {history.isLoading
                     ? [...Array(10)].map((list, index) => {
                         const randomShade = getRandomSlateShade();
                         return (
                           <tr
                             key={index}
-                            className="h-14 border-b border-line transition hover:bg-hover"
+                            className="flex flex-col gap-2 border-b border-line p-4 transition hover:bg-hover md:table-row md:h-14 md:p-0"
                           >
                             <td
-                              className="animate-pulse"
+                              className="block h-4 animate-pulse md:table-cell md:h-auto"
                               style={getSlateColorStyle(randomShade)}
                             ></td>
                             <td
-                              className="animate-pulse"
+                              className="block h-4 animate-pulse md:table-cell md:h-auto"
                               style={getSlateColorStyle(randomShade)}
                             ></td>
                             <td
-                              className="animate-pulse"
+                              className="block h-4 animate-pulse md:table-cell md:h-auto"
                               style={getSlateColorStyle(randomShade)}
                             ></td>
                             <td
-                              className="animate-pulse"
+                              className="block h-4 animate-pulse md:table-cell md:h-auto"
                               style={getSlateColorStyle(randomShade)}
                             ></td>
                           </tr>
@@ -466,12 +468,12 @@ function Index({ user }: { user: User }) {
                         return (
                           <tr
                             key={index}
-                            className="h-14 border-b border-line transition hover:bg-hover"
+                            className="flex flex-col gap-2 border-b border-line p-4 transition hover:bg-hover md:table-row md:h-14 md:p-0"
                           >
-                            <td className="pl-5">
+                            <td className="block md:table-cell md:pl-5">
                               <section className="flex items-center gap-2">
                                 <span>{index + 1}</span>
-                                <div className="relative h-10 w-10 rounded-lg ">
+                                <div className="relative h-10 w-10 shrink-0 rounded-lg">
                                   <Image
                                     src={record.user.image}
                                     layout="fill"
@@ -480,7 +482,7 @@ function Index({ user }: { user: User }) {
                                     className="rounded-lg"
                                   />
                                 </div>
-                                <div className="flex flex-col gap-1">
+                                <div className="flex min-w-0 flex-col gap-1 [overflow-wrap:anywhere] md:[overflow-wrap:normal]">
                                   <span className="font-semibold leading-none">
                                     {record.user.name}
                                   </span>
@@ -490,7 +492,7 @@ function Index({ user }: { user: User }) {
                                 </div>
                               </section>
                             </td>
-                            <td>
+                            <td className="block md:table-cell">
                               <div className="flex flex-col gap-1">
                                 <span className="font-semibold leading-none">
                                   {moment(record.createAt).format(
@@ -502,7 +504,7 @@ function Index({ user }: { user: User }) {
                                 </span>
                               </div>
                             </td>
-                            <td>
+                            <td className="block md:table-cell">
                               <section
                                 className={`flex items-center gap-2
                             ${method === "create" ? "text-green-800 dark:text-green-400" : method === "get" ? "text-blue-800 dark:text-blue-400" : method === "update" ? "text-yellow-600" : "text-red-800 dark:text-red-400"} 
@@ -511,7 +513,7 @@ function Index({ user }: { user: User }) {
                                 {icon} <span>{record.action}</span>
                               </section>
                             </td>
-                            <td className="max-w-40 text-wrap break-words p-2 text-sm">
+                            <td className="block text-wrap text-sm [overflow-wrap:anywhere] md:table-cell md:max-w-40 md:break-words md:p-2 md:[overflow-wrap:normal]">
                               {record.data}
                             </td>
                           </tr>
@@ -520,7 +522,7 @@ function Index({ user }: { user: User }) {
                 </tbody>
               </table>
             </div>
-            <Box className="mt-5 flex w-full flex-col items-center justify-center gap-4 md:flex-row">
+            <div className="mt-5 flex w-full flex-col items-center justify-center gap-4 md:flex-row">
               <Pagination
                 onChange={(e, newPage) => setPage(newPage)}
                 page={page}
@@ -528,24 +530,8 @@ function Index({ user }: { user: User }) {
                 color="primary"
                 showFirstButton
                 showLastButton
-                sx={{
-                  "& .MuiPaginationItem-root": {
-                    color: "rgb(var(--fg))",
-                    borderColor: "var(--line-strong)",
-                  },
-                  "& .MuiPaginationItem-root.Mui-selected": {
-                    backgroundColor: "#00ABE4",
-                    color: "#ffffff",
-                    "&:hover": { backgroundColor: "#0096c7" },
-                  },
-                  "& .MuiPaginationItem-root:hover": {
-                    backgroundColor: "rgba(0, 171, 228, 0.2)",
-                  },
-                  "& .MuiPaginationItem-icon": { color: "rgb(var(--fg))" },
-                }}
               />
-              <Box
-                component="form"
+              <form
                 onSubmit={handleJumpToPage}
                 className="flex items-center gap-2"
               >
@@ -556,13 +542,13 @@ function Index({ user }: { user: User }) {
                   variant="outlined"
                   value={jumpToPageInput}
                   onChange={(e) => setJumpToPageInput(e.target.value)}
-                  sx={{ width: "100px" }}
+                  className="w-[100px]"
                 />
                 <Button type="submit" variant="contained">
                   Go
                 </Button>
-              </Box>
-            </Box>
+              </form>
+            </div>
           </>
         </main>
       </DashboardLayout>

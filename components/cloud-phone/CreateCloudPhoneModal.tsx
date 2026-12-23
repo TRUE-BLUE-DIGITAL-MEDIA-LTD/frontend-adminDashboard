@@ -1,4 +1,4 @@
-import { Dropdown, DropdownProps } from "primereact/dropdown";
+import { Dropdown, DropdownProps } from "../ui/dropdown";
 import React, { useState } from "react";
 import { FaAndroid, FaApple } from "react-icons/fa";
 import {
@@ -86,14 +86,14 @@ const SegmentedControl = ({
   onChange: (val: any) => void;
 }) => {
   return (
-    <div className="flex w-max rounded-full bg-panel-raised p-1">
+    <div className="flex w-max max-w-full flex-wrap rounded-3xl bg-panel-raised p-1">
       {options.map((opt) => (
         <button
           key={String(opt.value)}
           type="button"
           disabled={opt.disabled}
           onClick={() => onChange(opt.value)}
-          className={`flex items-center gap-2 rounded-full px-4 py-1.5 text-sm font-medium transition-all ${
+          className={`flex min-h-10 items-center gap-2 rounded-full px-3 py-1.5 text-sm sm:px-4 font-medium transition-all ${
             value === opt.value
               ? "bg-panel text-blue-600 shadow-sm ring-1 ring-line-strong"
               : "text-fg-muted hover:text-fg-muted disabled:cursor-not-allowed disabled:opacity-50"
@@ -256,15 +256,15 @@ const CreateCloudPhoneModal: React.FC<CreateCloudPhoneModalProps> = ({
   console.log("mobileRegion:", region);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-surface bg-opacity-50 backdrop-blur-sm">
-      <div className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-xl bg-panel p-6 shadow-2xl">
+    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-surface bg-opacity-50 p-3 backdrop-blur-sm">
+      <div className="max-h-[90dvh] w-full max-w-3xl overflow-y-auto rounded-xl bg-panel p-4 shadow-2xl sm:p-6">
         <div className="mb-6 flex items-center justify-between">
           <h2 className="text-xl font-bold text-fg">
             Create Cloud Phone
           </h2>
           <button
             onClick={onClose}
-            className="text-fg-muted hover:text-fg-muted"
+            className="flex h-10 w-10 shrink-0 items-center justify-center text-fg-muted hover:text-fg-muted"
           >
             <svg
               className="h-6 w-6"
@@ -296,7 +296,7 @@ const CreateCloudPhoneModal: React.FC<CreateCloudPhoneModalProps> = ({
                     onChange={(e) => setProfileName(e.target.value)}
                     placeholder="The profile name is optional"
                     maxLength={100}
-                    className="block w-full rounded-full border border-line px-4 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    className="block w-full rounded-full min-h-10 border border-line px-4 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
                   />
                   <span className="absolute right-4 top-2.5 text-xs text-fg-subtle">
                     {profileName.length} / 100
@@ -334,7 +334,7 @@ const CreateCloudPhoneModal: React.FC<CreateCloudPhoneModalProps> = ({
                   value={profileGroup}
                   onChange={(e) => setProfileGroup(e.target.value)}
                   placeholder="Select or enter a group"
-                  className="block w-full rounded-full border border-line px-4 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  className="block w-full rounded-full min-h-10 border border-line px-4 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
                 />
               </div>
 
@@ -347,7 +347,7 @@ const CreateCloudPhoneModal: React.FC<CreateCloudPhoneModalProps> = ({
                   value={profileTags}
                   onChange={(e) => setProfileTags(e.target.value)}
                   placeholder="Find tag/Create tag"
-                  className="block w-full rounded-full border border-line px-4 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  className="block w-full rounded-full min-h-10 border border-line px-4 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
                 />
               </div>
 
@@ -362,7 +362,7 @@ const CreateCloudPhoneModal: React.FC<CreateCloudPhoneModalProps> = ({
                     onChange={(e) => setProfileNote(e.target.value)}
                     placeholder="Please enter remarks"
                     maxLength={1500}
-                    className="block w-full rounded-2xl border border-line px-4 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    className="block w-full rounded-2xl min-h-10 border border-line px-4 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
                   />
                   <span className="absolute bottom-2 right-4 text-xs text-fg-subtle">
                     {profileNote.length} / 1500
@@ -374,7 +374,7 @@ const CreateCloudPhoneModal: React.FC<CreateCloudPhoneModalProps> = ({
 
           <Section title="Proxy settings">
             <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-              <div className="col-span-1 flex items-center gap-6 md:col-span-2">
+              <div className="col-span-1 flex flex-col items-stretch gap-4 md:col-span-2 md:flex-row md:items-center md:gap-6">
                 <div>
                   <label className="mb-2 block text-sm font-medium text-fg-muted">
                     Option
@@ -389,14 +389,14 @@ const CreateCloudPhoneModal: React.FC<CreateCloudPhoneModalProps> = ({
                   />
                 </div>
 
-                <div className="flex-1">
+                <div className="min-w-0 flex-1">
                   <label className="mb-2 block text-sm font-medium text-fg-muted">
                     Type
                   </label>
                   <select
                     value={proxyType}
                     onChange={(e) => setProxyType(e.target.value)}
-                    className="block w-full rounded-full border border-line bg-panel px-4 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    className="block w-full rounded-full min-h-10 border border-line bg-panel px-4 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
                   >
                     <option value="noproxy">No proxy (local network)</option>
                     <option value="http">HTTP</option>
@@ -404,13 +404,13 @@ const CreateCloudPhoneModal: React.FC<CreateCloudPhoneModalProps> = ({
                   </select>
                 </div>
 
-                <div className="flex-1">
+                <div className="min-w-0 flex-1">
                   <label className="mb-2 block text-sm font-medium text-fg-muted">
                     IP query channel
                   </label>
                   <div className="flex gap-2">
                     <select
-                      className="block w-full rounded-full border border-line bg-panel px-4 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                      className="block w-full rounded-full min-h-10 border border-line bg-panel px-4 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
                       defaultValue="IP2Location"
                     >
                       <option value="IP2Location">IP2Location</option>
@@ -428,7 +428,7 @@ const CreateCloudPhoneModal: React.FC<CreateCloudPhoneModalProps> = ({
                     <button
                       type="button"
                       onClick={() => setIsManageProxiesOpen(true)}
-                      className="text-xs text-blue-600 hover:text-blue-800 hover:underline"
+                      className="min-h-10 px-2 text-xs text-blue-600 hover:text-blue-800 hover:underline"
                     >
                       Manage Proxies
                     </button>
@@ -518,7 +518,7 @@ const CreateCloudPhoneModal: React.FC<CreateCloudPhoneModalProps> = ({
                           e.target.value === "" ? "" : Number(e.target.value),
                         )
                       }
-                      className="block w-full rounded-full border border-line px-4 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                      className="block w-full rounded-full min-h-10 border border-line px-4 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
                     />
                   )}
                 </div>
@@ -535,7 +535,7 @@ const CreateCloudPhoneModal: React.FC<CreateCloudPhoneModalProps> = ({
                       placeholder="socks5://user:pass@host:port"
                       value={proxyInformation}
                       onChange={(e) => setProxyInformation(e.target.value)}
-                      className="block w-full rounded-full border border-line px-4 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                      className="block w-full rounded-full min-h-10 border border-line px-4 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
                     />
                   </div>
 
@@ -548,7 +548,7 @@ const CreateCloudPhoneModal: React.FC<CreateCloudPhoneModalProps> = ({
                       placeholder="http://..."
                       value={refreshUrl}
                       onChange={(e) => setRefreshUrl(e.target.value)}
-                      className="block w-full rounded-full border border-line px-4 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                      className="block w-full rounded-full min-h-10 border border-line px-4 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
                     />
                   </div>
 
@@ -559,7 +559,7 @@ const CreateCloudPhoneModal: React.FC<CreateCloudPhoneModalProps> = ({
                     <select
                       value={dynamicProxy}
                       onChange={(e) => setDynamicProxy(e.target.value)}
-                      className="block w-full rounded-full border border-line bg-panel px-4 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                      className="block w-full rounded-full min-h-10 border border-line bg-panel px-4 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
                     >
                       <option value="">Select Dynamic Proxy</option>
                       {DYNAMIC_PROXY_TYPES.map((type) => (
@@ -579,7 +579,7 @@ const CreateCloudPhoneModal: React.FC<CreateCloudPhoneModalProps> = ({
                       placeholder="e.g. us"
                       value={dynamicProxyLocation}
                       onChange={(e) => setDynamicProxyLocation(e.target.value)}
-                      className="block w-full rounded-full border border-line px-4 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                      className="block w-full rounded-full min-h-10 border border-line px-4 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
                     />
                   </div>
                 </>
@@ -610,7 +610,7 @@ const CreateCloudPhoneModal: React.FC<CreateCloudPhoneModalProps> = ({
                 <select
                   value={mobileType}
                   onChange={(e) => setMobileType(e.target.value as MobileType)}
-                  className="block w-full rounded-full border border-line bg-panel px-4 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  className="block w-full rounded-full min-h-10 border border-line bg-panel px-4 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
                 >
                   {MOBILE_TYPES.map((type) => (
                     <option key={type} value={type}>
@@ -641,7 +641,7 @@ const CreateCloudPhoneModal: React.FC<CreateCloudPhoneModalProps> = ({
                 <label className="mb-2 w-48 pt-2 text-sm font-medium text-fg-muted md:mb-0">
                   Phone number
                 </label>
-                <div className="flex-1 space-y-3">
+                <div className="min-w-0 flex-1 space-y-3">
                   <SegmentedControl
                     options={[
                       { label: "Auto-generated", value: "auto" },
@@ -656,7 +656,7 @@ const CreateCloudPhoneModal: React.FC<CreateCloudPhoneModalProps> = ({
                       value={phoneNumber}
                       onChange={(e) => setPhoneNumber(e.target.value)}
                       placeholder="Enter phone number"
-                      className="block w-full max-w-md rounded-full border border-line px-4 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                      className="block w-full max-w-md rounded-full min-h-10 border border-line px-4 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
                     />
                   )}
                 </div>
@@ -667,7 +667,7 @@ const CreateCloudPhoneModal: React.FC<CreateCloudPhoneModalProps> = ({
                 <label className="mb-2 w-48 pt-2 text-sm font-medium text-fg-muted md:mb-0">
                   Location
                 </label>
-                <div className="flex-1 space-y-3">
+                <div className="min-w-0 flex-1 space-y-3">
                   <SegmentedControl
                     options={[
                       {
@@ -687,7 +687,7 @@ const CreateCloudPhoneModal: React.FC<CreateCloudPhoneModalProps> = ({
                     <select
                       value={region}
                       onChange={(e) => setRegion(e.target.value)}
-                      className="block w-full max-w-md rounded-full border border-line bg-panel px-4 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                      className="block w-full max-w-md rounded-full min-h-10 border border-line bg-panel px-4 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
                     >
                       <option value="">Select Region</option>
                       {REGIONS.map((r, index) => (
@@ -705,7 +705,7 @@ const CreateCloudPhoneModal: React.FC<CreateCloudPhoneModalProps> = ({
                 <label className="mb-2 w-48 pt-2 text-sm font-medium text-fg-muted md:mb-0">
                   Device brand
                 </label>
-                <div className="flex-1 space-y-3">
+                <div className="min-w-0 flex-1 space-y-3">
                   <SegmentedControl
                     options={[
                       { label: "Random", value: "random" },
@@ -719,7 +719,7 @@ const CreateCloudPhoneModal: React.FC<CreateCloudPhoneModalProps> = ({
                       type="text"
                       value={surfaceBrandName}
                       onChange={(e) => setSurfaceBrandName(e.target.value)}
-                      className="block w-full max-w-md rounded-full border border-line px-4 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                      className="block w-full max-w-md rounded-full min-h-10 border border-line px-4 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
                     />
                   )}
                 </div>
@@ -730,7 +730,7 @@ const CreateCloudPhoneModal: React.FC<CreateCloudPhoneModalProps> = ({
                 <label className="mb-2 w-48 pt-2 text-sm font-medium text-fg-muted md:mb-0">
                   Device model
                 </label>
-                <div className="flex-1 space-y-3">
+                <div className="min-w-0 flex-1 space-y-3">
                   <SegmentedControl
                     options={[
                       { label: "Random", value: "random" },
@@ -744,7 +744,7 @@ const CreateCloudPhoneModal: React.FC<CreateCloudPhoneModalProps> = ({
                       type="text"
                       value={surfaceModelName}
                       onChange={(e) => setSurfaceModelName(e.target.value)}
-                      className="block w-full max-w-md rounded-full border border-line px-4 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                      className="block w-full max-w-md rounded-full min-h-10 border border-line px-4 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
                     />
                   )}
                 </div>
@@ -755,7 +755,7 @@ const CreateCloudPhoneModal: React.FC<CreateCloudPhoneModalProps> = ({
                 <label className="mb-2 w-48 pt-2 text-sm font-medium text-fg-muted md:mb-0">
                   Device name
                 </label>
-                <div className="flex-1 space-y-3">
+                <div className="min-w-0 flex-1 space-y-3">
                   <SegmentedControl
                     options={[
                       { label: "Auto-generated", value: "auto" },
@@ -772,7 +772,7 @@ const CreateCloudPhoneModal: React.FC<CreateCloudPhoneModalProps> = ({
                 <label className="mb-2 w-48 pt-2 text-sm font-medium text-fg-muted md:mb-0">
                   Cloud phone language
                 </label>
-                <div className="flex-1 space-y-3">
+                <div className="min-w-0 flex-1 space-y-3">
                   <SegmentedControl
                     options={[
                       { label: "Based on IP", value: "ip" },
@@ -787,7 +787,7 @@ const CreateCloudPhoneModal: React.FC<CreateCloudPhoneModalProps> = ({
                       value={mobileLanguage}
                       onChange={(e) => setMobileLanguage(e.target.value)}
                       placeholder="English (United States)"
-                      className="block w-full max-w-md rounded-full border border-line px-4 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                      className="block w-full max-w-md rounded-full min-h-10 border border-line px-4 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
                     />
                   )}
                 </div>
@@ -805,14 +805,14 @@ const CreateCloudPhoneModal: React.FC<CreateCloudPhoneModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-full bg-panel-raised px-6 py-2 text-sm font-medium text-fg-muted hover:bg-hover focus:outline-none"
+              className="rounded-full bg-panel-raised min-h-10 px-6 py-2 text-sm font-medium text-fg-muted hover:bg-hover focus:outline-none"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isPending}
-              className="rounded-full bg-blue-600 px-6 py-2 text-sm font-medium text-white hover:bg-blue-700 focus:outline-none disabled:opacity-50"
+              className="rounded-full bg-blue-600 min-h-10 px-6 py-2 text-sm font-medium text-white hover:bg-blue-700 focus:outline-none disabled:opacity-50"
             >
               {isPending ? "Creating..." : "Confirm"}
             </button>

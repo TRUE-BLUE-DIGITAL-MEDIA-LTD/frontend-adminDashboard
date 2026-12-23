@@ -29,7 +29,7 @@ export default function CompareTable({
   const sorted = [...rows].sort((a, b) => b.ctr - a.ctr);
 
   return (
-    <div className="rounded-xl border border-line bg-surface/30 p-4">
+    <div className="min-w-0 rounded-xl border border-line bg-surface/30 p-3 sm:p-4">
       <h2 className="text-lg font-semibold tracking-tight text-fg">
         Landing page comparison
       </h2>

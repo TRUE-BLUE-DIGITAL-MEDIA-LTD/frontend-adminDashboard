@@ -1,5 +1,5 @@
 import React, { Fragment, useState } from "react";
-import { Combobox, Transition } from "@headlessui/react";
+import { Combobox, Transition } from "../ui/combobox";
 import { FaAngleDown, FaCheck } from "react-icons/fa6";
 import { QueryFilterLandingPages } from "../../pages";
 
@@ -56,15 +56,15 @@ function Searchbar({ items, title, setQueryFilterLandingPages }: Searchbar) {
       value={selected}
       onChange={(value: Searchbar["items"][0]) => handleOnChangeCombobox(value)}
     >
-      <div className="relative mt-1 font-Poppins">
+      <div className="relative mt-1 w-full min-w-0 font-Poppins sm:w-auto">
         <label className="text-sm text-icon-color">{title}</label>
         <div className="relative">
           <Combobox.Input
-            className="w-full border-none appearance-none bg-panel-raised rounded-lg overflow-hidden outline-icon-color  py-2 pl-3 pr-10 text-sm leading-5 text-fg "
+            className="w-full border-none appearance-none bg-panel-raised rounded-lg overflow-hidden outline-icon-color h-10 py-2 pl-3 pr-10 text-sm leading-5 text-fg "
             displayValue={(list: { id: string; option: string }) => list.option}
             onChange={(event) => setQuery(event.target.value)}
           />
-          <Combobox.Button className="absolute inset-y-0 right-0 flex items-center pr-2">
+          <Combobox.Button className="absolute inset-y-0 right-0 flex w-10 items-center justify-end pr-2">
             <FaAngleDown />
           </Combobox.Button>
         </div>
@@ -85,7 +85,7 @@ function Searchbar({ items, title, setQueryFilterLandingPages }: Searchbar) {
                 <Combobox.Option
                   key={list.id}
                   className={({ active }) =>
-                    `relative cursor-default select-none py-2 pl-10 pr-4 ${
+                    `relative cursor-default select-none break-words py-2 pl-10 pr-4 max-sm:py-2.5 ${
                       active ? "bg-teal-600 text-white" : "text-fg"
                     }`
                   }

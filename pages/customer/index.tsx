@@ -1,4 +1,7 @@
-import { Box, Button, Pagination, Skeleton, TextField } from "@mui/material";
+import { Button } from "../../components/ui/button";
+import { Pagination } from "../../components/ui/pagination";
+import { Skeleton } from "../../components/ui/skeleton";
+import { TextField } from "../../components/ui/textField";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { GetServerSideProps, GetServerSidePropsContext } from "next";
 import Link from "next/link";
@@ -7,7 +10,7 @@ import { parseCookies } from "nookies";
 import { FormEvent, useState } from "react";
 import { MdDelete } from "react-icons/md";
 import { SiMicrosoftexcel } from "react-icons/si";
-import Swal from "sweetalert2";
+import Swal from "../../components/ui/swal";
 import * as XLSX from "xlsx-js-style";
 import { loadingNumber } from "../../data/loadingNumber";
 import DashboardLayout from "../../layouts/dashboardLayout";
@@ -31,7 +34,7 @@ function AnswersCell({
       {entries.map(([key, value]) => (
         <span
           key={key}
-          className="whitespace-nowrap rounded-full bg-blue-500/10 px-2 py-0.5 text-xs text-blue-900 dark:text-blue-400"
+          className="max-w-full rounded-full [overflow-wrap:anywhere] bg-blue-500/10 px-2 py-0.5 text-xs text-blue-900 dark:text-blue-400"
         >
           {key}: {value}
         </span>
@@ -157,8 +160,6 @@ function Index({ user }: { user: User }) {
       text: "You won't be able to revert this!",
       icon: "warning",
       showCancelButton: true,
-      confirmButtonColor: "#3085d6",
-      cancelButtonColor: "#d33",
       confirmButtonText: "Yes, delete it!",
     }).then(async (result) => {
       if (result.isConfirmed) {
@@ -190,11 +191,11 @@ function Index({ user }: { user: User }) {
   return (
     <DashboardLayout user={user}>
       <div className="min-h-screen w-full bg-surface font-Poppins text-fg">
-        <header className="mx-auto flex w-full max-w-7xl flex-col items-start gap-2 px-4 pt-10 sm:px-6 lg:px-8">
+        <header className="mx-auto flex w-full max-w-7xl flex-col items-start gap-2 px-4 pt-6 sm:px-6 sm:pt-10 lg:px-8">
           <p className="text-xs font-semibold uppercase tracking-[0.14em] text-main-color">
             Leads
           </p>
-          <h1 className="text-4xl font-semibold tracking-tight text-fg md:text-5xl">
+          <h1 className="text-3xl font-semibold tracking-tight text-fg sm:text-4xl md:text-5xl">
             <span className="text-main-color">C</span>ustomers
           </h1>
         </header>
@@ -212,7 +213,7 @@ function Index({ user }: { user: User }) {
           </div>
           <div className="h-96 w-full overflow-hidden rounded-2xl border border-line bg-panel text-fg shadow-none md:h-[36rem]">
             <div className="h-full w-full overflow-auto">
-            <table className="w-max min-w-full table-auto text-left text-sm">
+            <table className="w-max min-w-full table-auto text-left text-sm [&_td]:px-3 [&_th]:px-3">
               <thead className="h-12 border-b border-line text-xs font-semibold uppercase tracking-wide text-fg-muted">
                 <tr className="sticky top-0 z-20 bg-panel/95">
                   <th className="group flex h-14 items-center  gap-2">
@@ -308,6 +309,7 @@ function Index({ user }: { user: User }) {
                             <td>
                               <Link
                                 href={`/landingpage/${list?.landingPageId}`}
+                                className="inline-flex min-h-10 items-center"
                               >
                                 <span className="text-blue-700 dark:text-blue-400 underline">
                                   {list?.landingPage?.name}
@@ -329,7 +331,7 @@ function Index({ user }: { user: User }) {
                                   customerId: list.id,
                                 })
                               }
-                              className="text-3xl text-red-700 dark:text-red-400 transition duration-100 hover:scale-105 active:text-red-900"
+                              className="flex h-10 w-10 items-center justify-center text-3xl text-red-700 dark:text-red-400 transition duration-100 hover:scale-105 active:text-red-900"
                             >
                               <MdDelete />
                             </button>
@@ -342,7 +344,7 @@ function Index({ user }: { user: User }) {
             </div>
           </div>
           <div className="mt-5 flex w-full justify-center">
-            <Box className="mt-5 flex w-full flex-col items-center justify-center gap-4 md:flex-row">
+            <div className="mt-5 flex w-full flex-col items-center justify-center gap-4 md:flex-row">
               <Pagination
                 onChange={(e, newPage) => setPage(newPage)}
                 page={page}
@@ -350,24 +352,8 @@ function Index({ user }: { user: User }) {
                 color="primary"
                 showFirstButton
                 showLastButton
-                sx={{
-                  "& .MuiPaginationItem-root": {
-                    color: "rgb(var(--fg))",
-                    borderColor: "var(--line-strong)",
-                  },
-                  "& .MuiPaginationItem-root.Mui-selected": {
-                    backgroundColor: "#00ABE4",
-                    color: "#ffffff",
-                    "&:hover": { backgroundColor: "#0096c7" },
-                  },
-                  "& .MuiPaginationItem-root:hover": {
-                    backgroundColor: "rgba(0, 171, 228, 0.2)",
-                  },
-                  "& .MuiPaginationItem-icon": { color: "rgb(var(--fg))" },
-                }}
               />
-              <Box
-                component="form"
+              <form
                 onSubmit={handleJumpToPage}
                 className="flex items-center gap-2"
               >
@@ -378,13 +364,13 @@ function Index({ user }: { user: User }) {
                   variant="outlined"
                   value={jumpToPageInput}
                   onChange={(e) => setJumpToPageInput(e.target.value)}
-                  sx={{ width: "100px" }}
+                  className="w-[100px]"
                 />
                 <Button type="submit" variant="contained">
                   Go
                 </Button>
-              </Box>
-            </Box>
+              </form>
+            </div>
           </div>
         </main>
       </div>

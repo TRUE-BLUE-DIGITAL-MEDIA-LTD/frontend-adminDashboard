@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Countdown from "react-countdown";
 import { IoMdEye, IoMdEyeOff } from "react-icons/io";
-import Swal from "sweetalert2";
+import Swal from "../ui/swal";
 import { ErrorMessages, SMSPool } from "../../models";
 import {
   useGetCountrySMSPool,
@@ -101,7 +101,7 @@ function ActiceNumber({ smsPool, sms, onBlock, onCancel }: Props) {
             </div>
             <h3 className="text-lg font-semibold">{smsPool.phoneNumber}</h3>
           </div>
-          <div className="flex items-center justify-start gap-2">
+          <div className="flex flex-wrap items-center justify-start gap-2">
             <h3 className="flex h-8 w-16 items-center justify-center rounded-sm bg-green-500/20 p-1 px-3 text-sm font-normal">
               <Countdown
                 date={new Date(smsPool.expireAt)}
@@ -118,23 +118,23 @@ function ActiceNumber({ smsPool, sms, onBlock, onCancel }: Props) {
               />
             </h3>
 
-            <div className="flex items-center justify-center gap-1">
+            <div className="flex flex-wrap items-center justify-center gap-1">
               <button
                 onClick={() => onCancel(smsPool.id)}
-                className="flex h-8 w-16 items-center justify-center rounded-sm bg-red-300 p-1 px-3 text-red-700 dark:text-red-400"
+                className="flex h-10 w-16 items-center justify-center rounded-sm bg-red-300 p-1 px-3 text-red-700 dark:bg-red-500/20 dark:text-red-400"
               >
                 refund
               </button>
               <button
                 disabled={resend.isPending}
                 onClick={handleResend}
-                className="flex h-8 w-16 items-center justify-center rounded-sm bg-green-300 p-1 px-3 text-green-700 dark:text-green-400"
+                className="flex h-10 w-16 items-center justify-center rounded-sm bg-green-300 p-1 px-3 text-green-700 dark:bg-green-500/20 dark:text-green-400"
               >
                 <>{resend.isPending ? "Loading.." : "Resend"}</>
               </button>
               <button
                 onClick={handleReportSms}
-                className="flex h-8 w-max items-center justify-center rounded-sm bg-orange-300 p-1 px-3 text-orange-700 dark:text-orange-400"
+                className="flex h-10 w-max items-center justify-center rounded-sm bg-orange-300 p-1 px-3 text-orange-700 dark:bg-orange-500/20 dark:text-orange-400"
               >
                 <MdReport /> report
               </button>
@@ -153,7 +153,7 @@ function ActiceNumber({ smsPool, sms, onBlock, onCancel }: Props) {
         <div className="py-2">
           {sms?.code || sms?.fullText ? (
             <ul className="max-h-40 overflow-auto">
-              <li className="flex w-full flex-col gap-1 py-2 ">
+              <li className="flex w-full flex-col gap-1 break-words py-2">
                 <span>{sms.code}</span>
                 <span>Message: {sms.fullText}</span>
               </li>
@@ -166,10 +166,10 @@ function ActiceNumber({ smsPool, sms, onBlock, onCancel }: Props) {
           )}
         </div>
       )}
-      <div className="flex h-5 w-full justify-end ">
+      <div className="flex w-full justify-end">
         <button
           onClick={() => setTriggerHide((prev) => !prev)}
-          className="flex items-center justify-center gap-2 rounded-lg border p-1 px-2 hover:bg-hover hover:text-fg"
+          className="flex min-h-10 items-center justify-center gap-2 rounded-lg border p-1 px-3 hover:bg-hover hover:text-fg"
         >
           {triggerHide === false ? (
             <>

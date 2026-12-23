@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { MdClose, MdFlag } from "react-icons/md";
 import { ErrorMessages, Priority, SimCard } from "../../models";
 import { useCreateReportSimCard } from "../../react-query";
-import Swal from "sweetalert2";
+import Swal from "../ui/swal";
 import { ResponseGetSimCardByPageService } from "../../services/simCard/simCard";
 import { UseQueryResult } from "@tanstack/react-query";
 
@@ -67,13 +67,13 @@ function ReportBox({ onClose, sim, simCards }: Props) {
     }
   };
   return (
-    <div className="h-max w-96 overflow-hidden rounded-lg bg-panel ">
+    <div className="h-max max-h-[90dvh] w-[calc(100vw-2rem)] max-w-96 overflow-y-auto rounded-lg bg-panel">
       <header className="flex w-full flex-col gap-2 border-b p-3 pb-5">
         <section className="flex w-full justify-between">
           <h1 className="text-lg font-semibold">Report SIM Issue</h1>
           <button
             onClick={() => onClose()}
-            className="flex h-7 w-7 items-center justify-center rounded-lg bg-panel-raised text-fg hover:bg-hover"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-panel-raised text-fg hover:bg-hover"
           >
             <MdClose />
           </button>

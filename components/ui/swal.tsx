@@ -26,10 +26,6 @@ export interface SwalOptions {
   confirmButtonText?: string;
   denyButtonText?: string;
   cancelButtonText?: string;
-  /** Accepted but not applied: buttons follow the theme, and warnings that ask for confirmation are red. */
-  confirmButtonColor?: string;
-  /** Accepted but not applied, see confirmButtonColor. */
-  cancelButtonColor?: string;
   allowOutsideClick?: boolean;
   allowEscapeKey?: boolean;
   allowEnterKey?: boolean;

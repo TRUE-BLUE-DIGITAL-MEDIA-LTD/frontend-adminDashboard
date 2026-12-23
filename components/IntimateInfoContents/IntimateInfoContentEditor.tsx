@@ -15,10 +15,9 @@ import {
   UploadSignURLService,
 } from "../../services/cloud-storage";
 import { FaArrowLeft, FaRobot, FaUpload, FaSave, FaBan } from "react-icons/fa";
-import { Dropdown } from "primereact/dropdown";
-import { InputText } from "primereact/inputtext";
-import { InputTextarea } from "primereact/inputtextarea";
-import Swal from "sweetalert2";
+import { Dropdown } from "../ui/dropdown";
+import { InputText, InputTextarea } from "../ui/inputText";
+import Swal from "../ui/swal";
 
 type Props = {
   contentId: string | null;
@@ -292,11 +291,11 @@ const IntimateInfoContentEditor = ({
   return (
     <div className="flex h-full w-full flex-col overflow-hidden bg-panel-raised">
       {/* Header */}
-      <div className="flex items-center justify-between border-b bg-panel px-6 py-4 shadow-sm">
-        <div className="flex items-center gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b bg-panel px-4 py-3 shadow-sm sm:px-6 sm:py-4">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <button
             onClick={onBack}
-            className="flex items-center gap-2 text-fg-muted hover:text-blue-600"
+            className="flex min-h-10 items-center gap-2 text-fg-muted hover:text-blue-600"
           >
             <FaArrowLeft /> Back
           </button>
@@ -315,18 +314,18 @@ const IntimateInfoContentEditor = ({
             </span>
           )}
         </div>
-        <div className="flex gap-3">
+        <div className="flex flex-wrap gap-2 sm:gap-3">
           <button
             onClick={handleSave}
             disabled={createMutation.isPending || updateMutation.isPending}
-            className="flex items-center gap-2 rounded-md bg-blue-600 px-4 py-2 font-medium text-white transition hover:bg-blue-700 disabled:opacity-50"
+            className="flex min-h-10 items-center gap-2 rounded-md bg-blue-600 px-4 py-2 font-medium text-white transition hover:bg-blue-700 disabled:opacity-50"
           >
             <FaSave /> {isEditing ? "Save Changes" : "Create"}
           </button>
           <button
             onClick={handleGenerateHtml}
             disabled={generateHtmlMutation.isPending}
-            className="flex items-center gap-2 rounded-md bg-purple-600 px-4 py-2 font-medium text-white transition hover:bg-purple-700 disabled:opacity-50"
+            className="flex min-h-10 items-center gap-2 rounded-md bg-purple-600 px-4 py-2 font-medium text-white transition hover:bg-purple-700 disabled:opacity-50"
           >
             <FaRobot />{" "}
             {generateHtmlMutation.isPending
@@ -340,7 +339,7 @@ const IntimateInfoContentEditor = ({
                   type="button"
                   onClick={handlePublish}
                   disabled={uploadToWpMutation.isPending || !formData.html}
-                  className="flex items-center gap-2 rounded-md bg-green-600 px-4 py-2 font-medium text-white transition hover:bg-green-700 disabled:opacity-50"
+                  className="flex min-h-10 items-center gap-2 rounded-md bg-green-600 px-4 py-2 font-medium text-white transition hover:bg-green-700 disabled:opacity-50"
                 >
                   <FaUpload />{" "}
                   {uploadToWpMutation.isPending
@@ -352,7 +351,7 @@ const IntimateInfoContentEditor = ({
                   type="button"
                   onClick={handleUnpublish}
                   disabled={updateMutation.isPending}
-                  className="flex items-center gap-2 rounded-md bg-orange-600 px-4 py-2 font-medium text-white transition hover:bg-orange-700 disabled:opacity-50"
+                  className="flex min-h-10 items-center gap-2 rounded-md bg-orange-600 px-4 py-2 font-medium text-white transition hover:bg-orange-700 disabled:opacity-50"
                 >
                   <FaBan /> Unpublish
                 </button>
@@ -363,17 +362,17 @@ const IntimateInfoContentEditor = ({
       </div>
 
       {/* Main Content Area */}
-      <div className="flex flex-1 overflow-hidden">
+      <div className="flex flex-1 flex-col overflow-auto lg:flex-row lg:overflow-hidden">
         {/* Left Side: Preview HTML */}
-        <div className="flex flex-1 flex-col overflow-auto border-r bg-panel p-6 shadow-inner">
-          <div className="mb-4 flex items-center justify-between">
+        <div className="flex min-w-0 shrink-0 flex-col border-b bg-panel p-4 shadow-inner sm:p-6 lg:flex-1 lg:shrink lg:overflow-auto lg:border-b-0 lg:border-r">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
             <h3 className="text-lg font-semibold text-fg-muted">
               Live Preview
             </h3>
             {thoughtProcess && (
               <button
                 onClick={() => setShowThoughtProcess(!showThoughtProcess)}
-                className="text-sm text-blue-600 hover:underline"
+                className="min-h-10 text-sm text-blue-600 hover:underline"
               >
                 {showThoughtProcess
                   ? "Hide AI Thought Process"
@@ -387,13 +386,13 @@ const IntimateInfoContentEditor = ({
               <h4 className="mb-2 font-bold text-purple-800 dark:text-purple-400">
                 AI Thinking Process:
               </h4>
-              <pre className="whitespace-pre-wrap font-mono text-xs opacity-80">
+              <pre className="whitespace-pre-wrap break-words font-mono text-xs opacity-80">
                 {thoughtProcess}
               </pre>
             </div>
           )}
 
-          <div className="min-h-full rounded-md border border-line bg-panel-raised p-4">
+          <div className="min-h-full overflow-x-auto break-words rounded-md border border-line bg-panel-raised p-4">
             {formData.html ? (
               <div
                 className="prose max-w-none"
@@ -409,7 +408,7 @@ const IntimateInfoContentEditor = ({
         </div>
 
         {/* Right Side: Form */}
-        <div className="w-[450px] overflow-auto bg-panel-raised p-6">
+        <div className="w-full shrink-0 bg-panel-raised p-4 sm:p-6 lg:w-[450px] lg:overflow-auto">
           <div className="flex flex-col gap-5">
             <h3 className="text-lg font-semibold text-fg-muted">
               Content Details
@@ -535,7 +534,7 @@ const IntimateInfoContentEditor = ({
                   onClick={() =>
                     document.getElementById("featuredImageUpload")?.click()
                   }
-                  className="flex items-center gap-2 rounded-md bg-panel-raised px-3 py-2 font-medium text-fg-muted transition hover:bg-hover"
+                  className="flex min-h-10 shrink-0 items-center gap-2 rounded-md bg-panel-raised px-3 py-2 font-medium text-fg-muted transition hover:bg-hover"
                   title="Upload Image"
                 >
                   <FaUpload />

@@ -1526,6 +1526,14 @@
 .gjs-editor-cont {
   background: var(--oxy-bg) !important;
 }
+/* GrapesJS reserves 40px on top and 15% on the right for its own panels. We
+ * render our panels outside it, so the canvas fills the container; the zoom
+ * in core/fit-zoom.ts is computed from that full width. */
+.gjs-cv-canvas {
+  top: 0;
+  width: 100%;
+  height: 100%;
+}
 .gjs-cv-tools,
 .gjs-cv-canvas__frames {
   background: transparent;
@@ -2169,6 +2177,7 @@
   background: var(--oxy-bg);
   border: 1px solid var(--oxy-border-strong);
   color: var(--oxy-text-muted);
+  min-height: 40px;
   padding: 7px 13px;
   font-family: var(--oxy-font);
   font-size: 12px;
@@ -2211,8 +2220,32 @@
 }
 
 .oxy-device-toolbar__btn--icon {
+  min-width: 40px;
+  justify-content: center;
   padding: 7px 9px;
   gap: 0;
+}
+
+.oxy-language-switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--oxy-text);
+}
+
+.oxy-language-switcher__label {
+  color: var(--oxy-text-muted);
+  font-size: 12px;
+}
+
+.oxy-language-switcher__select {
+  min-height: 40px;
+  padding: 2px 8px;
+  background: var(--oxy-bg-elev);
+  border: 1px solid var(--oxy-border-strong);
+  border-radius: 4px;
+  color: var(--oxy-text);
+  font-size: 13px;
 }
 
 /* The single emphasis button — steel-blue outline, accent-tinted fill on hover */

@@ -1,9 +1,6 @@
-import {
-  Checkbox,
-  MenuItem,
-  Pagination,
-  Select,
-} from "@mui/material";
+import { Checkbox } from "../../components/ui/misc";
+import { MenuItem, Select } from "../../components/ui/textField";
+import { Pagination } from "../../components/ui/pagination";
 import { useQuery } from "@tanstack/react-query";
 import { GetServerSideProps, GetServerSidePropsContext } from "next";
 import { parseCookies } from "nookies";
@@ -40,63 +37,8 @@ const PRESET_OPTIONS: { label: string; value: RangePreset | "custom" }[] = [
 
 const PAGE_SIZE = 50;
 
-const paginationSx = {
-  "& .MuiPaginationItem-root": { color: "rgb(var(--fg))" },
-  "& .MuiPaginationItem-root.Mui-selected": {
-    backgroundColor: "#00ABE4",
-    color: "#ffffff",
-  },
-  "& .MuiPaginationItem-root:hover": {
-    backgroundColor: "var(--hover)",
-  },
-  "& .MuiPaginationItem-icon": { color: "rgb(var(--fg))" },
-};
-
-const checkboxSx = {
-  color: "rgb(var(--fg-subtle))",
-  "&.Mui-checked": { color: "#00ABE4" },
-  "&.MuiCheckbox-indeterminate": { color: "#00ABE4" },
-  "&.Mui-disabled": { color: "var(--line-strong)" },
-};
-
-const selectSx = {
-  color: "rgb(var(--fg))",
-  fontSize: "0.875rem",
-  borderRadius: "9999px",
-  backgroundColor: "rgb(var(--surface) / 0.4)",
-  ".MuiOutlinedInput-notchedOutline": {
-    borderColor: "var(--line)",
-    borderRadius: "9999px",
-  },
-  "&:hover .MuiOutlinedInput-notchedOutline": {
-    borderColor: "var(--line-strong)",
-  },
-  "&.Mui-focused .MuiOutlinedInput-notchedOutline": {
-    borderColor: "#00ABE4",
-  },
-  ".MuiSvgIcon-root": { color: "rgb(var(--fg-muted))" },
-};
-
-const selectMenuProps = {
-  PaperProps: {
-    sx: {
-      bgcolor: "rgb(var(--panel))",
-      color: "rgb(var(--fg))",
-      border: "1px solid var(--line)",
-      "& .MuiMenuItem-root": {
-        fontSize: "0.875rem",
-        "&:hover": { bgcolor: "var(--hover)" },
-        "&.Mui-selected": {
-          bgcolor: "rgba(0,171,228,0.15)",
-          "&:hover": { bgcolor: "rgba(0,171,228,0.25)" },
-        },
-      },
-    },
-  },
-};
-
 const dateInputClass =
-  "rounded-full border border-line bg-surface/40 px-3 py-1.5 text-sm text-fg outline-none focus:border-main-color";
+  "min-h-10 min-w-0 flex-1 rounded-full border border-line bg-surface/40 px-3 py-1.5 text-sm text-fg outline-none focus:border-main-color sm:flex-none";
 
 function Index({ user }: { user: User }) {
   const [preset, setPreset] = useState<RangePreset | "custom">("today");
@@ -254,9 +196,7 @@ function Index({ user }: { user: User }) {
                 setPreset(e.target.value as RangePreset | "custom");
                 setPage(1);
               }}
-              className="min-w-[140px]"
-              sx={selectSx}
-              MenuProps={selectMenuProps}
+              className="min-w-[140px] [&>div]:rounded-full [&>div]:border-line [&>div]:bg-surface/40 [&_select]:rounded-full"
             >
               {PRESET_OPTIONS.map((o) => (
                 <MenuItem key={o.value} value={o.value}>
@@ -293,7 +233,7 @@ function Index({ user }: { user: User }) {
               <button
                 type="button"
                 onClick={() => setView("landers")}
-                className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+                className={`min-h-10 flex-1 rounded-full px-3.5 py-1.5 text-xs font-semibold transition sm:flex-none lg:min-h-8 ${
                   view === "landers"
                     ? "bg-main-color/20 text-main-color"
                     : "text-fg-muted hover:text-fg"
@@ -304,7 +244,7 @@ function Index({ user }: { user: User }) {
               <button
                 type="button"
                 onClick={() => setView("domains")}
-                className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+                className={`min-h-10 flex-1 rounded-full px-3.5 py-1.5 text-xs font-semibold transition sm:flex-none lg:min-h-8 ${
                   view === "domains"
                     ? "bg-main-color/20 text-main-color"
                     : "text-fg-muted hover:text-fg"
@@ -321,7 +261,7 @@ function Index({ user }: { user: User }) {
                 setSearch(v);
                 setPage(1);
               }}
-              className="flex min-w-0 flex-1 items-center gap-2 rounded-full border border-line bg-surface/40 px-3 py-1.5 text-fg sm:max-w-xs"
+              className="flex min-h-10 min-w-0 items-center gap-2 rounded-full border border-line bg-surface/40 px-3 py-1.5 text-fg sm:max-w-xs sm:flex-1"
             >
               <FiSearch className="shrink-0 text-fg-subtle" size={16} />
               <Input
@@ -340,10 +280,10 @@ function Index({ user }: { user: User }) {
           {view === "domains" ? (
             <>
               <div className="overflow-x-auto">
-                <table className="w-full min-w-[720px] table-fixed text-left text-sm">
+                <table className="w-full table-fixed text-left text-sm">
                   <thead className="sticky top-0 z-20 border-b border-line bg-panel/95 backdrop-blur">
                     <tr className="text-[11px] font-semibold uppercase tracking-wider text-fg-subtle">
-                      <th className="px-4 py-3 font-semibold sm:px-5">
+                      <th className="w-1/2 px-4 py-3 font-semibold sm:w-auto sm:px-5">
                         Domain
                       </th>
                       <th className="px-3 py-3 text-right font-semibold">
@@ -400,7 +340,10 @@ function Index({ user }: { user: User }) {
                           }
                         >
                           <td className="px-4 py-3.5 sm:px-5">
-                            <p className="truncate font-medium text-fg">
+                            <p
+                              className="truncate font-medium text-fg"
+                              title={g.domainName}
+                            >
                               {g.domainName}
                             </p>
                           </td>
@@ -440,7 +383,7 @@ function Index({ user }: { user: User }) {
                   <button
                     type="button"
                     onClick={() => setCompareIds([])}
-                    className="rounded-full border border-line bg-panel-raised px-3 py-1 text-xs font-semibold text-fg-muted transition hover:border-rose-500/40 hover:bg-rose-500/10 hover:text-rose-200"
+                    className="min-h-10 rounded-full border border-line bg-panel-raised px-3 py-1 text-xs font-semibold text-fg-muted transition hover:border-rose-500/40 hover:bg-rose-500/10 hover:text-rose-200"
                   >
                     Clear selection ({compareIds.length})
                   </button>
@@ -556,7 +499,6 @@ function Index({ user }: { user: User }) {
                                   row.landingPageName ?? row.landingPageId
                                 }`,
                               }}
-                              sx={checkboxSx}
                             />
                           </td>
                           <td className="px-3 py-3.5">
@@ -611,14 +553,13 @@ function Index({ user }: { user: User }) {
               </div>
 
               {totalPages > 1 && (
-                <div className="flex justify-center border-t border-line px-5 py-4">
-                  <div className="rounded-full border border-line-strong bg-panel-raised px-3 py-2">
+                <div className="flex justify-center border-t border-line px-2 py-4 sm:px-5">
+                  <div className="rounded-3xl border border-line-strong bg-panel-raised px-2 py-2 sm:rounded-full sm:px-3">
                     <Pagination
                       count={totalPages}
                       page={page}
                       onChange={(_, p) => setPage(p)}
                       color="primary"
-                      sx={paginationSx}
                     />
                   </div>
                 </div>
@@ -626,18 +567,18 @@ function Index({ user }: { user: User }) {
 
               {selected && range && (
                 <div
-                  className="fixed inset-0 z-50 flex items-center justify-center bg-scrim p-4"
+                  className="fixed inset-0 z-50 flex items-center justify-center bg-scrim p-3 sm:p-4"
                   onClick={() => setSelected(null)}
                 >
                   <div
-                    className="relative max-h-[85vh] w-full max-w-5xl overflow-y-auto rounded-2xl border border-line bg-panel p-5 text-fg shadow-2xl sm:p-6"
+                    className="relative max-h-[85dvh] w-full max-w-5xl overflow-y-auto rounded-2xl border border-line bg-panel p-4 text-fg shadow-2xl sm:p-6"
                     onClick={(e) => e.stopPropagation()}
                   >
                     <div className="mb-2 flex items-start justify-end">
                       <button
                         type="button"
                         aria-label="Close"
-                        className="rounded-lg p-2 text-fg-muted transition hover:bg-hover hover:text-fg"
+                        className="flex h-10 w-10 items-center justify-center rounded-lg text-fg-muted transition hover:bg-hover hover:text-fg"
                         onClick={() => setSelected(null)}
                       >
                         <FiX className="text-xl" />

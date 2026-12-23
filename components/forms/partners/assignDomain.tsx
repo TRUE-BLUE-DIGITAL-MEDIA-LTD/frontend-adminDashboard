@@ -3,7 +3,7 @@ import React, { useEffect, useState } from "react";
 import { GetAllDomainsByPage } from "../../../services/admin/domain";
 import { Button, Form, Input, SearchField } from "react-aria-components";
 import { IoSearchCircleSharp } from "react-icons/io5";
-import { Pagination } from "@mui/material";
+import { Pagination } from "../../ui/pagination";
 import {
   Domain,
   ErrorMessages,
@@ -16,21 +16,9 @@ import {
   DeleteResponsibilityOnPartnerService,
   GetResponsibilityOnPartnerService,
 } from "../../../services/admin/partner";
-import Swal from "sweetalert2";
-import { Dropdown } from "primereact/dropdown";
+import Swal from "../../ui/swal";
+import { Dropdown } from "../../ui/dropdown";
 
-
-const paginationSx = {
-  "& .MuiPaginationItem-root": { color: "rgb(var(--fg))" },
-  "& .MuiPaginationItem-root.Mui-selected": {
-    backgroundColor: "#00ABE4",
-    color: "#ffffff",
-  },
-  "& .MuiPaginationItem-root:hover": {
-    backgroundColor: "var(--hover)",
-  },
-  "& .MuiPaginationItem-icon": { color: "rgb(var(--fg))" },
-};
 
 type AssignDomainProps = {
   setTriggerAssignDomain: React.Dispatch<React.SetStateAction<boolean>>;
@@ -250,8 +238,8 @@ function AssignDomain({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 p-4 font-Poppins lg:flex-row">
-      <ul className="relative z-10 flex max-h-[90vh] w-full max-w-sm flex-col overflow-hidden rounded-2xl border border-line bg-panel text-fg shadow-2xl lg:h-[32rem]">
+    <div className="fixed inset-0 z-50 flex flex-col items-center justify-start gap-4 overflow-y-auto p-4 font-Poppins lg:flex-row lg:justify-center lg:overflow-visible">
+      <ul className="relative z-10 flex max-h-[35dvh] w-full max-w-sm shrink-0 flex-col lg:max-h-[90dvh] lg:shrink overflow-hidden rounded-2xl border border-line bg-panel text-fg shadow-2xl lg:h-[32rem]">
         <header className="shrink-0 border-b border-line px-5 py-4">
           <h3 className="text-sm font-semibold text-fg">
             {selectPartner.name}&apos;s domains
@@ -284,7 +272,7 @@ function AssignDomain({
         </footer>
       </ul>
 
-      <Form className="relative z-10 flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-line bg-panel text-fg shadow-2xl lg:h-[32rem]">
+      <Form className="relative z-10 flex w-full max-w-3xl shrink-0 flex-col lg:max-h-[90dvh] lg:shrink overflow-hidden rounded-2xl border border-line bg-panel text-fg shadow-2xl lg:h-[32rem]">
         <header className="flex shrink-0 flex-col gap-3 border-b border-line px-5 py-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <h2 className="text-lg font-semibold text-fg">Assign domain</h2>
@@ -325,14 +313,14 @@ function AssignDomain({
                 setTriggerAssignDomain(() => false);
                 document.body.style.overflow = "auto";
               }}
-              className="rounded-lg px-2 py-1 text-fg-muted hover:bg-hover hover:text-fg"
+              className="inline-flex min-h-10 min-w-10 shrink-0 items-center justify-center rounded-lg px-2 py-1 text-fg-muted hover:bg-hover hover:text-fg"
               aria-label="Close"
             >
               ✕
             </button>
           </div>
         </header>
-        <div className="min-h-0 flex-1 space-y-2 overflow-auto px-4 py-4">
+        <div className="space-y-2 px-4 py-4 lg:min-h-0 lg:flex-1 lg:overflow-auto">
           {domains.isLoading
             ? [...Array(5)].map((_, index) => (
                 <div
@@ -383,12 +371,12 @@ function AssignDomain({
                             })
                           }
                           type="button"
-                          className="group rounded-full border border-rose-500/40 bg-rose-500/20 px-3 py-1 text-xs text-rose-300 transition hover:bg-rose-500/30"
+                          className="group min-h-10 rounded-full border border-rose-500/40 bg-rose-500/20 px-3 py-1 text-xs text-rose-300 transition hover:bg-rose-500/30"
                         >
-                          <span className="block group-hover:hidden">
+                          <span className="block group-hover:hidden [@media(hover:none)]:hidden">
                             Assigned
                           </span>
-                          <span className="hidden group-hover:block">
+                          <span className="hidden group-hover:block [@media(hover:none)]:block">
                             Unassign
                           </span>
                         </button>
@@ -411,7 +399,7 @@ function AssignDomain({
                           }}
                           checked={domain.isChecking}
                           type="checkbox"
-                          className="h-4 w-4 accent-main-color"
+                          className="h-6 w-6 accent-main-color sm:h-4 sm:w-4"
                         />
                       )}
                     </div>
@@ -420,13 +408,12 @@ function AssignDomain({
               })}
         </div>
         <div className="flex shrink-0 justify-center border-t border-line px-5 py-3">
-          <div className="rounded-full border border-line-strong bg-panel-raised px-3 py-2">
+          <div className="max-w-full rounded-3xl border border-line-strong bg-panel-raised px-1 py-1 sm:rounded-full sm:px-3 sm:py-2">
             <Pagination
               page={page}
               onChange={(e, page) => setPage(page)}
               count={responsibilityOnPartner?.totalPages || 1}
               color="primary"
-              sx={paginationSx}
             />
           </div>
         </div>

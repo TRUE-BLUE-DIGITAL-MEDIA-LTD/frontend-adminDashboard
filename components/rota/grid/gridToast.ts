@@ -1,4 +1,4 @@
-import Swal from "sweetalert2";
+import Swal from "../../ui/swal";
 
 const base = { toast: true, position: "top-end" as const, showConfirmButton: false };
 

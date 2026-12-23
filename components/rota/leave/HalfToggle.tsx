@@ -34,7 +34,7 @@ export default function HalfToggle({ id, kind, value, onChange, disabled }: Prop
             aria-label={MEANING[kind][half]}
             title={MEANING[kind][half]}
             onClick={() => onChange(half)}
-            className={`px-3 py-2.5 text-xs font-semibold uppercase transition disabled:opacity-60 ${
+            className={`min-h-10 px-3 py-2.5 text-xs font-semibold uppercase transition disabled:opacity-60 ${
               active ? "bg-main-color/15 text-main-color" : "text-fg-muted hover:bg-hover hover:text-fg"
             }`}
           >

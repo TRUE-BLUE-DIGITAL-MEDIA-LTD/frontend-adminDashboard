@@ -1,4 +1,4 @@
-import { Sms } from "@mui/icons-material";
+import { Sms } from "../ui/icons";
 import { UseQueryResult } from "@tanstack/react-query";
 import moment from "moment";
 import Image from "next/image";
@@ -37,19 +37,19 @@ import SpinLoading from "../loadings/spinLoading";
 const priorityStyles = {
   Critical: {
     wrapper: "border-red-700 bg-red-500/20 text-red-700 dark:text-red-400",
-    badge: "bg-red-300 text-red-700 dark:text-red-400",
+    badge: "bg-red-300 text-red-700 dark:bg-red-500/20 dark:text-red-400",
   },
   High: {
     wrapper: "border-orange-700 bg-orange-500/20 text-orange-700 dark:text-orange-400",
-    badge: "bg-orange-300 text-orange-700 dark:text-orange-400",
+    badge: "bg-orange-300 text-orange-700 dark:bg-orange-500/20 dark:text-orange-400",
   },
   Medium: {
     wrapper: "border-yellow-700 bg-yellow-500/20 text-yellow-700 dark:text-yellow-400",
-    badge: "bg-yellow-300 text-yellow-700 dark:text-yellow-400",
+    badge: "bg-yellow-300 text-yellow-700 dark:bg-yellow-500/20 dark:text-yellow-400",
   },
   Low: {
     wrapper: "border-blue-700 bg-blue-500/20 text-blue-700 dark:text-blue-400",
-    badge: "bg-blue-300 text-blue-700 dark:text-blue-400",
+    badge: "bg-blue-300 text-blue-700 dark:bg-blue-500/20 dark:text-blue-400",
   },
 };
 type Props = {
@@ -136,7 +136,7 @@ function SimcardItem({
     >
       <button
         onClick={() => onReport(sim)}
-        className={`absolute right-8 top-1 m-auto flex h-5 w-5 items-center justify-center 
+        className={`absolute right-10 top-0 m-auto flex h-10 w-10 items-center justify-center 
     text-xl text-red-700 dark:text-red-400 transition hover:scale-105 active:scale-110`}
       >
         <MdFlag />
@@ -150,12 +150,12 @@ function SimcardItem({
             onCreateFavorite();
           }
         }}
-        className={`absolute right-1 top-1 m-auto flex h-5 w-5 items-center justify-center 
+        className={`absolute right-0 top-0 m-auto flex h-10 w-10 items-center justify-center 
     text-xl text-red-700 dark:text-red-400 transition hover:scale-105 active:scale-110`}
       >
         {favorite ? <MdFavorite /> : <MdFavoriteBorder />}
       </button>
-      <div className="flex w-full flex-wrap gap-2 border-b  border-line-strong py-1 ">
+      <div className="flex min-h-10 w-full flex-wrap content-center gap-2 border-b border-line-strong py-1 pr-20">
         <div className="w-max rounded-sm px-2 text-xs text-fg  ring-1 ring-line-strong">
           <span className="font-bold">
             Number {page === 1 ? index + 1 : index + 1 + 20 * (page - 1)}{" "}
@@ -198,7 +198,7 @@ function SimcardItem({
           onClick={() => {
             onShowMessage();
           }}
-          className="col-span-2 flex w-full items-center justify-center gap-1 rounded-md
+          className="col-span-2 flex min-h-10 w-full items-center justify-center gap-1 rounded-md
    bg-blue-300 px-5 py-2 text-sm text-blue-600 
         transition duration-100 hover:bg-blue-400"
         >
@@ -208,7 +208,7 @@ function SimcardItem({
           onClick={() => {
             onActiveSimcard(sim.id);
           }}
-          className="col-span-1 flex w-full items-center justify-center gap-1 rounded-md
+          className="col-span-1 flex min-h-10 w-full items-center justify-center gap-1 rounded-md
    bg-green-300 px-5 py-2 text-sm text-green-600 
         transition duration-100 hover:bg-green-400"
         >
@@ -218,7 +218,7 @@ function SimcardItem({
           onClick={() => {
             onDeactiveSimcard(sim.id);
           }}
-          className="col-span-1 flex w-full items-center justify-center gap-1 rounded-md
+          className="col-span-1 flex min-h-10 w-full items-center justify-center gap-1 rounded-md
    bg-red-300 px-5 py-2 text-sm text-red-600 
         transition duration-100 hover:bg-red-400"
         >
@@ -230,7 +230,7 @@ function SimcardItem({
           Phone Number:{" "}
         </span>
         <span
-          className="w-full bg-panel-raised 
+          className="w-full min-w-0 break-words bg-panel-raised
   text-start font-semibold text-fg"
         >
           {country?.countryCode}{" "}
@@ -241,7 +241,7 @@ function SimcardItem({
           Sim Country:{" "}
         </span>
         <span
-          className="w-full bg-panel-raised 
+          className="w-full min-w-0 break-words bg-panel-raised
   text-start font-semibold text-fg"
         >
           {country?.country}
@@ -251,7 +251,7 @@ function SimcardItem({
           Device User:{" "}
         </span>
         <span
-          className="w-full bg-panel-raised 
+          className="w-full min-w-0 break-words bg-panel-raised
   text-start font-semibold text-fg"
         >
           {deviceUser.data?.find((d) => d.id === sim.deviceUserId)?.portNumber}
@@ -262,7 +262,7 @@ function SimcardItem({
           Port Number:{" "}
         </span>
         <span
-          className="w-full bg-panel-raised 
+          className="w-full min-w-0 break-words bg-panel-raised
   text-start font-semibold text-fg"
         >
           {sim.portNumber}
@@ -272,7 +272,7 @@ function SimcardItem({
           Provider:{" "}
         </span>
         <span
-          className="w-full bg-panel-raised 
+          className="w-full min-w-0 break-words bg-panel-raised
   text-start font-semibold text-fg"
         >
           {sim.provider}
@@ -332,7 +332,7 @@ bg-green-500/20 text-start font-semibold text-green-800 dark:text-green-400"
                 <li
                   onClick={() => setMenu(m.title)}
                   key={index}
-                  className={`flex cursor-pointer items-center justify-center gap-1 ${m.title === menu ? "text-fg" : "text-fg-subtle"}`}
+                  className={`flex min-h-10 cursor-pointer items-center justify-center gap-1 px-2 ${m.title === menu ? "text-fg" : "text-fg-subtle"}`}
                 >
                   {m.icon}
                   {m.title === "Reports"
@@ -362,13 +362,13 @@ bg-green-500/20 text-start font-semibold text-green-800 dark:text-green-400"
                   return (
                     <li
                       key={report.id}
-                      className={`flex w-full items-center justify-between rounded-lg border p-3 text-sm ${styles.wrapper}`}
+                      className={`flex w-full flex-wrap items-center justify-between gap-2 rounded-lg border p-3 text-sm ${styles.wrapper}`}
                     >
-                      <section className="flex items-center gap-3">
-                        <div className="relative h-10 w-10 overflow-hidden rounded-full">
+                      <section className="flex min-w-0 items-center gap-3">
+                        <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full">
                           <Image src={report.user.image} fill alt="profile" />
                         </div>
-                        <section className="flex flex-col ">
+                        <section className="flex min-w-0 flex-col break-all">
                           <span className="font-semibold underline underline-offset-2">
                             {report.type}
                           </span>
@@ -403,7 +403,7 @@ bg-green-500/20 text-start font-semibold text-green-800 dark:text-green-400"
             onClick={() => {
               onUpdateNoted({ content: note, simcardId: sim.id });
             }}
-            className={`col-span-2 mt-2  flex w-full items-center justify-center gap-1
+            className={`col-span-2 mt-2 flex min-h-10 w-full items-center justify-center gap-1
      rounded-md bg-blue-300 px-5 py-2 text-blue-600 transition duration-150 hover:bg-blue-400`}
           >
             Save Note <IoSave />
@@ -433,13 +433,13 @@ bg-green-500/20 text-start font-semibold text-green-800 dark:text-green-400"
           onClick={() => {
             onAddTag();
           }}
-          className="group z-20 col-span-1 flex w-10 items-center justify-center gap-1 
+          className="group z-20 col-span-1 flex min-h-10 w-10 items-center justify-center gap-1 
      rounded-md bg-green-500/20 px-3 text-green-600 transition-width hover:w-32 hover:drop-shadow-md  active:scale-105"
         >
           <IoIosPricetags className="h-10" />
           <span className="hidden text-xs group-hover:block">add tag</span>
         </button>
-        <div className="col-span-4 flex h-10 flex-wrap   gap-3 overflow-auto p-1">
+        <div className="col-span-4 flex max-h-28 min-h-12 flex-wrap gap-3 overflow-auto p-1">
           {sim.tag?.map((tag) => {
             return (
               <div
@@ -461,7 +461,7 @@ bg-green-500/20 text-start font-semibold text-green-800 dark:text-green-400"
                 {tag.tag}
                 <IoIosRemoveCircle
                   onClick={() => onDeleteTag(tag.id)}
-                  className="ml-3 mr-1 text-red-600 transition hover:text-red-700 "
+                  className="-my-1 -mr-1 h-10 w-10 shrink-0 cursor-pointer p-2.5 text-red-600 transition hover:text-red-700"
                 />
               </div>
             );

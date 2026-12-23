@@ -1,23 +1,10 @@
 import React, { useState } from "react";
 import { User } from "../../../models";
-import Swal from "sweetalert2";
+import Swal from "../../ui/swal";
 import { ResetPasswordAccountService } from "../../../services/admin/account";
-import { Button, TextField } from "@mui/material";
-import { Visibility, VisibilityOff } from "@mui/icons-material";
-
-const darkFieldSx = {
-  "& .MuiInputLabel-root": { color: "rgb(var(--fg-muted))" },
-  "& .MuiInputLabel-root.Mui-focused": { color: "#00ABE4" },
-  "& .MuiOutlinedInput-root": {
-    color: "rgb(var(--fg))",
-    backgroundColor: "rgb(var(--surface) / 0.4)",
-    "& fieldset": { borderColor: "var(--line)" },
-    "&:hover fieldset": { borderColor: "var(--line-strong)" },
-    "&.Mui-focused fieldset": { borderColor: "#00ABE4" },
-  },
-  "& .MuiFormHelperText-root": { color: "rgb(var(--fg-muted))" },
-  "& .MuiSvgIcon-root": { color: "rgb(var(--fg-muted))" },
-};
+import { Button } from "../../ui/button";
+import { TextField } from "../../ui/textField";
+import { Visibility, VisibilityOff } from "../../ui/icons";
 
 interface ResetPassword {
   setTriggerResetPassword: React.Dispatch<React.SetStateAction<boolean>>;
@@ -70,10 +57,10 @@ function ResetPassword({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <form
-        className="relative z-10 flex max-h-[90vh] w-full max-w-md flex-col overflow-hidden rounded-2xl border border-line bg-panel text-fg shadow-2xl"
+        className="relative z-10 flex max-h-[90dvh] w-full max-w-md flex-col overflow-hidden rounded-2xl border border-line bg-panel text-fg shadow-2xl"
         onSubmit={handleSubmit}
       >
-        <header className="flex shrink-0 items-center justify-between border-b border-line px-6 py-4">
+        <header className="flex shrink-0 items-center justify-between border-b border-line px-4 sm:px-6 py-4">
           <div>
             <h2 className="text-lg font-semibold text-fg">Reset password</h2>
             <p className="text-xs text-fg-subtle">
@@ -86,13 +73,13 @@ function ResetPassword({
               document.body.style.overflow = "auto";
               setTriggerResetPassword(false);
             }}
-            className="rounded-lg px-2 py-1 text-fg-muted hover:bg-hover hover:text-fg"
+            className="inline-flex min-h-10 min-w-10 shrink-0 items-center justify-center rounded-lg px-2 py-1 text-fg-muted hover:bg-hover hover:text-fg"
             aria-label="Close"
           >
             ✕
           </button>
         </header>
-        <div className="flex flex-col gap-4 overflow-y-auto px-6 py-5">
+        <div className="flex flex-col gap-4 overflow-y-auto px-4 sm:px-6 py-5">
           <TextField
             type={showPassword ? "text" : "password"}
             placeholder="Type new password"
@@ -100,11 +87,11 @@ function ResetPassword({
             label="New password"
             InputProps={{
               endAdornment: showPassword ? (
-                <Button onClick={() => setShowPassword(() => false)} sx={{ color: "rgb(var(--fg-muted))", minWidth: 0 }}>
+                <Button onClick={() => setShowPassword(() => false)} className="text-fg-muted">
                   <Visibility />
                 </Button>
               ) : (
-                <Button onClick={() => setShowPassword(() => true)} sx={{ color: "rgb(var(--fg-muted))", minWidth: 0 }}>
+                <Button onClick={() => setShowPassword(() => true)} className="text-fg-muted">
                   <VisibilityOff />
                 </Button>
               ),
@@ -114,23 +101,23 @@ function ResetPassword({
             onChange={handleChange}
             error={Boolean(errors.password)}
             helperText={errors.password}
-            sx={darkFieldSx}
+            className="[&>div]:bg-surface/40"
           />
         </div>
-        <div className="flex shrink-0 items-center justify-end gap-3 border-t border-line px-6 py-4">
+        <div className="flex shrink-0 items-center justify-end gap-3 border-t border-line px-4 sm:px-6 py-4">
           <button
             type="button"
             onClick={() => {
               document.body.style.overflow = "auto";
               setTriggerResetPassword(false);
             }}
-            className="rounded-full px-4 py-2 text-sm font-medium text-fg-muted transition hover:bg-hover hover:text-fg"
+            className="min-h-10 rounded-full px-4 py-2 text-sm font-medium text-fg-muted transition hover:bg-hover hover:text-fg"
           >
             Cancel
           </button>
           <button
             type="submit"
-            className="rounded-full bg-fg px-5 py-2 text-sm font-semibold text-surface transition hover:bg-main-color hover:text-white"
+            className="min-h-10 rounded-full bg-fg px-5 py-2 text-sm font-semibold text-surface transition hover:bg-main-color hover:text-white"
           >
             Reset
           </button>

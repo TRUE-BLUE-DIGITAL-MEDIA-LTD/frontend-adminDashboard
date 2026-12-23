@@ -10,7 +10,7 @@ export function IconButton({ label, onClick, children }: { label: string; onClic
       aria-label={label}
       title={label}
       onClick={onClick}
-      className="flex h-8 w-8 items-center justify-center rounded-md text-fg-muted hover:bg-panel-raised hover:text-fg [&>svg]:h-4 [&>svg]:w-4"
+      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md text-fg-muted hover:bg-panel-raised hover:text-fg [&>svg]:h-4 [&>svg]:w-4"
     >
       {children}
     </button>
@@ -64,7 +64,7 @@ export default function ChatHeader({ presence, hasThread, clearDisabled, onClear
           <LuMoreHorizontal />
         </IconButton>
         {menuOpen && (
-          <div role="menu" className="absolute right-0 top-9 z-20 w-56 overflow-hidden rounded-lg border border-line bg-panel py-1 shadow-lg">
+          <div role="menu" className="absolute right-0 top-11 z-20 w-56 overflow-hidden rounded-lg border border-line bg-panel py-1 shadow-lg">
             <button
               role="menuitem"
               type="button"
@@ -73,7 +73,7 @@ export default function ChatHeader({ presence, hasThread, clearDisabled, onClear
                 setMenuOpen(false);
                 onClear();
               }}
-              className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-fg hover:bg-panel-raised disabled:cursor-not-allowed disabled:opacity-50"
+              className="flex min-h-10 w-full items-center gap-2 px-3 py-2 text-left text-sm text-fg hover:bg-panel-raised disabled:cursor-not-allowed disabled:opacity-50"
             >
               <LuRotateCcw className="h-4 w-4" /> New conversation
             </button>

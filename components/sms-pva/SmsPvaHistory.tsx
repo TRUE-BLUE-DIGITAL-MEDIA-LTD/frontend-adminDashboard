@@ -2,12 +2,14 @@ import { UseQueryResult } from "@tanstack/react-query";
 import moment from "moment";
 import Image from "next/image";
 import { FormEvent, useState } from "react";
-import Swal from "sweetalert2";
+import Swal from "../ui/swal";
 import { countries } from "../../data/country";
 import { services } from "../../data/services";
 import { ErrorMessages, SmsPva, User } from "../../models";
 import { useGetByPageSmsPva } from "../../react-query";
-import { Box, Button, Pagination, TextField } from "@mui/material";
+import { Button } from "../ui/button";
+import { Pagination } from "../ui/pagination";
+import { TextField } from "../ui/textField";
 
 type Props = {
   user: User;
@@ -40,15 +42,16 @@ function SmsPvaHistory({ user }: Props) {
           A history of all verifications.
         </h1>
       </header>
-      <div className="mt-1 overflow-auto lg:w-10/12 xl:w-10/12 2xl:w-7/12">
+      <div className="mt-1 w-full px-4 sm:px-0 lg:w-10/12 xl:w-10/12 2xl:w-7/12">
+        <div className="overflow-x-auto">
         <table className="w-max min-w-full border">
           <thead>
             <tr className="bg-panel-raised">
-              <th>Date</th>
-              <th>Phone Number</th>
-              <th>Country</th>
-              <th>SMS</th>
-              <th>Service</th>
+              <th className="px-2">Date</th>
+              <th className="px-2">Phone Number</th>
+              <th className="px-2">Country</th>
+              <th className="px-2">SMS</th>
+              <th className="px-2">Service</th>
             </tr>
           </thead>
           <tbody>
@@ -57,8 +60,9 @@ function SmsPvaHistory({ user }: Props) {
             })}
           </tbody>
         </table>
+        </div>
         <div className="mt-5 flex w-full justify-center">
-          <Box className="mt-5 flex w-full flex-col items-center justify-center gap-4 md:flex-row">
+          <div className="mt-5 flex w-full flex-col items-center justify-center gap-4 md:flex-row">
             <Pagination
               onChange={(e, newPage) => setPage(newPage)}
               page={page}
@@ -67,8 +71,7 @@ function SmsPvaHistory({ user }: Props) {
               showFirstButton
               showLastButton
             />
-            <Box
-              component="form"
+            <form
               onSubmit={handleJumpToPage}
               className="flex items-center gap-2"
             >
@@ -79,13 +82,13 @@ function SmsPvaHistory({ user }: Props) {
                 variant="outlined"
                 value={jumpToPageInput}
                 onChange={(e) => setJumpToPageInput(e.target.value)}
-                sx={{ width: "100px" }}
+                className="w-[100px]"
               />
               <Button type="submit" variant="contained">
                 Go
               </Button>
-            </Box>
-          </Box>
+            </form>
+          </div>
         </div>
       </div>
     </>

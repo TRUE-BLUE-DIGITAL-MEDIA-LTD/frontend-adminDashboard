@@ -21,7 +21,7 @@ vi.mock("../../../react-query/rota", () => ({
   useUpdateAttendance: () => ({ mutateAsync: mocks.update, isPending: false }),
   useDeleteAttendance: () => ({ mutateAsync: mocks.remove, isPending: false }),
 }));
-vi.mock("sweetalert2", () => ({ default: { fire: mocks.fire } }));
+vi.mock("../../ui/swal", () => ({ default: { fire: mocks.fire } }));
 
 import AttendanceEditor, { type StaffOption } from "./AttendanceEditor";
 

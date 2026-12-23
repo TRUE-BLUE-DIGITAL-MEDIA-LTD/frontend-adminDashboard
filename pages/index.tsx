@@ -1,4 +1,4 @@
-import { Skeleton } from "@mui/material";
+import { Skeleton } from "../components/ui/skeleton";
 import { useQuery } from "@tanstack/react-query";
 import { GetServerSideProps, GetServerSidePropsContext } from "next";
 import Image from "next/image";
@@ -54,7 +54,7 @@ function Index({ user }: { user: User }) {
           <h1 className="text-4xl font-semibold tracking-tight text-fg sm:text-5xl md:text-6xl">
             <span className="text-main-color">C</span>ategories
           </h1>
-          <section className="grid h-full w-full grid-cols-2 items-end justify-start gap-5 border-b border-line pb-5 md:flex">
+          <section className="grid h-full w-full grid-cols-2 items-end justify-start gap-3 border-b border-line pb-5 sm:gap-5 md:flex md:flex-wrap [&>*]:min-w-0">
             {categories.isLoading ? (
               <Skeleton width={200} height={60} animation="wave" />
             ) : (
@@ -105,7 +105,7 @@ function Index({ user }: { user: User }) {
                 className="group relative flex h-40 cursor-pointer items-center justify-center overflow-hidden rounded-2xl border border-line bg-panel font-semibold no-underline  transition hover:border-main-color/40"
               >
                 <h3
-                  className={` relative z-20 bg-white bg-clip-text text-center text-5xl text-white drop-shadow-[0_1.2px_1.2px_rgba(0,0,0,0.8)]`} // title sits on a photo — theme-audit-ignore
+                  className={` relative z-20 bg-white bg-clip-text max-w-full break-words px-3 text-center text-3xl text-white sm:text-5xl drop-shadow-[0_1.2px_1.2px_rgba(0,0,0,0.8)]`} // title sits on a photo — theme-audit-ignore
                 >
                   {category.option}
                 </h3>

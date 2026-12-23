@@ -2,7 +2,7 @@ import Image from 'next/image';
 import React, { useState } from 'react';
 import { useRouter } from 'next-nprogress-bar';
 import SpinLoading from '../loadings/spinLoading';
-import Swal from 'sweetalert2';
+import Swal from "../ui/swal";
 import { ErrorMessages } from '../../models';
 import { ValidatePasscodeTOTPService } from '../../services/auth/multi-auth';
 import { setCookie } from 'nookies';
@@ -43,7 +43,7 @@ function TotpRequire({ email }: { email: string }) {
   };
 
   return (
-    <div className="flex h-min w-96 flex-col items-center justify-start gap-2 rounded-2xl bg-panel p-5 font-Poppins drop-shadow-lg">
+    <div className="flex h-min w-full max-w-sm flex-col items-center justify-start gap-2 rounded-2xl bg-panel p-5 font-Poppins drop-shadow-lg">
       <h1 className="text-center text-lg font-semibold">
         Two Factor Authentication Required
       </h1>
@@ -59,7 +59,7 @@ function TotpRequire({ email }: { email: string }) {
 
       <form
         onSubmit={handleValidatePasscode}
-        className="flex w-60 flex-col gap-2"
+        className="flex w-full max-w-[15rem] flex-col gap-2"
       >
         <input
           type="text"
@@ -76,7 +76,7 @@ function TotpRequire({ email }: { email: string }) {
           }}
         />
 
-        <label className="flex items-center gap-2 text-sm text-fg">
+        <label className="flex min-h-10 items-center gap-2 text-sm text-fg">
           <input
             type="checkbox"
             checked={trustDevice}

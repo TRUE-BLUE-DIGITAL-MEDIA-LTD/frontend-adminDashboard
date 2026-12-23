@@ -63,7 +63,7 @@ export default function RotaToolbar(p: RotaToolbarProps) {
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
-        <div role="tablist" aria-label="View" className="flex h-10 items-center gap-1 rounded-xl border border-line bg-surface/60 p-1">
+        <div role="tablist" aria-label="View" className="flex h-10 items-center gap-1 rounded-xl max-lg:h-12 border border-line bg-surface/60 p-1">
           {(["week", "month"] as const).map((v) => (
             <button
               key={v}
@@ -71,7 +71,7 @@ export default function RotaToolbar(p: RotaToolbarProps) {
               role="tab"
               aria-selected={p.view === v}
               onClick={() => p.onView(v)}
-              className={`h-8 rounded-lg px-3 text-sm font-semibold capitalize transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-main-color ${
+              className={`h-8 max-lg:h-10 rounded-lg px-3 text-sm font-semibold capitalize transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-main-color ${
                 p.view === v ? "bg-panel text-fg shadow-sm" : "text-fg-muted hover:text-fg"
               }`}
             >

@@ -1,5 +1,5 @@
 import { Fragment, useState } from "react";
-import Swal from "sweetalert2";
+import Swal from "../../ui/swal";
 import PopupLayout from "../../../layouts/PopupLayout";
 import type { LeaveStatus, RotaLeave } from "../../../models";
 import { useCancelLeave, useLeaveRecords } from "../../../react-query/rota";
@@ -87,8 +87,8 @@ export default function StaffLeaveList({ staff, year, onClose }: Props) {
                     <p className="text-fg-muted">
                       {formatLeaveRange(l)} · {formatDays(l.totalDays)} {l.totalDays === 1 ? "day" : "days"}
                     </p>
-                    {l.message && <p className="truncate text-xs text-fg-subtle">“{l.message}”</p>}
-                    {l.managerMessage && <p className="truncate text-xs text-fg-subtle">Manager: “{l.managerMessage}”</p>}
+                    {l.message && <p className="break-words text-xs text-fg-subtle">“{l.message}”</p>}
+                    {l.managerMessage && <p className="break-words text-xs text-fg-subtle">Manager: “{l.managerMessage}”</p>}
                   </div>
                   {open && (
                     <div className="flex shrink-0 gap-2">

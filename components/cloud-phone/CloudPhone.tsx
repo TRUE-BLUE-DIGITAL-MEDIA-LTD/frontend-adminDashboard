@@ -10,7 +10,7 @@ import CreateCloudPhoneModal from "./CreateCloudPhoneModal";
 import UpdateCloudPhoneModal from "./UpdateCloudPhoneModal";
 import ChangeProxyModal from "./ChangeProxyModal";
 import { CloudPhoneWithDetails } from "../../models/cloud-phone.model";
-import Swal from "sweetalert2";
+import Swal from "../ui/swal";
 import { ErrorMessages } from "@/models";
 
 function CloudPhone() {
@@ -86,8 +86,6 @@ function CloudPhone() {
       text: "You won't be able to revert this!",
       icon: "warning",
       showCancelButton: true,
-      confirmButtonColor: "#3085d6",
-      cancelButtonColor: "#d33",
       confirmButtonText: "Yes, delete it!",
     }).then(async (result) => {
       if (result.isConfirmed) {
@@ -128,12 +126,12 @@ function CloudPhone() {
   };
 
   return (
-    <div className="p-6">
-      <div className="mb-6 flex items-center justify-between">
+    <div className="p-4 sm:p-6">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold text-fg">Cloud Phones</h1>
         <button
           onClick={() => setIsCreateModalOpen(true)}
-          className="rounded bg-blue-600 px-4 py-2 font-bold text-white transition-colors hover:bg-blue-700"
+          className="min-h-10 rounded bg-blue-600 px-4 py-2 font-bold text-white transition-colors hover:bg-blue-700"
         >
           Create Cloud Phone
         </button>

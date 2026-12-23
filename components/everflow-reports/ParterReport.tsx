@@ -1,5 +1,5 @@
-import { Calendar } from "primereact/calendar";
-import { Nullable } from "primereact/ts-helpers";
+import { Calendar } from "../ui/calendar";
+import { Nullable } from "../ui/types";
 import React, { useEffect, useState } from "react";
 import moment from "moment";
 import { useQuery } from "@tanstack/react-query";
@@ -20,7 +20,7 @@ import TbodyForEditor from "./tbodyForEditor";
 import TbodyForAdmin from "./tbodyForAdmin";
 import BonusCaluator from "./bonusCaluator";
 import { CalculateBonus } from "../../utils/useCaluateBonus";
-import { Dropdown, DropdownChangeEvent } from "primereact/dropdown";
+import { Dropdown, DropdownChangeEvent } from "../ui/dropdown";
 import { CiCalendarDate } from "react-icons/ci";
 import { GetBonusRateByUserIdService } from "../../services/bonus";
 import { bonusRateDefault } from "../../data/bonusRate";
@@ -711,7 +711,7 @@ function ParterReport({ user }: { user: User & { partner: Partner | null } }) {
         )}
 
         {paterPerfomaces.error && (
-          <h2 className="font-semibold text-rose-400">
+          <h2 className="font-semibold text-rose-400 [overflow-wrap:anywhere]">
             {paterPerfomaces.error?.message}
           </h2>
         )}

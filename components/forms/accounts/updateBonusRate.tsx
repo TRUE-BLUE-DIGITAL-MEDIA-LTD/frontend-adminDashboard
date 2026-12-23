@@ -14,8 +14,8 @@ import {
   ResetBonusRateService,
   UpdateBonusRateService,
 } from "../../../services/bonus";
-import { InputNumber, InputNumberChangeEvent } from "primereact/inputnumber";
-import Swal from "sweetalert2";
+import { InputNumber, InputNumberChangeEvent } from "../../ui/inputNumber";
+import Swal from "../../ui/swal";
 import { BiReset } from "react-icons/bi";
 import crypto from "crypto";
 import { UpdateUserService } from "../../../services/admin/user";
@@ -233,8 +233,8 @@ function UpdateBonusRate({ setTrigger, user, accounts }: UpdateBonusRateProps) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 font-Poppins">
-      <main className="relative z-10 flex max-h-[90vh] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-line bg-panel text-fg shadow-2xl">
-        <header className="flex shrink-0 items-center justify-between border-b border-line px-6 py-4">
+      <main className="relative z-10 flex max-h-[90dvh] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-line bg-panel text-fg shadow-2xl">
+        <header className="flex shrink-0 items-center justify-between border-b border-line px-4 sm:px-6 py-4">
           <div>
             <h2 className="text-lg font-semibold text-fg">Bonus rate</h2>
             <p className="text-xs text-fg-subtle">
@@ -245,7 +245,7 @@ function UpdateBonusRate({ setTrigger, user, accounts }: UpdateBonusRateProps) {
             <button
               type="button"
               onClick={handleResetRate}
-              className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/15 px-3 py-1 text-xs text-emerald-300 transition hover:bg-emerald-500/25"
+              className="inline-flex items-center gap-1 min-h-10 rounded-full border border-emerald-500/30 bg-emerald-500/15 px-3 py-1 text-xs text-emerald-300 transition hover:bg-emerald-500/25"
             >
               <BiReset />
               Reset
@@ -256,7 +256,7 @@ function UpdateBonusRate({ setTrigger, user, accounts }: UpdateBonusRateProps) {
                 setTrigger(() => false);
                 document.body.style.overflow = "auto";
               }}
-              className="rounded-lg px-2 py-1 text-fg-muted hover:bg-hover hover:text-fg"
+              className="inline-flex min-h-10 min-w-10 shrink-0 items-center justify-center rounded-lg px-2 py-1 text-fg-muted hover:bg-hover hover:text-fg"
               aria-label="Close"
             >
               ✕
@@ -264,7 +264,7 @@ function UpdateBonusRate({ setTrigger, user, accounts }: UpdateBonusRateProps) {
           </div>
         </header>
         <Form onSubmit={handelUpdate} className="flex min-h-0 flex-1 flex-col">
-          <div className="flex flex-col gap-4 overflow-y-auto px-6 py-5">
+          <div className="flex flex-col gap-4 overflow-y-auto px-4 sm:px-6 py-5">
             <label className="flex flex-col gap-1.5">
               <span className="text-xs font-medium text-fg-muted">
                 Calculate period
@@ -287,9 +287,9 @@ function UpdateBonusRate({ setTrigger, user, accounts }: UpdateBonusRateProps) {
               {bonusState.map((rate) => (
                 <div
                   key={rate.id ?? rate.fakeId}
-                  className="grid grid-cols-4 gap-2 rounded-xl border border-line bg-surface/30 p-3"
+                  className="grid grid-cols-2 gap-2 rounded-xl sm:grid-cols-4 border border-line bg-surface/30 p-3"
                 >
-                  <label className="flex flex-col gap-1">
+                  <label className="flex min-w-0 flex-col gap-1">
                     <span className="text-xs text-fg-muted">From</span>
                     <InputNumber
                       mode="currency"
@@ -306,7 +306,7 @@ function UpdateBonusRate({ setTrigger, user, accounts }: UpdateBonusRateProps) {
                       className="w-full rounded-lg border border-line bg-surface p-1 text-fg"
                     />
                   </label>
-                  <label className="flex flex-col gap-1">
+                  <label className="flex min-w-0 flex-col gap-1">
                     <span className="text-xs text-fg-muted">To</span>
                     <InputNumber
                       mode="currency"
@@ -323,7 +323,7 @@ function UpdateBonusRate({ setTrigger, user, accounts }: UpdateBonusRateProps) {
                       className="w-full rounded-lg border border-line bg-surface p-1 text-fg"
                     />
                   </label>
-                  <label className="flex flex-col gap-1">
+                  <label className="flex min-w-0 flex-col gap-1">
                     <span className="text-xs text-fg-muted">Rate</span>
                     <InputNumber
                       prefix="% "
@@ -349,7 +349,7 @@ function UpdateBonusRate({ setTrigger, user, accounts }: UpdateBonusRateProps) {
                         });
                       }}
                       type="button"
-                      className="rounded-full border border-rose-500/40 bg-rose-500/20 px-2 py-1 text-xs text-rose-300 hover:bg-rose-500/30"
+                      className="min-h-10 rounded-full border border-rose-500/40 bg-rose-500/20 px-2 py-1 text-xs text-rose-300 hover:bg-rose-500/30"
                     >
                       Delete
                     </button>
@@ -375,20 +375,20 @@ function UpdateBonusRate({ setTrigger, user, accounts }: UpdateBonusRateProps) {
               </button>
             </div>
           </div>
-          <div className="flex shrink-0 items-center justify-end gap-3 border-t border-line px-6 py-4">
+          <div className="flex shrink-0 items-center justify-end gap-3 border-t border-line px-4 sm:px-6 py-4">
             <button
               type="button"
               onClick={() => {
                 setTrigger(() => false);
                 document.body.style.overflow = "auto";
               }}
-              className="rounded-full px-4 py-2 text-sm font-medium text-fg-muted transition hover:bg-hover hover:text-fg"
+              className="min-h-10 rounded-full px-4 py-2 text-sm font-medium text-fg-muted transition hover:bg-hover hover:text-fg"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="rounded-full bg-fg px-5 py-2 text-sm font-semibold text-surface transition hover:bg-main-color hover:text-white"
+              className="min-h-10 rounded-full bg-fg px-5 py-2 text-sm font-semibold text-surface transition hover:bg-main-color hover:text-white"
             >
               Update
             </button>

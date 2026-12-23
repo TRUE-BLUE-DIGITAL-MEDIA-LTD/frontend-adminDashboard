@@ -31,7 +31,7 @@ const metrics: { label: string; key: keyof Reporting; suffix?: string }[] = [
 function SummaryReport({ summary }: SummaryReportProps) {
   return (
     <section className="w-full rounded-2xl border border-line bg-panel p-4 md:p-5">
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8">
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-4 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8">
         {metrics.map((m) => {
           const raw = summary.data?.[m.key];
           const value =
@@ -39,7 +39,7 @@ function SummaryReport({ summary }: SummaryReportProps) {
           return (
             <div
               key={m.label}
-              className="rounded-xl border border-line bg-surface/30 px-3 py-3"
+              className="min-w-0 rounded-xl border border-line bg-surface/30 px-3 py-3 [overflow-wrap:anywhere]"
             >
               <h2 className="text-[11px] font-semibold uppercase tracking-wide text-fg-subtle">
                 {m.label}

@@ -6,7 +6,7 @@ import {
   MdOutlineRecycling,
   MdReport,
 } from "react-icons/md";
-import Swal from "sweetalert2";
+import Swal from "../ui/swal";
 import { services } from "../../data/services";
 import { SmsTextVerified } from "../../models";
 import {
@@ -118,7 +118,7 @@ function SelectNumber({ textverified }: Props) {
   };
 
   return (
-    <div className="flex h-max w-96 flex-col gap-2 rounded-xl bg-panel p-3">
+    <div className="flex h-max max-h-[90dvh] w-[calc(100vw-2rem)] max-w-96 flex-col gap-2 overflow-y-auto rounded-xl bg-panel p-3">
       <header className="flex items-center justify-between">
         {cancel.isPending ||
         report.isPending ||

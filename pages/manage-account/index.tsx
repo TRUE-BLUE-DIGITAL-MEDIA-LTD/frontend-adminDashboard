@@ -1,4 +1,4 @@
-import { Pagination } from "@mui/material";
+import { Pagination } from "../../components/ui/pagination";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { GetServerSideProps, GetServerSidePropsContext } from "next";
 import Image from "next/image";
@@ -15,7 +15,7 @@ import {
   FiSmartphone,
   FiTrash2,
 } from "react-icons/fi";
-import Swal from "sweetalert2";
+import Swal from "../../components/ui/swal";
 import AnnoucementTable from "../../components/Annoucement/AnnoucementTable";
 import AssignPartner from "../../components/forms/accounts/assignPartner";
 import CreateAccount from "../../components/forms/accounts/createAccount";
@@ -32,18 +32,6 @@ import {
 } from "../../services/admin/account";
 import { GetUser, SignInAsAnoterUserService } from "../../services/admin/user";
 import PartnerTable from "../../components/forms/partners/PartnerTable";
-
-const paginationSx = {
-  "& .MuiPaginationItem-root": { color: "rgb(var(--fg))" },
-  "& .MuiPaginationItem-root.Mui-selected": {
-    backgroundColor: "#00ABE4",
-    color: "#ffffff",
-  },
-  "& .MuiPaginationItem-root:hover": {
-    backgroundColor: "var(--hover)",
-  },
-  "& .MuiPaginationItem-icon": { color: "rgb(var(--fg))" },
-};
 
 function Index({ user }: { user: User }) {
   const router = useRouter();
@@ -81,11 +69,11 @@ function Index({ user }: { user: User }) {
     const replacedText = email.replace(/ /g, "_");
     let content = document.createElement("div");
     content.innerHTML =
-      "<div>Please type this</div> <strong>" +
-      replacedText +
-      "</strong> <div>to confirm suspending</div>";
+      "<div>Please type this</div> <strong></strong> <div>to confirm suspending</div>";
+    content.querySelector("strong")!.textContent = replacedText;
     const { value } = await Swal.fire({
       title: "Suspend Account",
+      icon: "warning",
       input: "text",
       footer:
         "Please keep it mind if you suspend this account, it can not be reverted!",
@@ -263,7 +251,7 @@ function Index({ user }: { user: User }) {
         />
       )}
 
-      <main className="flex min-h-screen w-full flex-col items-center bg-surface p-5 font-Poppins text-fg">
+      <main className="flex min-h-screen w-full flex-col items-center bg-surface p-3 font-Poppins sm:p-5 text-fg">
         {user.role === "admin" && (
           <section className="w-full max-w-7xl overflow-hidden rounded-2xl border border-line bg-panel text-fg">
             {/* Toolbar */}
@@ -287,7 +275,7 @@ function Index({ user }: { user: User }) {
                       setView("active");
                       setPage(1);
                     }}
-                    className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+                    className={`min-h-10 rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
                       view === "active"
                         ? "bg-main-color/20 text-main-color"
                         : "text-fg-muted hover:text-fg"
@@ -300,7 +288,7 @@ function Index({ user }: { user: User }) {
                       setView("suspended");
                       setPage(1);
                     }}
-                    className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+                    className={`min-h-10 rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
                       view === "suspended"
                         ? "bg-rose-500/20 text-rose-300"
                         : "text-fg-muted hover:text-fg"
@@ -314,7 +302,7 @@ function Index({ user }: { user: User }) {
                     document.body.style.overflow = "hidden";
                     setTriggerCreateAccount(() => true);
                   }}
-                  className="inline-flex items-center gap-2 rounded-full border border-fg bg-fg px-4 py-2 text-sm font-semibold text-surface transition hover:border-main-color hover:bg-main-color hover:text-white active:scale-95"
+                  className="inline-flex items-center min-h-10 gap-2 rounded-full border border-fg bg-fg px-4 py-2 text-sm font-semibold text-surface transition hover:border-main-color hover:bg-main-color hover:text-white active:scale-95"
                 >
                   <FiPlusCircle />
                   Create User
@@ -323,7 +311,7 @@ function Index({ user }: { user: User }) {
             </header>
 
             <div className="max-h-[28rem] overflow-auto">
-              <table className="w-full min-w-[720px] table-fixed text-left text-sm">
+              <table className="w-full min-w-[840px] table-fixed text-left text-sm">
                 <thead className="sticky top-0 z-20 border-b border-line bg-panel/95 backdrop-blur">
                   <tr className="text-[11px] font-semibold uppercase tracking-wider text-fg-subtle">
                     <th className="px-5 py-3 font-semibold">User</th>
@@ -332,7 +320,7 @@ function Index({ user }: { user: User }) {
                       Created
                     </th>
                     <th className="px-3 py-3 font-semibold">Partner</th>
-                    <th className="w-44 px-5 py-3 text-right font-semibold">
+                    <th className="w-72 px-5 py-3 text-right font-semibold">
                       Actions
                     </th>
                   </tr>
@@ -422,7 +410,7 @@ function Index({ user }: { user: User }) {
                                   setSelectAccount(() => account);
                                   document.body.style.overflow = "hidden";
                                 }}
-                                className={`inline-flex max-w-[10rem] items-center gap-1.5 truncate rounded-full border px-2.5 py-1 text-[11px] font-medium transition ${
+                                className={`inline-flex min-h-10 max-w-[10rem] items-center gap-1.5 truncate rounded-full border px-2.5 py-1 text-[11px] font-medium transition ${
                                   account.partner
                                     ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20"
                                     : "border-line bg-panel-raised text-fg-muted hover:bg-hover"
@@ -450,7 +438,7 @@ function Index({ user }: { user: User }) {
                                     setSelectAccount(() => account);
                                     document.body.style.overflow = "hidden";
                                   }}
-                                  className="rounded-lg p-2 text-[#62C7D8] transition hover:bg-main-color/10 hover:text-main-color"
+                                  className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-[#62C7D8] transition hover:bg-main-color/10 hover:text-main-color"
                                 >
                                   <FaMoneyBillTrendUp className="text-base" />
                                 </button>
@@ -461,7 +449,7 @@ function Index({ user }: { user: User }) {
                                       email: account.email,
                                     })
                                   }
-                                  className="rounded-lg p-2 text-indigo-300 transition hover:bg-indigo-500/10"
+                                  className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-indigo-300 transition hover:bg-indigo-500/10"
                                 >
                                   <FiLogIn className="text-base" />
                                 </button>
@@ -472,7 +460,7 @@ function Index({ user }: { user: User }) {
                                     setTriggerResetPassword(() => true);
                                     document.body.style.overflow = "hidden";
                                   }}
-                                  className="rounded-lg p-2 text-amber-300 transition hover:bg-amber-500/10"
+                                  className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-amber-300 transition hover:bg-amber-500/10"
                                 >
                                   <FiKey className="text-base" />
                                 </button>
@@ -489,7 +477,7 @@ function Index({ user }: { user: User }) {
                                       email: account.email,
                                     })
                                   }
-                                  className="rounded-lg p-2 text-amber-300 transition hover:bg-amber-500/10 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent"
+                                  className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-amber-300 transition hover:bg-amber-500/10 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent"
                                 >
                                   <FiSmartphone className="text-base" />
                                 </button>
@@ -500,7 +488,7 @@ function Index({ user }: { user: User }) {
                                     setTriggerEditAccount(() => true);
                                     document.body.style.overflow = "hidden";
                                   }}
-                                  className="rounded-lg p-2 text-main-color transition hover:bg-main-color/10 hover:text-fg"
+                                  className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-main-color transition hover:bg-main-color/10 hover:text-fg"
                                 >
                                   <FiEdit className="text-base" />
                                 </button>
@@ -513,7 +501,7 @@ function Index({ user }: { user: User }) {
                                         email: account.email,
                                       })
                                     }
-                                    className="rounded-lg p-2 text-rose-400 transition hover:bg-rose-500/10 hover:text-rose-300"
+                                    className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-rose-400 transition hover:bg-rose-500/10 hover:text-rose-300"
                                   >
                                     <FiTrash2 className="text-base" />
                                   </button>
@@ -526,7 +514,7 @@ function Index({ user }: { user: User }) {
                                         email: account.email,
                                       })
                                     }
-                                    className="rounded-lg p-2 text-emerald-400 transition hover:bg-emerald-500/10"
+                                    className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-emerald-400 transition hover:bg-emerald-500/10"
                                   >
                                     <FiRotateCcw className="text-base" />
                                   </button>
@@ -540,12 +528,11 @@ function Index({ user }: { user: User }) {
               </table>
             </div>
             <div className="flex justify-center border-t border-line px-5 py-4">
-              <div className="rounded-full border border-line-strong bg-panel-raised px-3 py-2">
+              <div className="max-w-full rounded-3xl border border-line-strong bg-panel-raised px-1 py-1 sm:rounded-full sm:px-3 sm:py-2">
                 <Pagination
                   onChange={(e, page) => setPage(page)}
                   count={accounts?.data?.totalPages}
                   color="primary"
-                  sx={paginationSx}
                 />
               </div>
             </div>

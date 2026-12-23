@@ -1,6 +1,6 @@
 import { UseQueryResult } from "@tanstack/react-query";
-import { Calendar } from "primereact/calendar";
-import { Nullable } from "primereact/ts-helpers";
+import { Calendar } from "../../ui/calendar";
+import { Nullable } from "../../ui/types";
 import React, { useState } from "react";
 import { Button, Form, Label, TextField } from "react-aria-components";
 import {
@@ -8,7 +8,7 @@ import {
   ResponseGetAllPayslipByMonthsService,
 } from "../../../services/admin/payslip";
 import { ErrorMessages } from "../../../models";
-import Swal from "sweetalert2";
+import Swal from "../../ui/swal";
 type DuplicatePayslipProps = {
   setTriggerDuplicatePayslip: React.Dispatch<React.SetStateAction<boolean>>;
   currentRecordDate: Date;
@@ -59,10 +59,10 @@ function DuplicatePayslip({
     }
   };
   return (
-    <div className=" fixed bottom-0 left-0 right-0 top-0 z-50 flex h-screen w-screen items-center justify-center">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <Form
         onSubmit={handleDulicatePayslip}
-        className="mt-5 flex  w-96 flex-col  items-center gap-5 rounded-lg bg-panel-raised p-5 ring-1 ring-line-strong"
+        className="flex max-h-[90dvh] w-full max-w-sm flex-col overflow-y-auto items-center gap-5 rounded-lg bg-panel-raised p-5 ring-1 ring-line-strong"
       >
         <TextField className="flex flex-col items-start justify-center gap-2">
           <Label className="">
@@ -94,7 +94,7 @@ hover:bg-blue-600 active:scale-105 active:ring-2"
       </Form>
       <footer
         onClick={() => setTriggerDuplicatePayslip(() => false)}
-        className="fixed bottom-0 left-0 right-0 top-0 -z-10  h-screen w-screen bg-scrim backdrop-blur-sm "
+        className="fixed bottom-0 left-0 right-0 top-0 -z-10  bg-scrim backdrop-blur-sm "
       ></footer>
     </div>
   );

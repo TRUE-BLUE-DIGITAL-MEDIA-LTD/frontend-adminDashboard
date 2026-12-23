@@ -1,15 +1,12 @@
 import "../styles/globals.css";
-import "primereact/resources/themes/bootstrap4-light-blue/theme.css";
 import "grapesjs/dist/css/grapes.min.css";
 import "@/editor/styles/editor-ui.css";
 import type { AppProps } from "next/app";
 import { PagesProgressBar as ProgressBar } from "next-nprogress-bar";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
-import { ThemeProvider as MuiThemeProvider } from "@mui/material/styles";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { useTheme } from "../hooks/useTheme";
-import { buildMuiTheme } from "../utils/muiTheme";
 
 export default function App({ Component, pageProps }: AppProps) {
   const [queryClient] = useState(
@@ -24,8 +21,7 @@ export default function App({ Component, pageProps }: AppProps) {
         },
       }),
   );
-  const { resolved } = useTheme();
-  const muiTheme = useMemo(() => buildMuiTheme(resolved), [resolved]);
+  useTheme(); // keeps the page in step with the theme pref and the OS
   return (
     <QueryClientProvider client={queryClient}>
       <ProgressBar
@@ -35,10 +31,7 @@ export default function App({ Component, pageProps }: AppProps) {
         shallowRouting
       />
 
-      {/* MUI palette follows the dashboard theme (utils/muiTheme.ts) */}
-      <MuiThemeProvider theme={muiTheme}>
-        <Component {...pageProps} />
-      </MuiThemeProvider>
+      <Component {...pageProps} />
       <ReactQueryDevtools />
     </QueryClientProvider>
   );

@@ -126,7 +126,7 @@ function TbodyForAdmin({
                 }),
               );
             }}
-            className="grid cursor-pointer grid-cols-3 p-2 hover:bg-hover"
+            className="grid min-h-10 cursor-pointer grid-cols-3 items-center p-2 hover:bg-hover"
           >
             <div
               className={`flex items-center justify-center ${
@@ -152,7 +152,14 @@ function TbodyForAdmin({
         className={`sticky left-0 max-w-40 truncate px-2 text-left text-xs md:w-max md:max-w-max ${bgClass}`}
       >
         <div
-          className={`${isGrandchild ? "pl-8" : isGroupedChild ? "pl-4" : ""}`}
+          className={`max-w-[8rem] truncate md:max-w-none ${isGrandchild ? "pl-8" : isGroupedChild ? "pl-4" : ""}`}
+          title={
+            partner
+              ? item.columns[0]?.label
+              : isGrandchild
+                ? item.columns[2]?.label
+                : (item.columns[1] ?? item.columns[0])?.label
+          }
         >
           {partner
             ? item.columns[0]?.label

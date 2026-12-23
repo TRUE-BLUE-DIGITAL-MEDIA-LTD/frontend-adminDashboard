@@ -70,6 +70,14 @@ describe("TextField", () => {
     expect(q("button").textContent).toBe("show");
   });
 
+  it("shades only the box of a disabled field, not its label", () => {
+    render(h(TextField, { label: "Site ID", disabled: true }));
+    expect(q("input").parentElement!.className).toContain("bg-panel-raised");
+    expect(q("label").parentElement!.className).not.toContain("bg-");
+    render(h(TextField, { label: "Site ID" }));
+    expect(q("input").parentElement!.className).not.toContain("bg-panel-raised");
+  });
+
   it("supports multiline", () => {
     render(h(TextField, { multiline: true, rows: 5 }));
     expect(q<HTMLTextAreaElement>("textarea").rows).toBe(5);

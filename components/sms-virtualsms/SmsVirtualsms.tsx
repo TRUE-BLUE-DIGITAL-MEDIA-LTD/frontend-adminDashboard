@@ -1,5 +1,5 @@
 import React from "react";
-import Swal from "sweetalert2";
+import Swal from "../ui/swal";
 import { RiErrorWarningLine } from "react-icons/ri";
 import { ErrorMessages, Partner, User } from "../../models";
 import {
@@ -93,7 +93,7 @@ function SmsVirtualsms({ user }: Props) {
 
   return (
     <>
-      <header className="mt-10 flex w-full flex-col items-center justify-center border-b pb-5">
+      <header className="mt-10 flex w-full flex-col items-center justify-center border-b px-4 pb-5 text-center">
         {canManageAccounts && (
           <div className="flex w-full flex-col items-center gap-3">
             <ul className="flex w-full flex-wrap items-center justify-center gap-3">
@@ -104,13 +104,13 @@ function SmsVirtualsms({ user }: Props) {
             <SmsVirtualsmsAccountForm />
           </div>
         )}
-        <h1 className="text-4xl font-semibold text-fg">Oxy Virtual</h1>
+        <h1 className="text-3xl font-semibold text-fg sm:text-4xl">Oxy Virtual</h1>
         <span className="text-sm text-fg-muted">
           Oxy V provides short-term temp phone numbers from many countries for
           receiving verification SMS.
         </span>
         {(user.role === "admin" || user.role === "manager") && (
-          <h1 className="mt-5 flex items-center justify-center gap-2 text-3xl">
+          <h1 className="mt-5 flex flex-wrap items-center justify-center gap-2 text-2xl sm:text-3xl">
             Balance :{" "}
             <div className="rounded-sm bg-gradient-to-r from-gray-600 to-gray-800 px-2 text-white">
               {activeNumbers.data?.balance.toLocaleString()}$
@@ -119,10 +119,10 @@ function SmsVirtualsms({ user }: Props) {
         )}
       </header>
       <main className="mt-5 flex w-full flex-col items-center gap-5 pb-20">
-        <section className="flex w-10/12 flex-col items-start justify-start gap-5">
+        <section className="flex w-full flex-col items-start justify-start gap-5 px-4 sm:w-10/12 sm:px-0">
           <h1 className="text-lg font-semibold">My numbers</h1>
           {(!activeNumbers.data || activeNumbers.data.data.length === 0) && (
-            <div className="flex w-96 flex-col items-center justify-center gap-5 rounded-md bg-panel p-5 ring-1 ring-line-strong drop-shadow-xl">
+            <div className="flex w-full max-w-96 flex-col items-center justify-center gap-5 rounded-md bg-panel p-5 text-center ring-1 ring-line-strong drop-shadow-xl">
               <RiErrorWarningLine className="text-5xl" />
               <h3 className="text-xl">No operations.</h3>
               <span className="text-sm">

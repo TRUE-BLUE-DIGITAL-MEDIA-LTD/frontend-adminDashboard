@@ -51,7 +51,7 @@ function Index({ user }: { user: User }) {
                     href={site.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-sm text-fg-subtle transition hover:text-main-color"
+                    className="inline-flex min-h-10 max-w-full items-center gap-1 break-all text-sm text-fg-subtle transition hover:text-main-color"
                   >
                     {site.url.replace(/^https?:\/\//, "")}
                     <FiExternalLink size={13} />
@@ -59,7 +59,7 @@ function Index({ user }: { user: User }) {
                 </div>
                 <Link
                   href={`/site-content/${site.key}`}
-                  className="inline-flex items-center justify-center gap-2 self-start rounded-full border border-fg bg-fg px-4 py-2 text-sm font-semibold text-surface transition hover:border-main-color hover:bg-main-color hover:text-white active:scale-95 sm:self-auto"
+                  className="inline-flex min-h-10 items-center justify-center gap-2 self-start rounded-full border border-fg bg-fg px-4 py-2 text-sm font-semibold text-surface transition hover:border-main-color hover:bg-main-color hover:text-white active:scale-95 sm:self-auto"
                 >
                   <FiEdit3 className="text-base" />
                   Edit content

@@ -216,7 +216,7 @@ export default function AddLeaveDrawer({ staff, locations, onClose }: Props) {
 
   return (
     <PopupLayout title="Add leave" maxWidthClassName="max-w-4xl" onClose={onClose}>
-      <form onSubmit={onSubmit} noValidate className="grid gap-5 md:grid-cols-[1fr_16rem]">
+      <form onSubmit={onSubmit} noValidate className="grid grid-cols-1 gap-5 md:grid-cols-[1fr_16rem]">
         <div className="flex min-w-0 flex-col gap-5">
           <div className="flex flex-col gap-1.5">
             <span className={labelClass}>Employees</span>
@@ -226,7 +226,7 @@ export default function AddLeaveDrawer({ staff, locations, onClose }: Props) {
                 return (
                   <label
                     key={s.id}
-                    className={`inline-flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-1.5 text-sm ${
+                    className={`inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border px-3 py-1.5 text-sm ${
                       on ? "border-main-color bg-main-color/10 text-fg" : "border-line text-fg-muted hover:bg-hover"
                     }`}
                   >
@@ -344,7 +344,7 @@ export default function AddLeaveDrawer({ staff, locations, onClose }: Props) {
                   Only the first {PREVIEW_MAX} of {selectedCount} selected were checked. Shifts can only be kept.
                 </p>
               )}
-              <label className="inline-flex cursor-pointer items-center gap-2 text-fg">
+              <label className="inline-flex min-h-10 cursor-pointer items-center gap-2 text-fg">
                 <input
                   id="leave-ack"
                   type="checkbox"

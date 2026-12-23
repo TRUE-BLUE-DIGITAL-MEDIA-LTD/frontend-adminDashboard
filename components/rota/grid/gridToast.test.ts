@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const fire = vi.fn();
-vi.mock("sweetalert2", () => ({ default: { fire: (...a: unknown[]) => fire(...a) } }));
+vi.mock("../../ui/swal", () => ({ default: { fire: (...a: unknown[]) => fire(...a) } }));
 
 import { toastError, toastSuccess } from "./gridToast";
 

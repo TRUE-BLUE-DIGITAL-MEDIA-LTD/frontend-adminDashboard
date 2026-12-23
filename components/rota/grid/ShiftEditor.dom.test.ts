@@ -21,7 +21,7 @@ vi.mock("../../../react-query/rota", () => ({
   useUpdateRotaShift: () => ({ mutateAsync: mocks.update, isPending: mocks.pending }),
   useDeleteRotaShift: () => ({ mutateAsync: mocks.del, isPending: mocks.pending }),
 }));
-vi.mock("sweetalert2", () => ({ default: { fire: mocks.fire } }));
+vi.mock("../../ui/swal", () => ({ default: { fire: mocks.fire } }));
 
 import ShiftEditor from "./ShiftEditor";
 

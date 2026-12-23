@@ -1,4 +1,5 @@
-import { Skeleton, TextField } from "@mui/material";
+import { Skeleton } from "../ui/skeleton";
+import { TextField } from "../ui/textField";
 import { UseQueryResult } from "@tanstack/react-query";
 import React from "react";
 import { MdSettings } from "react-icons/md";
@@ -23,7 +24,7 @@ function DomainSettingsSection({
   canEnableMail,
 }: DomainSettingsSectionProps) {
   return (
-    <section className="rounded-xl border bg-panel p-6 shadow-sm">
+    <section className="rounded-xl border bg-panel p-4 shadow-sm sm:p-6">
       <h2 className="mb-6 flex items-center gap-2 border-b pb-3 text-xl font-semibold text-fg">
         <MdSettings className="text-blue-600" /> Domain Settings
       </h2>
@@ -47,35 +48,35 @@ function DomainSettingsSection({
           <TextField
             disabled
             value={getDomain.data?.domain.sitemap_status || ""}
-            className="w-full bg-panel-raised"
+            className="w-full"
             label="Google Site Status"
             variant="outlined"
           />
           <TextField
             disabled
             value={getDomain.data?.domain.google_domain_id || ""}
-            className="w-full bg-panel-raised"
+            className="w-full"
             label="Google ID Verify"
             variant="outlined"
           />
           <TextField
             disabled
             value={getDomain.data?.domain.netlify_dns_zoneId || ""}
-            className="w-full bg-panel-raised"
+            className="w-full"
             label="Netlify DNSZone ID"
             variant="outlined"
           />
           <TextField
             disabled
             value={getDomain.data?.domain.netlify_siteId || ""}
-            className="w-full bg-panel-raised"
+            className="w-full"
             label="Netlify Site ID"
             variant="outlined"
           />
           <TextField
             disabled
             value={getDomain.data?.domain.dns_servers?.join(" - ") || ""}
-            className="w-full bg-panel-raised"
+            className="w-full"
             label="Netlify DNS Server"
             variant="outlined"
           />
@@ -97,8 +98,8 @@ function DomainSettingsSection({
             />
           </div>
 
-          <div className="flex items-center justify-between rounded-lg border bg-panel-raised p-4 md:col-span-2">
-            <div>
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-panel-raised p-4 md:col-span-2">
+            <div className="min-w-0">
               <p className="font-medium text-fg">Inbound Mail</p>
               <p className="text-sm text-fg-muted">
                 {getDomain.data?.domain.mailEnabled
@@ -113,7 +114,7 @@ function DomainSettingsSection({
             ) : canEnableMail ? (
               <button
                 onClick={onEnableMail}
-                className="rounded-lg bg-blue-500/10 px-4 py-2 text-sm font-medium text-blue-700 dark:text-blue-400 transition hover:bg-blue-500/15 active:scale-95"
+                className="min-h-10 rounded-lg bg-blue-500/10 px-4 py-2 text-sm font-medium text-blue-700 dark:text-blue-400 transition hover:bg-blue-500/15 active:scale-95"
               >
                 Enable mail
               </button>

@@ -101,7 +101,7 @@ function DashboardNavbar({
               return !prev;
             });
           }}
-          className="flex items-center justify-center text-3xl text-fg transition hover:text-main-color md:text-4xl"
+          className="flex h-10 w-10 shrink-0 items-center justify-center text-3xl text-fg transition hover:text-main-color md:text-4xl"
         >
           <IoMenu invaild-click-outside="true" />
         </button>
@@ -144,7 +144,7 @@ function DashboardNavbar({
                     alt="user image picture"
                   />
                 </span>
-                <span className="hidden text-fg md:block">
+                <span className="hidden max-w-[14rem] truncate text-fg md:block">
                   {user?.data?.name}
                 </span>
                 <span className="text-fg">
@@ -195,7 +195,7 @@ function DashboardNavbar({
                   value={timezone}
                   onChange={(e) => setTimezone(e.target.value)}
                   onClick={(e) => e.stopPropagation()}
-                  className="h-9 w-full rounded-lg border border-line-strong bg-surface px-2.5 text-xs text-fg focus:border-main-color focus:outline-none focus:ring-1 focus:ring-main-color"
+                  className="h-10 w-full rounded-lg border border-line-strong bg-surface px-2.5 text-xs text-fg focus:border-main-color focus:outline-none focus:ring-1 focus:ring-main-color"
                 >
                   {timezones.map((tz) => (
                     <option key={tz} value={tz} className="bg-surface text-fg">
@@ -218,21 +218,21 @@ function DashboardNavbar({
                 {user.data?.role !== "staff" && (
                   <Link
                     href={"/account-history"}
-                    className="w-full rounded-lg px-2.5 py-2 capitalize transition hover:bg-hover hover:text-main-color"
+                    className="flex min-h-10 w-full items-center rounded-lg px-2.5 py-2 capitalize transition hover:bg-hover hover:text-main-color"
                   >
                     Account history
                   </Link>
                 )}
                 <Link
                   href={"/account-setting"}
-                  className="w-full rounded-lg px-2.5 py-2 capitalize transition hover:bg-hover hover:text-main-color"
+                  className="flex min-h-10 w-full items-center rounded-lg px-2.5 py-2 capitalize transition hover:bg-hover hover:text-main-color"
                 >
                   Account settings
                 </Link>
                 {user.data?.role !== "staff" && (
                   <Link
                     href={"/account/devices"}
-                    className="w-full rounded-lg px-2.5 py-2 transition hover:bg-hover hover:text-main-color"
+                    className="flex min-h-10 w-full items-center rounded-lg px-2.5 py-2 transition hover:bg-hover hover:text-main-color"
                   >
                     Trusted Devices
                   </Link>
@@ -242,7 +242,7 @@ function DashboardNavbar({
                     type="button"
                     onClick={contactDeveloper}
                     disabled={chatState === "opening"}
-                    className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left transition hover:bg-hover hover:text-main-color disabled:opacity-60"
+                    className="flex min-h-10 w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left transition hover:bg-hover hover:text-main-color disabled:opacity-60"
                   >
                     <BsChatDots className="shrink-0" aria-hidden />
                     {chatState === "opening"
@@ -260,7 +260,7 @@ function DashboardNavbar({
                   <button
                     type="button"
                     onClick={signOut}
-                    className="w-full rounded-lg px-2.5 py-2 text-left transition hover:bg-hover hover:text-main-color"
+                    className="min-h-10 w-full rounded-lg px-2.5 py-2 text-left transition hover:bg-hover hover:text-main-color"
                   >
                     Sign Out
                   </button>

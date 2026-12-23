@@ -1,5 +1,5 @@
 import { Fragment, useMemo } from "react";
-import Swal from "sweetalert2";
+import Swal from "../../ui/swal";
 import type {
   ReducedStaffListItem,
   RotaJobRole,

@@ -102,7 +102,7 @@ function RoutesSection({
   return (
     <section
       data-testid="routes-section"
-      className="rounded-xl border bg-panel p-6 shadow-sm"
+      className="rounded-xl border bg-panel p-4 shadow-sm sm:p-6"
     >
       <div className="flex flex-wrap items-center justify-between gap-3 border-b pb-3">
         <h2 className="flex items-center gap-2 text-xl font-semibold text-fg">
@@ -117,7 +117,7 @@ function RoutesSection({
         <button
           type="button"
           onClick={() => openDialog({ kind: "add-route" })}
-          className="flex items-center gap-1 rounded-full border border-fg bg-fg px-3.5 py-1.5 text-sm font-medium text-surface transition hover:border-main-color hover:bg-main-color hover:text-white active:scale-95"
+          className="flex min-h-10 items-center gap-1 rounded-full border border-fg bg-fg px-3.5 py-1.5 text-sm font-medium text-surface transition hover:border-main-color hover:bg-main-color hover:text-white active:scale-95"
         >
           <MdAdd /> Add route
         </button>
@@ -143,7 +143,7 @@ function RoutesSection({
           onChange={(e) =>
             onUnmatchedPathModeChange(toUnmatchedPathMode(e.target.value))
           }
-          className="rounded-lg border border-line-strong bg-surface px-3 py-2 text-sm text-fg outline-none focus:border-main-color"
+          className="min-h-10 max-w-full rounded-lg border border-line-strong bg-surface px-3 py-2 text-sm text-fg outline-none focus:border-main-color"
         >
           {UNMATCHED_PATH_OPTIONS.map((option) => (
             <option key={option.value} value={option.value}>

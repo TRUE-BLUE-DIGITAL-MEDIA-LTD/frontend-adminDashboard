@@ -5,7 +5,7 @@ import Link from "next/link";
 import { parseCookies } from "nookies";
 import { useEffect, useState } from "react";
 import { FiClock, FiExternalLink, FiSave } from "react-icons/fi";
-import Swal from "sweetalert2";
+import Swal from "../../components/ui/swal";
 import ContentField from "../../components/site-content/ContentFields";
 import {
   Path,
@@ -156,7 +156,7 @@ function SiteContentEditor({ user, siteKey }: { user: User; siteKey: string }) {
     <DashboardLayout user={user}>
       <main className="flex min-h-screen w-full flex-col items-center bg-surface p-3 font-Poppins text-fg sm:p-5">
         <section className="w-full max-w-5xl rounded-2xl border border-line bg-panel text-fg">
-          <header className="sticky top-14 z-20 flex md:top-16 flex-col gap-4 rounded-t-2xl border-b border-line bg-panel px-4 py-4 sm:px-5 md:flex-row md:items-end md:justify-between">
+          <header className="z-20 flex md:sticky md:top-16 flex-col gap-4 rounded-t-2xl border-b border-line bg-panel px-4 py-4 sm:px-5 md:flex-row md:items-end md:justify-between">
             <div className="flex min-w-0 flex-col gap-1">
               <Link
                 href="/site-content"
@@ -164,13 +164,13 @@ function SiteContentEditor({ user, siteKey }: { user: User; siteKey: string }) {
               >
                 ← Site Content
               </Link>
-              <h1 className="text-2xl font-semibold tracking-tight text-fg">{site?.label ?? siteKey}</h1>
+              <h1 className="break-words text-2xl font-semibold tracking-tight text-fg">{site?.label ?? siteKey}</h1>
               {site && (
                 <a
                   href={site.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-sm text-fg-subtle transition hover:text-main-color"
+                  className="inline-flex min-h-10 max-w-full items-center gap-1 break-all text-sm text-fg-subtle md:min-h-0 transition hover:text-main-color"
                 >
                   {site.url.replace(/^https?:\/\//, "")}
                   <FiExternalLink size={13} />
@@ -199,7 +199,7 @@ function SiteContentEditor({ user, siteKey }: { user: User; siteKey: string }) {
                   type="button"
                   disabled={busy}
                   onClick={() => saved && setContent(saved.content)}
-                  className="rounded-full border border-line px-4 py-2 text-sm font-semibold text-fg-muted transition hover:border-rose-400 hover:text-rose-400 disabled:opacity-50"
+                  className="min-h-10 rounded-full border border-line px-4 py-2 text-sm font-semibold text-fg-muted transition hover:border-rose-400 hover:text-rose-400 disabled:opacity-50"
                 >
                   Discard changes
                 </button>
@@ -209,7 +209,7 @@ function SiteContentEditor({ user, siteKey }: { user: User; siteKey: string }) {
                 disabled={!content}
                 onClick={() => setHistoryOpen((open) => !open)}
                 aria-expanded={historyOpen}
-                className="inline-flex items-center justify-center gap-2 rounded-full border border-line px-4 py-2 text-sm font-semibold text-fg transition hover:border-main-color hover:text-main-color disabled:opacity-50"
+                className="inline-flex min-h-10 items-center justify-center gap-2 rounded-full border border-line px-4 py-2 text-sm font-semibold text-fg transition hover:border-main-color hover:text-main-color disabled:opacity-50"
               >
                 <FiClock className="text-base" />
                 History
@@ -218,7 +218,7 @@ function SiteContentEditor({ user, siteKey }: { user: User; siteKey: string }) {
                 type="button"
                 disabled={!dirty || busy}
                 onClick={() => save.mutate()}
-                className="inline-flex items-center justify-center gap-2 rounded-full border border-fg bg-fg px-4 py-2 text-sm font-semibold text-surface transition hover:border-main-color hover:bg-main-color hover:text-white active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex min-h-10 items-center justify-center gap-2 rounded-full border border-fg bg-fg px-4 py-2 text-sm font-semibold text-surface transition hover:border-main-color hover:bg-main-color hover:text-white active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <FiSave className="text-base" />
                 {save.isPending ? "Saving…" : "Save and publish"}
@@ -250,7 +250,7 @@ function SiteContentEditor({ user, siteKey }: { user: User; siteKey: string }) {
                         type="button"
                         disabled={busy}
                         onClick={() => confirmRestore(version)}
-                        className="rounded-full border border-line px-3 py-1 text-xs font-semibold text-fg transition hover:border-main-color hover:text-main-color disabled:opacity-50"
+                        className="min-h-10 shrink-0 rounded-full border border-line px-3 py-1 text-xs font-semibold text-fg transition hover:border-main-color hover:text-main-color disabled:opacity-50"
                       >
                         Restore
                       </button>
@@ -277,7 +277,7 @@ function SiteContentEditor({ user, siteKey }: { user: User; siteKey: string }) {
                     type="button"
                     aria-current={tab === key ? "page" : undefined}
                     onClick={() => setTab(key)}
-                    className={`rounded-full border px-4 py-1.5 text-sm font-semibold transition ${
+                    className={`min-h-10 rounded-full border px-4 py-1.5 text-sm font-semibold transition ${
                       tab === key
                         ? "border-main-color bg-main-color text-white"
                         : "border-line text-fg-muted hover:border-main-color hover:text-main-color"

@@ -1,7 +1,7 @@
 import { UseQueryResult } from "@tanstack/react-query";
-import { Dropdown, DropdownChangeEvent } from "primereact/dropdown";
+import { Dropdown, DropdownChangeEvent } from "../ui/dropdown";
 import { useState } from "react";
-import Swal from "sweetalert2";
+import Swal from "../ui/swal";
 import { SmsBulkEmailDomainItem } from "../../models";
 import { useCreateSmsBulkEmail, useGetSmsBulkEmailDomains } from "../../react-query";
 import { ResponseGetSmsBulkEmailService } from "../../services/sms-bulk-email";
@@ -22,7 +22,7 @@ function SelectEmailDomain({ activeEmails }: Props) {
   const domains = useGetSmsBulkEmailDomains({ site });
 
   const domainTemplate = (option: SmsBulkEmailDomainItem) => (
-    <div className="flex w-96 items-center justify-between gap-2">
+    <div className="flex w-full items-center justify-between gap-2">
       <span>
         {option.name} <span className="text-xs text-fg-subtle">{option.count} in stock</span>
       </span>
@@ -45,8 +45,8 @@ function SelectEmailDomain({ activeEmails }: Props) {
   };
 
   return (
-    <div className="flex flex-col gap-2 rounded-lg border bg-panel-raised p-5 font-Poppins">
-      <div className="flex w-96 gap-2">
+    <div className="flex w-11/12 max-w-[26.625rem] flex-col gap-2 rounded-lg border bg-panel-raised p-4 font-Poppins sm:p-5">
+      <div className="flex w-full gap-2">
         <input
           value={siteInput}
           onChange={(e) => setSiteInput(e.target.value)}
@@ -80,16 +80,16 @@ function SelectEmailDomain({ activeEmails }: Props) {
         optionLabel="name"
         dataKey="name"
         placeholder={site ? "Select an email domain" : "Enter a site first"}
-        className="w-96 border"
+        className="w-full border"
         itemTemplate={domainTemplate}
       />
-      <div className="flex h-6 w-96 items-center justify-end text-sm text-fg-muted">
+      <div className="flex h-6 w-full items-center justify-end text-sm text-fg-muted">
         {domain ? `Price: $${domain.price.toFixed(2)}` : ""}
       </div>
       <button
         onClick={handleBuy}
         disabled={!site || !domain || loading}
-        className="h-10 w-96 rounded-md bg-gradient-to-r from-neutral-300 to-stone-400 text-white transition hover:from-neutral-400 hover:to-stone-600 active:scale-105 disabled:opacity-50"
+        className="h-10 w-full rounded-md bg-gradient-to-r from-neutral-300 to-stone-400 text-white transition hover:from-neutral-400 hover:to-stone-600 active:scale-105 disabled:opacity-50"
       >
         {loading ? "Loading.." : "BUY"}
       </button>

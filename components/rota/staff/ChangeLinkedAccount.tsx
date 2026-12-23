@@ -1,5 +1,5 @@
 import { useState } from "react";
-import Swal from "sweetalert2";
+import Swal from "../../ui/swal";
 import type { StaffListItem } from "../../../models";
 import { useRelinkRotaStaffUser } from "../../../react-query/rota";
 import { fieldClass, ghostBtn, showRotaError, showRotaSuccess } from "./notify";
@@ -40,7 +40,7 @@ export default function ChangeLinkedAccount({ item, onDone }: Props) {
     return (
       <button
         type="button"
-        className="self-start text-xs font-medium text-main-color hover:underline"
+        className="min-h-10 self-start text-xs font-medium text-main-color hover:underline"
         onClick={() => setOpen(true)}
       >
         Change linked account

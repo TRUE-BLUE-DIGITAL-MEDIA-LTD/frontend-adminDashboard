@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { useState } from "react";
-import Swal from "sweetalert2";
+import Swal from "../../components/ui/swal";
 import RotaShell from "../../components/rota/RotaShell";
 import BalanceCard from "../../components/rota/me/BalanceCard";
 import ClockCard from "../../components/rota/me/ClockCard";

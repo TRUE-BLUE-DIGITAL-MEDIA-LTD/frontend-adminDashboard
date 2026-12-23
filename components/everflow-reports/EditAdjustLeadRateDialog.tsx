@@ -1,9 +1,9 @@
 ﻿import React, { useEffect, useState } from "react";
-import { Dropdown } from "primereact/dropdown";
-import { InputNumber } from "primereact/inputnumber";
-import { Calendar } from "primereact/calendar";
+import { Dropdown } from "../ui/dropdown";
+import { InputNumber } from "../ui/inputNumber";
+import { Calendar } from "../ui/calendar";
 import moment from "moment-timezone";
-import Swal from "sweetalert2";
+import Swal from "../ui/swal";
 import { AdjustLeadRate } from "../../services/adjust-lead-rate";
 import { useUpdateAdjustLeadRate } from "../../react-query/adjust-lead-rate";
 import { countries } from "../../data/country";
@@ -244,7 +244,7 @@ function EditAdjustLeadRateDialog({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-full border border-line-strong bg-transparent px-4 py-2 text-sm font-medium text-fg transition hover:bg-hover"
+            className="min-h-10 rounded-full border border-line-strong bg-transparent px-4 py-2 text-sm font-medium text-fg transition hover:bg-hover"
           >
             Cancel
           </button>
@@ -252,7 +252,7 @@ function EditAdjustLeadRateDialog({
             type="button"
             disabled={updateMutation.isPending}
             onClick={handleUpdate}
-            className="rounded-full bg-fg px-5 py-2 text-sm font-semibold text-surface transition hover:bg-main-color hover:text-white disabled:opacity-50"
+            className="min-h-10 rounded-full bg-fg px-5 py-2 text-sm font-semibold text-surface transition hover:bg-main-color hover:text-white disabled:opacity-50"
           >
             {updateMutation.isPending ? "Saving..." : "Save"}
           </button>
@@ -380,7 +380,7 @@ function EditAdjustLeadRateDialog({
                   }
                   showTime
                   hourFormat="24"
-                  className={`flex-1 ${fieldClass}`}
+                  className={`min-w-0 flex-1 ${fieldClass}`}
                   inputClassName="w-full rounded-lg border-0 bg-transparent px-3 py-2.5 text-sm text-fg"
                   panelClassName={panelClass}
                   placeholder="No start date"
@@ -389,7 +389,7 @@ function EditAdjustLeadRateDialog({
                   <button
                     type="button"
                     onClick={() => setStartDate((f) => markDateField(f, null))}
-                    className="rounded-lg px-2 py-2 text-xs text-fg-muted hover:bg-hover hover:text-fg"
+                    className="min-h-10 min-w-10 shrink-0 rounded-lg px-2 py-2 text-xs text-fg-muted hover:bg-hover hover:text-fg"
                     title="Clear (rule starts immediately)"
                   >
                     Clear
@@ -409,7 +409,7 @@ function EditAdjustLeadRateDialog({
                   }
                   showTime
                   hourFormat="24"
-                  className={`flex-1 ${fieldClass}`}
+                  className={`min-w-0 flex-1 ${fieldClass}`}
                   inputClassName="w-full rounded-lg border-0 bg-transparent px-3 py-2.5 text-sm text-fg"
                   panelClassName={panelClass}
                   placeholder="No end date"
@@ -418,7 +418,7 @@ function EditAdjustLeadRateDialog({
                   <button
                     type="button"
                     onClick={() => setEndDate((f) => markDateField(f, null))}
-                    className="rounded-lg px-2 py-2 text-xs text-fg-muted hover:bg-hover hover:text-fg"
+                    className="min-h-10 min-w-10 shrink-0 rounded-lg px-2 py-2 text-xs text-fg-muted hover:bg-hover hover:text-fg"
                     title="Clear (rule never expires)"
                   >
                     Clear

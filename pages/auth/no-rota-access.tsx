@@ -25,11 +25,11 @@ function NoRotaAccess() {
   };
 
   return (
-    <div className="flex h-screen w-screen flex-col items-center justify-between bg-gradient-to-b from-second-color to-supper-main-color text-fg dark:from-panel dark:to-surface">
+    <div className="flex min-h-[100dvh] w-full flex-col items-center justify-between bg-gradient-to-b from-second-color to-supper-main-color text-fg dark:from-panel dark:to-surface">
       <div className="fixed right-4 top-4 z-50">
         <ThemeToggle compact />
       </div>
-      <div className="mt-32 flex w-11/12 max-w-md flex-col items-center justify-center gap-4 text-center">
+      <div className="mt-20 flex sm:mt-32 w-11/12 max-w-md flex-col items-center justify-center gap-4 text-center">
         <div className="relative h-10 w-10 overflow-hidden rounded-full bg-surface">
           <Image
             src="/favicon.ico"
@@ -41,7 +41,7 @@ function NoRotaAccess() {
         <h1 className="font-Poppins text-xl font-semibold md:text-3xl">
           You don&apos;t have rota access
         </h1>
-        <p className="font-Poppins text-base text-icon-color md:text-lg">
+        <p className="break-words font-Poppins text-base text-icon-color [overflow-wrap:anywhere] md:text-lg">
           Your staff record is not active. Ask your manager or an admin to
           restore it.
         </p>

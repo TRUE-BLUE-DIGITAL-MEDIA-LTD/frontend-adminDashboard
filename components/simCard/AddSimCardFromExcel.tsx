@@ -6,7 +6,7 @@ import { FiPlus } from "react-icons/fi";
 import SpinLoading from "../loadings/spinLoading";
 import { useCreateSimCard } from "../../react-query";
 import { ErrorMessages } from "../../models";
-import Swal from "sweetalert2";
+import Swal from "../ui/swal";
 
 type Props = {
   onClose: () => void;
@@ -95,7 +95,7 @@ function AddSimCardFromExcel({ onClose }: Props) {
     });
   };
   return (
-    <div className="h-5/6 overflow-hidden rounded-md bg-panel p-3 font-Poppins xl:w-5/12">
+    <div className="max-h-[90dvh] w-[calc(100vw-2rem)] max-w-3xl overflow-y-auto rounded-md bg-panel p-3 font-Poppins xl:w-[41.666vw]">
       <div className="flex items-center justify-between border-b pb-2">
         <h2 className="text-lg font-bold">Add Sim Card From Excel</h2>
         <button
@@ -103,14 +103,14 @@ function AddSimCardFromExcel({ onClose }: Props) {
             document.body.style.overflow = "auto";
             onClose();
           }}
-          className="flex h-7 w-7 items-center justify-center rounded-md border hover:bg-hover"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border hover:bg-hover"
         >
           <GrFormClose />
         </button>
       </div>
       <div className="mt-5 flex flex-col">
         {simcardData.length > 0 ? (
-          <div ref={tableRef} className="h-96 w-full overflow-auto">
+          <div ref={tableRef} className="h-96 max-h-[50dvh] w-full overflow-auto">
             <table className="w-max min-w-full">
               <thead>
                 <tr className="sticky top-0 h-10 bg-panel-raised">
@@ -141,7 +141,7 @@ function AddSimCardFromExcel({ onClose }: Props) {
             <textarea
               value={textData}
               onChange={(e) => setTextData(e.target.value)}
-              className=" mt-2 h-96 w-full resize-none rounded-md border p-2"
+              className="mt-2 h-96 max-h-[50dvh] w-full resize-none rounded-md border p-2"
               placeholder="Paste your excel data here"
             ></textarea>
             <span className="text-sm text-red-500">
@@ -153,7 +153,7 @@ function AddSimCardFromExcel({ onClose }: Props) {
         )}
       </div>
       {simcardData.length > 0 && (
-        <div className="mt-5 flex w-full  items-center justify-start gap-3 ">
+        <div className="mt-5 flex w-full flex-wrap items-center justify-start gap-3">
           <button
             disabled={loading}
             onClick={async () => {
@@ -261,7 +261,7 @@ const ListPhoneNumber = React.memo(
             <button
               title="Delete Row"
               type="button"
-              className="rounded bg-red-500/15 p-1 text-red-500"
+              className="flex h-10 w-10 items-center justify-center rounded bg-red-500/15 text-red-500"
               onClick={() => {
                 setData((prev) => {
                   return prev.filter((simPrev) => simPrev.id !== data.id);
@@ -275,7 +275,7 @@ const ListPhoneNumber = React.memo(
               <button
                 title="Add Row"
                 type="button"
-                className="rounded bg-green-500/15 p-1 text-green-500"
+                className="flex h-10 w-10 items-center justify-center rounded bg-green-500/15 text-green-500"
                 onClick={() => {
                   setData((prev) => {
                     return [

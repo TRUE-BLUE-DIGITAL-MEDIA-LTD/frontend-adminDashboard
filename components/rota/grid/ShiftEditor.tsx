@@ -2,7 +2,7 @@ import moment from "moment-timezone";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { FiArrowRight, FiClock, FiTrash2 } from "react-icons/fi";
 import { IoClose } from "react-icons/io5";
-import Swal from "sweetalert2";
+import Swal from "../../ui/swal";
 import PopupLayout from "../../../layouts/PopupLayout";
 import type { RotaJobRole, RotaShift } from "../../../models/rota.model";
 import {
@@ -199,7 +199,7 @@ export default function ShiftEditor({ locationId, timezone, person, date, shift,
         role="dialog"
         aria-modal="true"
         aria-labelledby="shift-editor-title"
-        className="flex max-h-[90vh] w-[calc(100vw-2rem)] max-w-md flex-col overflow-hidden rounded-2xl border border-line bg-panel text-fg shadow-2xl"
+        className="flex max-h-[90dvh] w-[calc(100vw-2rem)] max-w-md flex-col overflow-hidden rounded-2xl border border-line bg-panel text-fg shadow-2xl"
       >
         <header className="flex shrink-0 items-center justify-between gap-3 border-b border-line px-5 py-4 sm:px-6">
           <div className="flex min-w-0 items-center gap-3">
@@ -219,7 +219,7 @@ export default function ShiftEditor({ locationId, timezone, person, date, shift,
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1.5 text-fg-muted transition hover:bg-hover hover:text-fg"
+            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-fg-muted transition hover:bg-hover hover:text-fg"
             aria-label="Close"
           >
             <IoClose className="text-xl" />
@@ -297,7 +297,7 @@ export default function ShiftEditor({ locationId, timezone, person, date, shift,
                         setBreakEdited(true);
                         setBreakText(String(m));
                       }}
-                      className={`h-9 rounded-lg border px-2.5 text-xs font-semibold tabular-nums transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-main-color ${
+                      className={`h-10 rounded-lg border px-2.5 text-xs font-semibold tabular-nums transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-main-color ${
                         breakText.trim() === String(m)
                           ? "border-main-color bg-main-color/15 text-main-color"
                           : "border-line text-fg-muted hover:bg-hover hover:text-fg"

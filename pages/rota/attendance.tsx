@@ -82,7 +82,7 @@ function AttendancePage({ user, me: serverMe }: Props) {
               </div>
               <select
                 aria-label="Location"
-                className={`${fieldClass} !w-auto`}
+                className={`${fieldClass} !w-auto max-w-full`}
                 value={locationId}
                 onChange={(e) => setChosenLocationId(e.target.value)}
               >

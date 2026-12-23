@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient, UseQueryResult } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
-import Swal from "sweetalert2";
+import Swal from "../../ui/swal";
 import type { UnmatchedPathMode } from "../../../models";
 import type { ResponseGetDomainService } from "../../../services/admin/domain";
 import {
@@ -135,8 +135,6 @@ export function useRoutesEditor({
         : "To Remove This Landing Page From The Domain",
       icon: "warning",
       showCancelButton: true,
-      confirmButtonColor: "#3085d6",
-      cancelButtonColor: "#d33",
       confirmButtonText: "Yes, delete it!",
     });
     if (!confirm.isConfirmed) return;

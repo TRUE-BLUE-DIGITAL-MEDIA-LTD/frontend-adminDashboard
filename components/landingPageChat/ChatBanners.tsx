@@ -5,7 +5,7 @@ function Strip({ children, action, onAction }: { children: ReactNode; action: st
   return (
     <div className="flex items-start gap-2 border-b border-line bg-amber-500/10 px-3 py-2 text-xs text-amber-800 dark:text-amber-200">
       <span className="flex-1">{children}</span>
-      <button type="button" onClick={onAction} className="shrink-0 font-semibold underline underline-offset-2">
+      <button type="button" onClick={onAction} className="min-h-10 shrink-0 font-semibold underline underline-offset-2">
         {action}
       </button>
     </div>

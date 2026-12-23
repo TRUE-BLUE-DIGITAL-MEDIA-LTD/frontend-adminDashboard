@@ -1,4 +1,5 @@
-import { Pagination, Skeleton } from "@mui/material";
+import { Pagination } from "../../components/ui/pagination";
+import { Skeleton } from "../../components/ui/skeleton";
 import { GetServerSideProps, GetServerSidePropsContext } from "next";
 import { parseCookies } from "nookies";
 import { useEffect, useState } from "react";
@@ -37,7 +38,7 @@ function Inbox({ user }: { user: User }) {
 
   return (
     <DashboardLayout user={user}>
-      <div className="min-h-screen w-full p-5 pt-24 font-Poppins">
+      <div className="min-h-screen w-full p-3 pt-6 font-Poppins sm:p-5 lg:pt-24">
         <h1 className="mb-6 flex items-center gap-2 text-2xl font-bold">
           <MdEmail className="text-blue-600" /> Inbox
         </h1>
@@ -55,7 +56,7 @@ function Inbox({ user }: { user: User }) {
           />
 
           {/* Message list for the selected mailbox */}
-          <section className="rounded-xl border bg-panel p-4 shadow-sm">
+          <section className="min-w-0 rounded-xl border bg-panel p-2 shadow-sm sm:p-4">
             {!selectedMailboxId ? (
               <p className="p-6 text-center text-sm text-fg-muted">
                 Select a mailbox to read its messages.
@@ -69,20 +70,20 @@ function Inbox({ user }: { user: User }) {
                     <li
                       key={email.id}
                       onClick={() => setSelectedEmailId(email.id)}
-                      className="flex cursor-pointer items-center gap-3 px-3 py-3 hover:bg-hover"
+                      className="flex cursor-pointer flex-wrap items-center gap-x-3 gap-y-1 px-2 py-3 hover:bg-hover sm:flex-nowrap sm:px-3"
                     >
                       {!email.isRead && (
                         <MdMarkEmailUnread className="shrink-0 text-blue-600" />
                       )}
                       <span
-                        className={`w-48 truncate text-sm ${
+                        className={`min-w-0 flex-1 truncate text-sm sm:w-48 sm:flex-none ${
                           email.isRead ? "text-fg-muted" : "font-semibold"
                         }`}
                       >
                         {formatSender(email.fromName, email.fromAddress)}
                       </span>
                       <span
-                        className={`flex-1 truncate text-sm ${
+                        className={`order-last w-full truncate text-sm sm:order-none sm:w-auto sm:flex-1 ${
                           email.isRead ? "text-fg-muted" : "font-medium"
                         }`}
                       >
@@ -116,17 +117,17 @@ function Inbox({ user }: { user: User }) {
         {/* Detail overlay — same hand-rolled modal as pages/analytics/index.tsx */}
         {selectedEmailId && (
           <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-scrim p-4"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-scrim p-3 sm:p-4"
             onClick={() => setSelectedEmailId(null)}
           >
             <div
-              className="relative max-h-[85vh] w-full max-w-4xl overflow-y-auto rounded-xl bg-panel p-6 shadow-xl"
+              className="relative max-h-[85dvh] w-full max-w-4xl overflow-y-auto rounded-xl bg-panel p-4 shadow-xl sm:p-6"
               onClick={(e) => e.stopPropagation()}
             >
               <button
                 type="button"
                 aria-label="Close"
-                className="absolute right-4 top-4 text-xl leading-none text-fg-subtle hover:text-fg-muted"
+                className="absolute right-2 top-2 flex h-10 w-10 items-center justify-center text-xl leading-none text-fg-subtle hover:text-fg-muted"
                 onClick={() => setSelectedEmailId(null)}
               >
                 ✕

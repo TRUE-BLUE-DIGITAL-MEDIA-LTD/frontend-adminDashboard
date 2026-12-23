@@ -4,7 +4,7 @@ import { useRouter } from "next/router";
 import { parseCookies } from "nookies";
 import React, { useEffect, useState } from "react";
 import { MdArrowBack, MdDelete, MdRefresh, MdSave } from "react-icons/md";
-import Swal from "sweetalert2";
+import Swal from "../../components/ui/swal";
 import DomainSettingsSection from "../../components/domain/domainSettingsSection";
 import GscTabs from "../../components/domain/gsc/gscTabs";
 import LanderPublishStatus from "../../components/domain/landerPublishStatus";
@@ -162,11 +162,11 @@ function DomainDetail({ user }: { user: User & { partner: Partner } }) {
     const replacedText = domainName.replace(/ /g, "_");
     let content = document.createElement("div");
     content.innerHTML =
-      "<div>Please type this</div> <strong>" +
-      replacedText +
-      "</strong> <div>to confirm deleting</div>";
+      "<div>Please type this</div> <strong></strong> <div>to confirm deleting</div>";
+    content.querySelector("strong")!.textContent = replacedText;
     const { value } = await Swal.fire({
       title: "Delete Domain",
+      icon: "warning",
       input: "text",
       footer:
         "Please keep it mind if you delete domain, the landing pages that is connected to this domain also be deleted",
@@ -208,8 +208,6 @@ function DomainDetail({ user }: { user: User & { partner: Partner } }) {
       text: "This removes the domain's Google Search Console verification. You will need to run Verify again afterwards.",
       icon: "warning",
       showCancelButton: true,
-      confirmButtonColor: "#3085d6",
-      cancelButtonColor: "#d33",
       confirmButtonText: "Yes, reset it",
     });
     if (!result.isConfirmed) return;
@@ -242,8 +240,6 @@ function DomainDetail({ user }: { user: User & { partner: Partner } }) {
       text: "This adds MX, SPF and DMARC records to the domain's DNS. Any address at this domain (hello@, support@, ...) will start receiving mail into the dashboard Inbox.",
       icon: "warning",
       showCancelButton: true,
-      confirmButtonColor: "#3085d6",
-      cancelButtonColor: "#d33",
       confirmButtonText: "Yes, enable mail",
     });
     if (!result.isConfirmed) return;
@@ -273,7 +269,7 @@ function DomainDetail({ user }: { user: User & { partner: Partner } }) {
   return (
     <DashboardLayout user={user}>
       <div className="min-h-screen w-full bg-surface font-Poppins text-fg">
-      <div className="mx-auto max-w-5xl space-y-8 px-4 py-10 pb-20 sm:px-6">
+      <div className="mx-auto max-w-5xl space-y-6 px-3 py-6 sm:space-y-8 sm:py-10 pb-20 sm:px-6">
         <header className="flex flex-col gap-3">
           <button
             onClick={() => {
@@ -285,13 +281,13 @@ function DomainDetail({ user }: { user: User & { partner: Partner } }) {
                 router.push("/domain");
               }
             }}
-            className="flex w-max items-center gap-2 text-sm text-fg-muted transition hover:text-main-color"
+            className="flex min-h-10 w-max items-center gap-2 text-sm text-fg-muted transition hover:text-main-color"
           >
             <MdArrowBack /> Back to Domains
           </button>
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <h1 className="text-3xl font-bold text-fg">
+            <div className="flex min-w-0 flex-wrap items-center gap-3">
+              <h1 className="min-w-0 break-all text-2xl font-bold text-fg sm:text-3xl">
                 {domainName || "Loading..."}
               </h1>
               {domainName && <VerifyDomain domainName={domainName} />}
@@ -359,7 +355,7 @@ function DomainDetail({ user }: { user: User & { partner: Partner } }) {
         )}
 
         {user.role === "admin" && (
-          <section className="rounded-xl border border-red-200 bg-red-500/10 p-6">
+          <section className="rounded-xl border border-red-200 bg-red-500/10 p-4 sm:p-6">
             <h2 className="mb-2 text-xl font-semibold text-red-700 dark:text-red-400">
               Danger Zone
             </h2>
@@ -370,13 +366,13 @@ function DomainDetail({ user }: { user: User & { partner: Partner } }) {
             <div className="flex flex-wrap gap-3">
               <button
                 onClick={handleResetGoogleVerification}
-                className="flex items-center gap-2 rounded-full border border-red-600 bg-panel px-6 py-2 font-medium text-red-600 transition hover:bg-red-500/15 active:scale-95"
+                className="flex items-center gap-2 min-h-10 rounded-full border border-red-600 bg-panel px-6 py-2 font-medium text-red-600 transition hover:bg-red-500/15 active:scale-95"
               >
                 <MdRefresh /> Reset Google Verification
               </button>
               <button
                 onClick={handleDeleteDomain}
-                className="flex items-center gap-2 rounded-full bg-red-600 px-6 py-2 font-medium text-white transition hover:bg-red-700 active:scale-95"
+                className="flex items-center gap-2 min-h-10 rounded-full bg-red-600 px-6 py-2 font-medium text-white transition hover:bg-red-700 active:scale-95"
               >
                 <MdDelete /> Delete Domain
               </button>

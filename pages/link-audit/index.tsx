@@ -1,9 +1,6 @@
-import {
-  Checkbox,
-  MenuItem,
-  Pagination,
-  Select,
-} from "@mui/material";
+import { Checkbox } from "../../components/ui/misc";
+import { MenuItem, Select } from "../../components/ui/textField";
+import { Pagination } from "../../components/ui/pagination";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { GetServerSideProps, GetServerSidePropsContext } from "next";
 import Link from "next/link";
@@ -49,61 +46,6 @@ const statusDotClass: Record<LinkAuditStatus, string> = {
   ERROR: "bg-rose-300",
   NO_SMARTLINK: "bg-amber-400",
   UNASSIGNED: "bg-fg-subtle",
-};
-
-const paginationSx = {
-  "& .MuiPaginationItem-root": { color: "rgb(var(--fg))" },
-  "& .MuiPaginationItem-root.Mui-selected": {
-    backgroundColor: "#00ABE4",
-    color: "#ffffff",
-  },
-  "& .MuiPaginationItem-root:hover": {
-    backgroundColor: "var(--hover)",
-  },
-  "& .MuiPaginationItem-icon": { color: "rgb(var(--fg))" },
-};
-
-const checkboxSx = {
-  color: "rgb(var(--fg-subtle))",
-  "&.Mui-checked": { color: "#00ABE4" },
-  "&.MuiCheckbox-indeterminate": { color: "#00ABE4" },
-  "&.Mui-disabled": { color: "var(--line-strong)" },
-};
-
-const selectSx = {
-  color: "rgb(var(--fg))",
-  fontSize: "0.875rem",
-  borderRadius: "9999px",
-  backgroundColor: "rgb(var(--surface) / 0.4)",
-  ".MuiOutlinedInput-notchedOutline": {
-    borderColor: "var(--line)",
-    borderRadius: "9999px",
-  },
-  "&:hover .MuiOutlinedInput-notchedOutline": {
-    borderColor: "var(--line-strong)",
-  },
-  "&.Mui-focused .MuiOutlinedInput-notchedOutline": {
-    borderColor: "#00ABE4",
-  },
-  ".MuiSvgIcon-root": { color: "rgb(var(--fg-muted))" },
-};
-
-const selectMenuProps = {
-  PaperProps: {
-    sx: {
-      bgcolor: "rgb(var(--panel))",
-      color: "rgb(var(--fg))",
-      border: "1px solid var(--line)",
-      "& .MuiMenuItem-root": {
-        fontSize: "0.875rem",
-        "&:hover": { bgcolor: "var(--hover)" },
-        "&.Mui-selected": {
-          bgcolor: "rgba(0,171,228,0.15)",
-          "&:hover": { bgcolor: "rgba(0,171,228,0.25)" },
-        },
-      },
-    },
-  },
 };
 
 function Index({ user }: { user: User }) {
@@ -211,7 +153,7 @@ function Index({ user }: { user: User }) {
                   type="button"
                   disabled={bulkRunning}
                   onClick={runBulkFix}
-                  className="inline-flex items-center justify-center gap-2 rounded-full border border-rose-500/40 bg-rose-500/15 px-4 py-2 text-sm font-semibold text-rose-200 transition hover:bg-rose-500/25 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="inline-flex items-center justify-center gap-2 min-h-10 rounded-full border border-rose-500/40 bg-rose-500/15 px-4 py-2 text-sm font-semibold text-rose-200 transition hover:bg-rose-500/25 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <FiTool className="text-base" />
                   {bulkProgress
@@ -224,7 +166,7 @@ function Index({ user }: { user: User }) {
                   type="button"
                   disabled={rescan.isPending}
                   onClick={() => rescan.mutate()}
-                  className="inline-flex items-center justify-center gap-2 rounded-full border border-fg bg-fg px-4 py-2 text-sm font-semibold text-surface transition hover:border-main-color hover:bg-main-color hover:text-white active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="inline-flex items-center justify-center gap-2 min-h-10 rounded-full border border-fg bg-fg px-4 py-2 text-sm font-semibold text-surface transition hover:border-main-color hover:bg-main-color hover:text-white active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <FiRefreshCw
                     className={`text-base ${rescan.isPending ? "animate-spin" : ""}`}
@@ -249,9 +191,7 @@ function Index({ user }: { user: User }) {
                 setPage(1);
                 clearSelection();
               }}
-              className="min-w-[160px]"
-              sx={selectSx}
-              MenuProps={selectMenuProps}
+              className="min-w-[160px] [&>div]:rounded-full [&>div]:border-line [&>div]:bg-surface/40 [&_select]:rounded-full"
             >
               {STATUS_OPTIONS.map((o) => (
                 <MenuItem key={o.value} value={o.value}>
@@ -267,7 +207,7 @@ function Index({ user }: { user: User }) {
                 setPage(1);
                 clearSelection();
               }}
-              className="flex min-w-0 flex-1 items-center gap-2 rounded-full border border-line bg-surface/40 px-3 py-1.5 text-fg sm:max-w-xs"
+              className="flex min-h-10 min-w-0 items-center gap-2 rounded-full sm:flex-1 border border-line bg-surface/40 px-3 py-1.5 text-fg sm:max-w-xs"
             >
               <FiSearch className="shrink-0 text-fg-subtle" size={16} />
               <Input
@@ -283,8 +223,8 @@ function Index({ user }: { user: User }) {
             </div>
           )}
 
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[640px] table-fixed text-left text-sm">
+          <div className="relative overflow-x-auto">
+            <table className="w-full min-w-[720px] md:min-w-[860px] table-fixed text-left text-sm">
               <thead className="sticky top-0 z-20 border-b border-line bg-panel/95 backdrop-blur">
                 <tr className="text-[11px] font-semibold uppercase tracking-wider text-fg-subtle">
                   <th className="w-12 px-3 py-3 sm:px-5">
@@ -297,13 +237,12 @@ function Index({ user }: { user: User }) {
                       inputProps={{
                         "aria-label": "Select all mismatched domains",
                       }}
-                      sx={checkboxSx}
                     />
                   </th>
                   <th className="px-3 py-3 font-semibold">Domain</th>
                   <th className="px-3 py-3 font-semibold">Partner</th>
-                  <th className="px-3 py-3 font-semibold">Status</th>
-                  <th className="px-3 py-3 text-right font-semibold">
+                  <th className="w-40 px-3 py-3 font-semibold">Status</th>
+                  <th className="w-28 px-3 py-3 text-right font-semibold">
                     Mismatches
                   </th>
                   <th className="hidden px-3 py-3 font-semibold md:table-cell">
@@ -373,7 +312,6 @@ function Index({ user }: { user: User }) {
                         inputProps={{
                           "aria-label": `Select ${row.domainName}`,
                         }}
-                        sx={checkboxSx}
                       />
                     </td>
                     <td className="px-3 py-3.5">
@@ -382,7 +320,10 @@ function Index({ user }: { user: User }) {
                       </p>
                     </td>
                     <td className="px-3 py-3.5">
-                      <span className="inline-flex max-w-[10rem] truncate rounded-full border border-line bg-panel-raised px-2.5 py-0.5 text-[11px] font-medium text-fg-muted">
+                      <span
+                        title={row.partnerName ?? undefined}
+                        className="inline-block max-w-full truncate align-middle rounded-full border border-line bg-panel-raised px-2.5 py-0.5 text-[11px] font-medium text-fg-muted"
+                      >
                         {row.partnerName ?? "—"}
                       </span>
                     </td>
@@ -410,7 +351,7 @@ function Index({ user }: { user: User }) {
                         href={`/domain?domainId=${row.domainId}&domainName=${encodeURIComponent(
                           row.domainName,
                         )}`}
-                        className="inline-flex rounded-lg p-2 text-main-color transition hover:bg-main-color/10"
+                        className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-main-color transition hover:bg-main-color/10"
                         title="Open domain"
                       >
                         <FiExternalLink className="text-base" />
@@ -424,8 +365,8 @@ function Index({ user }: { user: User }) {
           </div>
 
           {(audit.data?.totalPages ?? 1) > 1 && (
-            <div className="flex justify-center border-t border-line px-5 py-4">
-              <div className="rounded-full border border-line-strong bg-panel-raised px-3 py-2">
+            <div className="flex justify-center border-t border-line px-3 py-4 sm:px-5">
+              <div className="max-w-full rounded-3xl border border-line-strong bg-panel-raised px-2 py-2 sm:px-3">
                 <Pagination
                   count={audit.data?.totalPages ?? 1}
                   page={page}
@@ -434,7 +375,6 @@ function Index({ user }: { user: User }) {
                     clearSelection();
                   }}
                   color="primary"
-                  sx={paginationSx}
                 />
               </div>
             </div>

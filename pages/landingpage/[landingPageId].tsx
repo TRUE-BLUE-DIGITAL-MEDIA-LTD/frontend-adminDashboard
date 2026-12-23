@@ -1,12 +1,7 @@
-import {
-  Alert,
-  Autocomplete,
-  MenuItem,
-  Snackbar,
-  Tab,
-  Tabs,
-  TextField,
-} from "@mui/material";
+import { Alert, Snackbar } from "../../components/ui/snackbar";
+import { Autocomplete } from "../../components/ui/combobox";
+import { MenuItem, TextField } from "../../components/ui/textField";
+import { Tab, Tabs } from "../../components/ui/tabs";
 import { useQuery } from "@tanstack/react-query";
 import { GetServerSideProps, GetServerSidePropsContext } from "next";
 import Image from "next/image";
@@ -14,7 +9,7 @@ import { useRouter } from "next/router";
 import { parseCookies } from "nookies";
 import React, { useEffect, useRef, useState } from "react";
 import { BiUpload } from "react-icons/bi";
-import Swal from "sweetalert2";
+import Swal from "../../components/ui/swal";
 import { languages } from "../../data/languages";
 import DashboardLayout from "../../layouts/dashboardLayout";
 import {
@@ -34,7 +29,7 @@ import {
   UploadURLSingtureFavorIconService,
 } from "../../services/admin/landingPage";
 import { GetUser } from "../../services/admin/user";
-import { Dropdown } from "primereact/dropdown";
+import { Dropdown } from "../../components/ui/dropdown";
 import { OxyEditor, type OxyEditorRef } from "@/editor";
 import { MdDomainVerification } from "react-icons/md";
 import SpinLoading from "../../components/loadings/spinLoading";
@@ -343,11 +338,11 @@ function Index({ user }: { user: User }) {
       </Snackbar>
       <div className="flow-root min-h-screen w-full bg-surface text-fg">
         <div className="mt-20 flex w-full justify-start bg-surface">
-          <div className="ml-20 w-full border-b-2 pb-2 pt-20 text-2xl font-bold">
+          <div className="mx-4 w-full border-b-2 pb-2 pt-10 text-xl font-bold sm:mx-0 sm:ml-20 sm:pt-20 sm:text-2xl">
             <span className="text-icon-color">U</span>pdate Landing Page
           </div>
         </div>
-        <div className="ml-20 mt-4 flex gap-3">
+        <div className="ml-4 mt-4 flex gap-3 sm:ml-20">
           <button
             disabled={blurEditor || !landingPage.data}
             onClick={() => setImportDialogOpen(true)}
@@ -510,12 +505,12 @@ function Index({ user }: { user: User }) {
         </main>
 
         <div className="flex w-full justify-start">
-          <div className="ml-20 w-full border-b-2 pb-2 text-2xl font-bold">
+          <div className="mx-4 w-full border-b-2 pb-2 text-xl font-bold sm:mx-0 sm:ml-20 sm:text-2xl">
             General Information
           </div>
         </div>
         <div className="flex w-full flex-col items-center justify-center gap-5 py-5">
-          <div className="grid w-10/12 grid-cols-2 gap-5 2xl:grid-cols-3">
+          <div className="grid w-full grid-cols-1 gap-5 px-4 md:w-10/12 md:grid-cols-2 md:px-0 2xl:grid-cols-3 [&>*]:min-w-0">
             <TextField
               onChange={handleChangeLandingPageData}
               name="name"
@@ -575,13 +570,13 @@ function Index({ user }: { user: User }) {
           </div>
         </div>
         <div className="flex w-full justify-start">
-          <div className="ml-20 w-full border-b-2 pb-2 text-2xl font-bold">
+          <div className="mx-4 w-full border-b-2 pb-2 text-xl font-bold sm:mx-0 sm:ml-20 sm:text-2xl">
             SEO Information
           </div>
         </div>
         <div className="flex w-full items-center justify-center gap-5 py-5">
-          <div className="grid w-10/12 grid-cols-2 gap-5 2xl:grid-cols-3">
-            <div style={{ gridColumn: "span 2" }}>
+          <div className="grid w-full grid-cols-1 gap-5 px-4 md:w-10/12 md:grid-cols-2 md:px-0 2xl:grid-cols-3 [&>*]:min-w-0">
+            <div className="md:col-span-2">
               <Tabs
                 value={currentLanguage}
                 onChange={(_, v) => setCurrentLanguage(v as Language)}
@@ -710,12 +705,12 @@ function Index({ user }: { user: User }) {
         </div>
 
         <div className="flex w-full justify-start">
-          <div className="ml-20 w-full border-b-2 pb-2 text-2xl font-bold">
+          <div className="mx-4 w-full border-b-2 pb-2 text-xl font-bold sm:mx-0 sm:ml-20 sm:text-2xl">
             Affiliate Link
           </div>
         </div>
         <div className="flex w-full flex-col flex-wrap items-center justify-center gap-5 py-5">
-          <div className="grid w-10/12 grid-cols-2 gap-5 2xl:grid-cols-3">
+          <div className="grid w-full grid-cols-1 gap-5 px-4 md:w-10/12 md:grid-cols-2 md:px-0 2xl:grid-cols-3 [&>*]:min-w-0">
             <TextField
               onChange={handleChangeLandingPageData}
               name="mainButton"
@@ -748,12 +743,12 @@ function Index({ user }: { user: User }) {
           </div>
         </div>
         <div className="flex w-full justify-start">
-          <div className="ml-20 w-full border-b-2 pb-2 text-2xl font-bold">
+          <div className="mx-4 w-full border-b-2 pb-2 text-xl font-bold sm:mx-0 sm:ml-20 sm:text-2xl">
             Others
           </div>
         </div>
         <div className="flex w-full flex-col items-center justify-center gap-5 py-5">
-          <div className="grid w-10/12 grid-cols-2 gap-5 2xl:grid-cols-3">
+          <div className="grid w-full grid-cols-1 gap-5 px-4 md:w-10/12 md:grid-cols-2 md:px-0 2xl:grid-cols-3 [&>*]:min-w-0">
             <div className="flex w-full flex-col ">
               <label>Select domain</label>
               <Dropdown
@@ -786,7 +781,7 @@ function Index({ user }: { user: User }) {
                 }}
                 optionLabel="name"
                 loading={domains.isLoading}
-                className="h-14 w-full bg-panel text-left text-3xl text-fg ring-1 ring-line-strong"
+                className="h-14 w-full bg-panel text-left text-base text-fg ring-1 ring-line-strong"
                 panelClassName="oxy-overlay-panel"
               />
             </div>
@@ -817,7 +812,7 @@ function Index({ user }: { user: User }) {
                 }}
                 optionLabel="title"
                 loading={categories.isLoading}
-                className="h-14 w-full bg-panel text-left text-3xl text-fg ring-1 ring-line-strong"
+                className="h-14 w-full bg-panel text-left text-base text-fg ring-1 ring-line-strong"
                 panelClassName="oxy-overlay-panel"
               />
             </div>

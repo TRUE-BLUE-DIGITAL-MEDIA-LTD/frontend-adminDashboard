@@ -176,7 +176,7 @@ const StatCard: React.FC<StatCardProps> = ({
 
       <div className="mb-3">
         <div className="text-xs text-fg-subtle">Current Month</div>
-        <div className="flex items-baseline space-x-2">
+        <div className="flex flex-wrap items-baseline gap-x-2">
           <span className="text-2xl font-bold tracking-tight text-fg">
             {mainStatValue}
           </span>

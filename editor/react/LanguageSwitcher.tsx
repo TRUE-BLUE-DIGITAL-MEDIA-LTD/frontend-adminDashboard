@@ -49,10 +49,9 @@ export function LanguageSwitcher({
 
   return (
     <div
-      className="oxy-language-switcher text-black"
-      style={{ display: "inline-flex", alignItems: "center", gap: 6 }}
+      className="oxy-language-switcher"
     >
-      <span style={{ fontSize: 12, opacity: 0.7 }}>Lang:</span>
+      <span className="oxy-language-switcher__label">Lang:</span>
       <select
         value={current}
         onChange={(e) => {
@@ -63,7 +62,7 @@ export function LanguageSwitcher({
             onChange(v as Language);
           }
         }}
-        style={{ padding: "2px 6px", fontSize: 13 }}
+        className="oxy-language-switcher__select"
         aria-label="Edit language"
       >
         {items.map((it) => (

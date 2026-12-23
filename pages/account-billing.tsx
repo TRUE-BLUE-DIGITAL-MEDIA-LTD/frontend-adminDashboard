@@ -9,7 +9,7 @@ import { GetUser } from "../services/admin/user";
 import { formatUSDCurrency } from "../utils";
 import RecentTransaction from "../components/billing/RecentTransaction";
 import { useRefundOxypoint, useTopupOxypoint } from "../react-query";
-import Swal from "sweetalert2";
+import Swal from "../components/ui/swal";
 import { RiRefundFill } from "react-icons/ri";
 import SummaryTransaction from "../components/billing/SummaryTransaction";
 
@@ -69,6 +69,7 @@ function Index({ user }: Props) {
       "</strong> <div>to confirm refunding</div>";
     const { value } = await Swal.fire({
       title: "REFUND",
+      icon: "warning",
       input: "text",
       footer: "Please keep it mind if process this action, it cannot be undone",
       html: content,
@@ -112,7 +113,7 @@ function Index({ user }: Props) {
 
   return (
     <DashboardLayout user={user}>
-      <div className="min-h-screen bg-surface p-6 font-Poppins text-fg sm:p-8">
+      <div className="min-h-screen bg-surface p-4 font-Poppins text-fg sm:p-8">
         <div className="mx-auto max-w-4xl">
           {/* Header */}
           <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -120,7 +121,7 @@ function Index({ user }: Props) {
               <p className="text-xs font-semibold uppercase tracking-[0.14em] text-main-color">
                 Billing
               </p>
-              <h1 className="mt-1 text-3xl font-bold text-fg">
+              <h1 className="mt-1 text-2xl font-bold text-fg sm:text-3xl">
                 Add Money to Wallet
               </h1>
               <p className="mt-1 text-fg-muted">
@@ -141,11 +142,11 @@ function Index({ user }: Props) {
           </div>
 
           {/* Quick Amount Selection */}
-          <div className="mb-2 rounded-2xl border border-line bg-panel p-6 text-fg shadow-none">
+          <div className="mb-2 rounded-2xl border border-line bg-panel p-4 text-fg shadow-none sm:p-6">
             <h2 className="mb-4 text-xl font-semibold text-fg">
               Quick Amount Selection
             </h2>
-            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-6">
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-6">
               {quickAmounts.map((item) => (
                 <button
                   key={item.amount}
@@ -172,7 +173,7 @@ function Index({ user }: Props) {
 
           {/* Enter Custom Amount */}
           {selectedAmount === "custom" && (
-            <div className="mb-2 rounded-2xl border border-line bg-panel p-6 text-fg shadow-none">
+            <div className="mb-2 rounded-2xl border border-line bg-panel p-4 text-fg shadow-none sm:p-6">
               <h2 className="mb-4 text-xl font-semibold text-fg">
                 Enter Custom Amount
               </h2>
@@ -197,11 +198,11 @@ function Index({ user }: Props) {
             </div>
           )}
 
-          <div className="flex w-full items-center justify-start gap-3">
+          <div className="mb-8 flex w-full flex-col items-stretch justify-start gap-3 sm:flex-row sm:items-center">
             <button
               disabled={checkout.isPending}
               onClick={handleTopup}
-              className="mb-8 flex w-60 items-center justify-center gap-2 rounded-full border border-fg bg-fg p-2 px-4 font-semibold text-surface transition hover:border-main-color hover:bg-main-color hover:text-white active:scale-105"
+              className="flex min-h-10 w-full items-center sm:w-60 justify-center gap-2 rounded-full border border-fg bg-fg p-2 px-4 font-semibold text-surface transition hover:border-main-color hover:bg-main-color hover:text-white active:scale-105"
             >
               <BsPlusCircleFill className="text-xl" />
               {checkout.isPending ? "..Loading" : "Topup Money"}
@@ -209,7 +210,7 @@ function Index({ user }: Props) {
             <button
               disabled={refund.isPending}
               onClick={handleRefund}
-              className="mb-8 flex w-60 items-center justify-center gap-2 rounded-full border border-rose-400 bg-rose-500/90 p-2 px-4 font-semibold text-white transition hover:bg-rose-600 active:scale-105"
+              className="flex min-h-10 w-full items-center sm:w-60 justify-center gap-2 rounded-full border border-rose-400 bg-rose-500/90 p-2 px-4 font-semibold text-white transition hover:bg-rose-600 active:scale-105"
             >
               <RiRefundFill className="text-xl" />
               {refund.isPending ? "..Loading" : "Refund Money"}

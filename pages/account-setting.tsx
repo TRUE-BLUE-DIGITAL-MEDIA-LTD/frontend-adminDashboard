@@ -12,7 +12,7 @@ import {
   Label,
   TextField,
 } from "react-aria-components";
-import Swal from "sweetalert2";
+import Swal from "../components/ui/swal";
 import ProfilePhotoField from "../components/account/ProfilePhotoField";
 
 function Index({ user }: { user: User }) {
@@ -85,13 +85,13 @@ function Index({ user }: { user: User }) {
       <div className="min-h-screen w-full bg-surface font-Poppins text-fg">
       <Form
         onSubmit={handleUpdateUser}
-        className="mx-auto flex w-full max-w-7xl flex-col items-center justify-start px-4 py-10 sm:px-6 lg:px-8"
+        className="mx-auto flex w-full max-w-7xl flex-col items-center justify-start px-4 py-6 sm:px-6 sm:py-10 lg:px-8"
       >
         <div className="flex w-full max-w-lg flex-col items-start justify-start gap-5 rounded-2xl border border-line bg-panel p-6 text-fg shadow-none sm:p-8">
           <p className="text-xs font-semibold uppercase tracking-[0.14em] text-main-color">
             Profile
           </p>
-          <h1 className="text-3xl font-bold tracking-tight text-fg">Account Setting</h1>
+          <h1 className="text-2xl font-bold tracking-tight text-fg sm:text-3xl">Account Setting</h1>
           <Label className="text-base font-normal text-fg-muted">
             Update your account information
           </Label>

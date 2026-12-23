@@ -9,11 +9,11 @@ const MAX_ZOOM = 4;
 const ZOOM_STEP = 0.25;
 
 const iconBtn =
-  "inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-line text-fg-muted transition hover:bg-hover hover:text-fg disabled:opacity-40";
+  "inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-line text-fg-muted transition hover:bg-hover hover:text-fg disabled:opacity-40";
 const ghostBtn =
-  "inline-flex items-center justify-center rounded-full border border-line px-4 py-2 text-sm font-semibold text-fg-muted transition hover:bg-hover hover:text-fg disabled:opacity-50";
+  "inline-flex min-h-10 items-center justify-center rounded-full border border-line px-4 py-2 text-sm font-semibold text-fg-muted transition hover:bg-hover hover:text-fg disabled:opacity-50";
 const primaryBtn =
-  "inline-flex items-center justify-center rounded-full bg-main-color px-5 py-2 text-sm font-semibold text-white transition hover:bg-[#0096c7] disabled:opacity-50";
+  "inline-flex min-h-10 items-center justify-center rounded-full bg-main-color px-5 py-2 text-sm font-semibold text-white transition hover:bg-[#0096c7] disabled:opacity-50";
 
 type Props = {
   /** Address of the picture the person just picked (an object URL). */

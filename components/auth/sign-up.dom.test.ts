@@ -45,13 +45,13 @@ vi.mock("next/link", async () => {
 });
 
 // The icon barrel is thousands of modules; the page only needs two glyphs.
-vi.mock("@mui/icons-material", async () => {
+vi.mock("../ui/icons", async () => {
   const R = await import("react");
   const icon = () => R.createElement("span");
   return { Visibility: icon, VisibilityOff: icon };
 });
 
-vi.mock("sweetalert2", () => ({ default: { fire: mocks.swalFire } }));
+vi.mock("../ui/swal", () => ({ default: { fire: mocks.swalFire } }));
 
 vi.mock("@marsidev/react-turnstile", async () => {
   const R = await import("react");

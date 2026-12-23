@@ -8,7 +8,7 @@ import {
   DuplicateLandingPageService,
   GetAllLandingPageService,
 } from "../../services/admin/landingPage";
-import Swal from "sweetalert2";
+import Swal from "../../components/ui/swal";
 import DashboardLayout from "../../layouts/dashboardLayout";
 import { User } from "../../models";
 import { GetServerSideProps, GetServerSidePropsContext } from "next";
@@ -16,7 +16,8 @@ import { parseCookies } from "nookies";
 import { GetUser } from "../../services/admin/user";
 import Link from "next/link";
 import { loadingNumber } from "../../data/loadingNumber";
-import { Pagination, Skeleton } from "@mui/material";
+import { Pagination } from "../../components/ui/pagination";
+import { Skeleton } from "../../components/ui/skeleton";
 import SpinLoading from "../../components/loadings/spinLoading";
 import { BiCopyAlt, BiSolidMessageSquareEdit } from "react-icons/bi";
 import { MdDelete } from "react-icons/md";
@@ -91,8 +92,6 @@ export default function Home({ user }: { user: User }) {
       text: "You won't be able to revert this!",
       icon: "warning",
       showCancelButton: true,
-      confirmButtonColor: "#00ABE4",
-      cancelButtonColor: "#d33",
       confirmButtonText: "Yes, delete it!",
     }).then(async (result) => {
       if (result.isConfirmed) {
@@ -277,7 +276,7 @@ export default function Home({ user }: { user: User }) {
                           className="rounded-2xl border border-line bg-panel p-4 shadow-sm transition hover:border-main-color/30 hover:shadow-md"
                         >
                           <div className="mb-3 space-y-1">
-                            <h2 className="text-base font-semibold text-fg">
+                            <h2 className="break-words text-base font-semibold text-fg">
                               {landingPages.isFetching ? (
                                 <Skeleton animation="wave" />
                               ) : (
@@ -426,26 +425,11 @@ export default function Home({ user }: { user: User }) {
             </div>
 
             <div className="flex shrink-0 justify-center pb-16 pt-2">
-              <div className="rounded-full border border-line-strong bg-hover px-3 py-2">
+              <div className="max-w-full rounded-3xl border border-line-strong bg-hover px-2 py-2 sm:px-3">
                 <Pagination
                   onChange={(e, page) => setPage(page)}
                   count={landingPages?.data?.totalPages}
                   color="primary"
-                  sx={{
-                    "& .MuiPaginationItem-root": {
-                      color: "rgb(var(--fg))",
-                      borderColor: "var(--line-strong)",
-                    },
-                    "& .MuiPaginationItem-root.Mui-selected": {
-                      backgroundColor: "#00ABE4",
-                      color: "#ffffff",
-                      "&:hover": { backgroundColor: "#0096c7" },
-                    },
-                    "& .MuiPaginationItem-root:hover": {
-                      backgroundColor: "rgba(0, 171, 228, 0.2)",
-                    },
-                    "& .MuiPaginationItem-icon": { color: "rgb(var(--fg))" },
-                  }}
                 />
               </div>
             </div>

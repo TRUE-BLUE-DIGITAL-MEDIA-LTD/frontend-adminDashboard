@@ -26,11 +26,11 @@ function ServiceCard({
   // const price = useGetServicePrice({ country, service: service.code });
   return (
     <li
-      className={` flex  cursor-pointer items-center justify-between p-2  
+      className={`flex cursor-pointer items-center justify-between gap-2 p-2
              hover:bg-hover ${selectService === service.slug ? "bg-panel-raised" : ""}`}
     >
-      <div className="flex items-center justify-center gap-2">
-        <div className="relative h-10 w-10 overflow-hidden ">
+      <div className="flex min-w-0 items-center justify-center gap-2">
+        <div className="relative h-10 w-10 shrink-0 overflow-hidden">
           <Image
             src={service.icon ?? "/favicon.ico"}
             fill
@@ -39,9 +39,9 @@ function ServiceCard({
             className="object-contain"
           />
         </div>
-        <span className="col-span-3 text-base">{service.title}</span>
+        <span className="col-span-3 min-w-0 break-words text-base">{service.title}</span>
       </div>
-      <div className="flex items-center justify-end gap-2">
+      <div className="flex shrink-0 items-center justify-end gap-2">
         {loadingNumberAvailable ? (
           <div className="h-2 w-5 animate-pulse rounded-full bg-panel-raised"></div>
         ) : (
@@ -54,7 +54,7 @@ function ServiceCard({
           onClick={() => {
             onSelectService(service.code);
           }}
-          className={`w-24 rounded-lg bg-blue-500/20 px-2 py-1 text-sm
+          className={`min-h-10 w-16 rounded-lg sm:w-24 bg-blue-500/20 px-2 py-1 text-sm
                   
                  font-semibold text-blue-700 dark:text-blue-400 transition duration-100 hover:bg-blue-300 active:scale-105`}
         >

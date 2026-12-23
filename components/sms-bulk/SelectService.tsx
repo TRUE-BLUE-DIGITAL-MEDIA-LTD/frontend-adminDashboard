@@ -1,8 +1,8 @@
 import { UseQueryResult } from "@tanstack/react-query";
 import Image from "next/image";
-import { Dropdown, DropdownChangeEvent } from "primereact/dropdown";
+import { Dropdown, DropdownChangeEvent } from "../ui/dropdown";
 import { useState } from "react";
-import Swal from "sweetalert2";
+import Swal from "../ui/swal";
 import { ErrorMessages, SmsBulkCountryItem, SmsBulkServiceItem } from "../../models";
 import {
   useCreateSmsBulk,
@@ -26,7 +26,7 @@ function SelectService({ activeNumbers }: Props) {
   const countries = useGetSmsBulkCountryList({ service: service?.code ?? "" });
 
   const serviceTemplate = (option: SmsBulkServiceItem) => (
-    <div className="flex w-96 justify-between gap-2">
+    <div className="flex w-full justify-between gap-2">
       <span>{option.name}</span>
       <span className="text-fg-muted">
         {option.code}
@@ -36,8 +36,8 @@ function SelectService({ activeNumbers }: Props) {
   );
 
   const countryTemplate = (option: SmsBulkCountryItem) => (
-    <div className="flex w-96 items-center justify-between gap-2">
-      <div className="flex items-center gap-2">
+    <div className="flex w-full items-center justify-between gap-2">
+      <div className="flex min-w-0 flex-wrap items-center gap-2">
         <div className="relative h-5 w-5 overflow-hidden">
           <Image src={flagUrl(option.isoCode)} fill alt="flag" className="object-contain" />
         </div>
@@ -71,7 +71,7 @@ function SelectService({ activeNumbers }: Props) {
   };
 
   return (
-    <div className="flex flex-col gap-2 rounded-lg border bg-panel-raised p-5 font-Poppins">
+    <div className="flex w-11/12 max-w-[26.625rem] flex-col gap-2 rounded-lg border bg-panel-raised p-4 font-Poppins sm:p-5">
       <Dropdown
         panelClassName="oxy-overlay-panel"
         value={service}
@@ -85,7 +85,7 @@ function SelectService({ activeNumbers }: Props) {
         optionLabel="name"
         dataKey="code"
         placeholder="Select a Service"
-        className="w-96 border"
+        className="w-full border"
         itemTemplate={serviceTemplate}
       />
       <Dropdown
@@ -99,16 +99,16 @@ function SelectService({ activeNumbers }: Props) {
         optionLabel="name"
         dataKey="isoCode"
         placeholder={service ? "Select a Country" : "Select a service first"}
-        className="w-96 border"
+        className="w-full border"
         itemTemplate={countryTemplate}
       />
-      <div className="flex h-6 w-96 items-center justify-end text-sm text-fg-muted">
+      <div className="flex h-6 w-full items-center justify-end text-sm text-fg-muted">
         {country ? `Price: $${Number(country.price).toFixed(2)}` : ""}
       </div>
       <button
         onClick={handleBuy}
         disabled={!service || !country || loading}
-        className="h-10 w-96 rounded-md bg-gradient-to-r from-neutral-300 to-stone-400 text-white transition hover:from-neutral-400 hover:to-stone-600 active:scale-105 disabled:opacity-50"
+        className="h-10 w-full rounded-md bg-gradient-to-r from-neutral-300 to-stone-400 text-white transition hover:from-neutral-400 hover:to-stone-600 active:scale-105 disabled:opacity-50"
       >
         {loading ? "Loading.." : "BUY"}
       </button>

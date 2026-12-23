@@ -5,7 +5,7 @@ import {
   User,
 } from "../../models";
 import moment from "moment";
-import Swal from "sweetalert2";
+import Swal from "../ui/swal";
 import { useSwitchSmsPoolAccount } from "../../react-query/sms-pool";
 
 type Props = {
@@ -48,8 +48,8 @@ function SmsPoolAccount({ account, user }: Props) {
     }
   };
   return (
-    <li className="relative flex h-max w-96 flex-col gap-3 rounded-lg border p-3 font-Poppins">
-      <h1 className="border-b text-lg font-bold ">
+    <li className="relative flex h-max w-96 max-w-full flex-col gap-3 rounded-lg border p-3 font-Poppins">
+      <h1 className="break-all border-b pr-20 text-lg font-bold">
         <span className="text-base text-fg-subtle">Username: </span>
         {account.username}
       </h1>

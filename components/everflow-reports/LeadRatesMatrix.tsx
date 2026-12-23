@@ -30,11 +30,11 @@ const LeadRatesMatrix = ({
   }
 
   return (
-    <div className="max-h-[70vh] overflow-auto rounded-xl border border-line">
+    <div className="max-h-[60dvh] overflow-auto rounded-xl border border-line">
       <table className="min-w-full border-collapse text-sm">
         <thead>
           <tr>
-            <th className="sticky left-0 top-0 z-20 bg-panel-raised/90 px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-wide text-fg-muted">
+            <th className="sticky left-0 top-0 z-20 bg-panel-raised/90 px-2 sm:px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-wide text-fg-muted">
               Country
             </th>
             {columns.map((id) => (
@@ -53,13 +53,13 @@ const LeadRatesMatrix = ({
               key={country}
               className="border-b border-line transition hover:bg-hover"
             >
-              <th className="sticky left-0 z-10 whitespace-nowrap bg-panel px-4 py-2 text-left font-semibold text-fg">
+              <th className="sticky left-0 z-10 bg-panel px-2 sm:whitespace-nowrap sm:px-4 py-2 text-left font-semibold text-fg">
                 <div className="flex items-center gap-2">
                   {getCountryFlag(country) && (
                     <img
                       src={getCountryFlag(country)}
                       alt={country}
-                      className="h-4 w-6 rounded object-cover"
+                      className="h-4 w-6 shrink-0 rounded object-cover"
                     />
                   )}
                   {country}

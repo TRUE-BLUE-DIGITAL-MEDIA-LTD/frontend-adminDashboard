@@ -1,14 +1,15 @@
-import { Pagination, Skeleton } from "@mui/material";
+import { Pagination } from "../../components/ui/pagination";
+import { Skeleton } from "../../components/ui/skeleton";
 import { useQuery } from "@tanstack/react-query";
 import { GetServerSideProps, GetServerSidePropsContext } from "next";
 import { parseCookies } from "nookies";
-import { Dropdown } from "primereact/dropdown";
+import { Dropdown } from "../../components/ui/dropdown";
 import { useEffect, useState } from "react";
 import { Input, SearchField } from "react-aria-components";
 import { IoMdPerson } from "react-icons/io";
 import { IoSearchCircleSharp } from "react-icons/io5";
 import { useRouter } from "next/router";
-import Swal from "sweetalert2";
+import Swal from "../../components/ui/swal";
 import ListDomain from "../../components/domain/listDomain";
 import DomainLinkAudit from "../../components/domain/domainLinkAudit";
 import DomainCreate from "../../components/forms/domains/domainCreate";
@@ -298,7 +299,7 @@ function Index({ user }: { user: User & { partner: Partner } }) {
           <p className="text-xs font-semibold uppercase tracking-[0.14em] text-main-color">
             Infrastructure
           </p>
-          <h1 className="text-4xl font-semibold tracking-tight text-fg md:text-5xl">
+          <h1 className="text-3xl font-semibold tracking-tight text-fg sm:text-4xl md:text-5xl">
             <span className="text-main-color">D</span>omains
           </h1>
           {(user.role === "admin" ||
@@ -335,7 +336,7 @@ function Index({ user }: { user: User & { partner: Partner } }) {
             </>
           )} */}
           <div className="flex w-full flex-wrap justify-center gap-5">
-            <div className="flex flex-col items-start gap-1">
+            <div className="flex w-full max-w-96 flex-col items-start gap-1 sm:w-96">
               <label className="text-sm font-normal text-fg-muted">
                 Search Domain
               </label>
@@ -345,7 +346,7 @@ function Index({ user }: { user: User & { partner: Partner } }) {
                   setSearchField(() => e);
                   setPage(1);
                 }}
-                className="relative  flex w-96 flex-col"
+                className="relative flex w-full flex-col"
               >
                 <Input
                   placeholder="Search Domain Name Or Note"
@@ -354,7 +355,7 @@ function Index({ user }: { user: User & { partner: Partner } }) {
                 <IoSearchCircleSharp className="text-super-main-color absolute bottom-0 left-2 top-0 m-auto text-3xl" />
               </SearchField>
             </div>
-            <div className="flex flex-col items-start gap-1">
+            <div className="flex w-full max-w-96 flex-col items-start gap-1 sm:w-96">
               <label className="text-sm font-normal text-fg-muted">
                 Select Partner
               </label>
@@ -382,7 +383,7 @@ function Index({ user }: { user: User & { partner: Partner } }) {
                 loading={partners.isLoading}
                 options={partners.data ?? []}
                 placeholder="Select Partner"
-                className="h-10 w-96 rounded-full border border-line-strong bg-surface/40 text-left text-sm text-fg outline-0 ring-2 ring-main-color/30"
+                className="h-10 w-full rounded-full border border-line-strong bg-surface/40 text-left text-sm text-fg outline-0 ring-2 ring-main-color/30"
                 panelClassName="oxy-overlay-panel"
               />
             </div>
@@ -421,7 +422,7 @@ function Index({ user }: { user: User & { partner: Partner } }) {
                       <button
                         type="button"
                         onClick={handleToggleLoadSort}
-                        className="flex items-center gap-1 text-fg-muted transition hover:text-main-color"
+                        className="flex min-h-10 items-center gap-1 text-fg-muted transition hover:text-main-color"
                         title="Sort by worst load time across regions"
                       >
                         Worst load
@@ -461,27 +462,12 @@ function Index({ user }: { user: User & { partner: Partner } }) {
             </div>
           </div>
           <div className="flex w-full justify-center">
-            <div className="rounded-full border border-line-strong bg-panel-raised px-3 py-2">
+            <div className="max-w-full rounded-3xl border border-line-strong bg-panel-raised px-2 py-2 sm:px-3">
               <Pagination
                 onChange={(e, page) => setPage(page)}
                 page={page}
                 count={totalPage}
                 color="primary"
-                sx={{
-                  "& .MuiPaginationItem-root": {
-                    color: "rgb(var(--fg))",
-                    borderColor: "var(--line-strong)",
-                  },
-                  "& .MuiPaginationItem-root.Mui-selected": {
-                    backgroundColor: "#00ABE4",
-                    color: "#ffffff",
-                    "&:hover": { backgroundColor: "#0096c7" },
-                  },
-                  "& .MuiPaginationItem-root:hover": {
-                    backgroundColor: "rgba(0, 171, 228, 0.2)",
-                  },
-                  "& .MuiPaginationItem-icon": { color: "rgb(var(--fg))" },
-                }}
               />
             </div>
           </div>

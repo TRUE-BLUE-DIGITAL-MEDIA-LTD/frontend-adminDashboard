@@ -31,7 +31,7 @@ export default function ClashingShifts({ shifts, locations, value, onChange, nam
             ["delete", "Delete these shifts"],
           ] as [ShiftAction, string][]
         ).map(([v, label]) => (
-          <label key={v} className="inline-flex cursor-pointer items-center gap-2 text-fg">
+          <label key={v} className="inline-flex min-h-10 cursor-pointer items-center gap-2 text-fg">
             <input
               type="radio"
               name={name}

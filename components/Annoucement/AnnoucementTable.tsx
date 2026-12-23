@@ -1,8 +1,8 @@
 import React from "react";
 import PopupLayout from "../../layouts/PopupLayout";
 import AnnoucementCreate from "./AnnoucementCreate";
-import { Toast } from "primereact/toast";
-import { Pagination } from "@mui/material";
+import { Toast } from "../ui/toast";
+import { Pagination } from "../ui/pagination";
 import {
   useDeleteAnnouncement,
   useGetByPageAnnouncement,
@@ -10,23 +10,11 @@ import {
 } from "../../react-query";
 import { timeLeft } from "../../utils";
 import Ping from "../common/Ping";
-import Swal from "sweetalert2";
+import Swal from "../ui/swal";
 import { ErrorMessages } from "../../models";
 import { MdSettings } from "react-icons/md";
 import { FiPlus, FiTrash2 } from "react-icons/fi";
 
-
-const paginationSx = {
-  "& .MuiPaginationItem-root": { color: "rgb(var(--fg))" },
-  "& .MuiPaginationItem-root.Mui-selected": {
-    backgroundColor: "#00ABE4",
-    color: "#ffffff",
-  },
-  "& .MuiPaginationItem-root:hover": {
-    backgroundColor: "var(--hover)",
-  },
-  "& .MuiPaginationItem-icon": { color: "rgb(var(--fg))" },
-};
 
 function AnnoucementTable() {
   const [loading, setLoading] = React.useState<boolean>(false);
@@ -97,7 +85,7 @@ function AnnoucementTable() {
 
           <button
             onClick={() => setTriggerCreate(true)}
-            className="inline-flex items-center gap-2 rounded-full border border-fg bg-fg px-4 py-2 text-sm font-semibold text-surface transition hover:border-main-color hover:bg-main-color hover:text-white active:scale-95"
+            className="inline-flex items-center min-h-10 gap-2 rounded-full border border-fg bg-fg px-4 py-2 text-sm font-semibold text-surface transition hover:border-main-color hover:bg-main-color hover:text-white active:scale-95"
           >
             <FiPlus />
             Create Announcement
@@ -105,12 +93,12 @@ function AnnoucementTable() {
         </header>
 
         <main className="w-full overflow-auto">
-          <table className="w-full min-w-[700px] table-fixed text-left text-sm">
+          <table className="w-full table-fixed sm:min-w-[700px] text-left text-sm">
             <thead className="sticky top-0 z-20 border-b border-line bg-panel/95 backdrop-blur">
               <tr className="text-[11px] font-semibold uppercase tracking-wider text-fg-subtle">
                 <th className="px-5 py-3">Announcement</th>
                 <th className="hidden px-3 py-3 lg:table-cell">Schedule</th>
-                <th className="px-3 py-3">Status</th>
+                <th className="w-24 px-3 py-3 sm:w-auto">Status</th>
                 <th className="w-20 px-5 py-3 text-right">Actions</th>
               </tr>
             </thead>
@@ -200,7 +188,7 @@ function AnnoucementTable() {
                               disabled={loading}
                               title="Delete"
                               onClick={() => handleDelete(annoucement.id)}
-                              className="rounded-lg p-2 text-rose-400 transition hover:bg-rose-500/10 hover:text-rose-300 disabled:opacity-50"
+                              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-rose-400 transition hover:bg-rose-500/10 hover:text-rose-300 disabled:opacity-50"
                             >
                               <FiTrash2 className="text-base" />
                             </button>
@@ -213,7 +201,7 @@ function AnnoucementTable() {
           </table>
         </main>
         <div className="flex justify-center border-t border-line px-5 py-4">
-          <div className="rounded-full border border-line-strong bg-panel-raised px-3 py-2">
+          <div className="max-w-full rounded-3xl border border-line-strong bg-panel-raised px-1 py-1 sm:rounded-full sm:px-3 sm:py-2">
             <Pagination
               page={page}
               onChange={(e, page) => {
@@ -221,7 +209,6 @@ function AnnoucementTable() {
               }}
               count={totalPage}
               color="primary"
-              sx={paginationSx}
             />
           </div>
         </div>

@@ -5,7 +5,9 @@ import { FaUndo } from "react-icons/fa";
 import { formatCurrency, formatUSDCurrency } from "../../utils";
 import { useGetTransacntionOxypoint } from "../../react-query";
 import { FormEvent, useState } from "react";
-import { Box, Button, Pagination, TextField } from "@mui/material";
+import { Button } from "../ui/button";
+import { Pagination } from "../ui/pagination";
+import { TextField } from "../ui/textField";
 
 const RecentTransaction: React.FC = () => {
   const [page, setPage] = useState(1);
@@ -58,7 +60,7 @@ const RecentTransaction: React.FC = () => {
   };
 
   return (
-    <div className="rounded-xl bg-panel p-6 shadow-md">
+    <div className="rounded-xl bg-panel p-4 shadow-md sm:p-6">
       <div className="mb-4 flex items-center justify-between">
         <h2 className="text-xl font-semibold text-fg">
           Recent Transactions
@@ -73,23 +75,23 @@ const RecentTransaction: React.FC = () => {
           return (
             <div
               key={tx.id}
-              className={`flex items-center justify-between rounded-lg p-3 transition-colors duration-200 ${tx.status === TransactionStatus.FAILED ? "bg-red-500/10" : "bg-panel-raised hover:bg-hover"}`}
+              className={`flex items-center justify-between gap-3 rounded-lg p-3 transition-colors duration-200 ${tx.status === TransactionStatus.FAILED ? "bg-red-500/10" : "bg-panel-raised hover:bg-hover"}`}
             >
               {/* Left side: Icon + Text */}
-              <div className="flex items-center space-x-4">
+              <div className="flex min-w-0 items-center space-x-3 sm:space-x-4">
                 <div
-                  className={`flex h-10 w-10 items-center justify-center rounded-full ${colors}`}
+                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${colors}`}
                 >
                   <Icon />
                 </div>
-                <div>
-                  <div className="flex gap-1">
+                <div className="min-w-0">
+                  <div className="flex flex-wrap gap-1">
                     <div
                       className={`flex w-max items-center justify-center rounded-xl px-2 text-xs font-semibold text-fg ${colors}`}
                     >
                       {tx.type}{" "}
                     </div>
-                    <span className="text-sm font-semibold text-fg-muted">
+                    <span className="min-w-0 text-sm font-semibold text-fg-muted [overflow-wrap:anywhere]">
                       {tx.detail}
                     </span>
                   </div>
@@ -107,7 +109,7 @@ const RecentTransaction: React.FC = () => {
                 </div>
               </div>
               {/* Right side: Amount + Fee */}
-              <div className="text-right">
+              <div className="shrink-0 text-right">
                 <p className={`font-bold ${amountColor}`}>
                   {tx.status === TransactionStatus.FAILED
                     ? "Failed"
@@ -119,7 +121,7 @@ const RecentTransaction: React.FC = () => {
         })}
       </div>
       <div className="mt-5 flex w-full justify-center">
-        <Box className="mt-5 flex w-full flex-col items-center justify-center gap-4 md:flex-row">
+        <div className="mt-5 flex w-full flex-col items-center justify-center gap-4 md:flex-row">
           <Pagination
             onChange={(e, newPage) => setPage(newPage)}
             page={page}
@@ -128,8 +130,7 @@ const RecentTransaction: React.FC = () => {
             showFirstButton
             showLastButton
           />
-          <Box
-            component="form"
+          <form
             onSubmit={handleJumpToPage}
             className="flex items-center gap-2"
           >
@@ -140,13 +141,13 @@ const RecentTransaction: React.FC = () => {
               variant="outlined"
               value={jumpToPageInput}
               onChange={(e) => setJumpToPageInput(e.target.value)}
-              sx={{ width: "100px" }}
+              className="w-[100px]"
             />
             <Button type="submit" variant="contained">
               Go
             </Button>
-          </Box>
-        </Box>
+          </form>
+        </div>
       </div>
     </div>
   );

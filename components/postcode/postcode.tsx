@@ -6,7 +6,7 @@ import {
   GetProvincesInCountryService,
 } from "../../services/tools/postcode";
 import CountryInput from "./countryInput";
-import { Skeleton } from "@mui/material";
+import { Skeleton } from "../ui/skeleton";
 import ProvinceInput from "./provinceInput";
 import { loadingNumber } from "../../data/loadingNumber";
 import Cities from "./cities";
@@ -85,8 +85,8 @@ function Postcode() {
   };
   return (
     <div className="mt-20 w-full">
-      <header className="flex  w-full flex-col items-center justify-center gap-10 font-Poppins">
-        <section className="flex w-80 flex-col items-center justify-center gap-5">
+      <header className="flex w-full flex-col items-center justify-center gap-10 px-4 font-Poppins">
+        <section className="flex w-full max-w-80 flex-col items-center justify-center gap-5">
           <CountryInput
             handleChangeQueryPostcode={handleChangeQueryPostcode}
             setQueryPostcode={setQueryPostcode}
@@ -113,7 +113,7 @@ function Postcode() {
       </header>
       <main className="mb-5 flex w-full justify-center">
         {postalCodes.isFetching ? (
-          <ul className="grid  w-10/12 grid-cols-5 gap-5">
+          <ul className="grid w-10/12 grid-cols-1 gap-5 md:grid-cols-3 xl:grid-cols-5">
             {loadingNumber.map((list) => {
               return <Skeleton animation="wave" key={list} height={200} />;
             })}

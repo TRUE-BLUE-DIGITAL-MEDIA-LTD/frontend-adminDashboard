@@ -13,10 +13,10 @@ function NewsPartnerLeague() {
   const news = useGetNewsPartnerLeagueTable();
   return (
     <div className="h-max min-h-96  w-full max-w-7xl overflow-hidden rounded-lg border">
-      <section className="flex w-full items-center justify-between bg-panel-raised p-3">
+      <section className="flex w-full flex-wrap items-center justify-between gap-2 bg-panel-raised p-3">
         <div className="flex items-center justify-center gap-3">
           <MdNewspaper className="text-fg" />
-          <span className="text-lg font-semibold">
+          <span className="text-base font-semibold sm:text-lg">
             Regional Performance News
           </span>
         </div>
@@ -30,10 +30,10 @@ function NewsPartnerLeague() {
           </span>
         </div>
       </section>
-      <ul className="grid w-full grid-cols-2 gap-2 p-3">
+      <ul className="grid w-full grid-cols-1 gap-2 p-3 sm:grid-cols-2">
         {news.data?.map((data, index) => {
           return (
-            <li key={index} className="h-max w-full ">
+            <li key={index} className="h-max w-full min-w-0">
               <div className="w-full">
                 <span className="text-lg font-semibold">{data.country}</span>
               </div>
@@ -99,8 +99,8 @@ function ListNews({ list, index }: PropsListNews) {
     text_color = "text-fg";
   }
   return (
-    <li key={index} className="flex w-full items-center justify-between">
-      <div className="flex items-center justify-center gap-2">
+    <li key={index} className="flex w-full items-center justify-between gap-2">
+      <div className="flex min-w-0 items-center justify-center gap-2">
         {position === 1 ? (
           <div className="flex items-center space-x-3">
             <div className="gradient-gold flex h-8 w-8 items-center justify-center rounded-full text-sm font-bold text-white">
@@ -133,9 +133,11 @@ function ListNews({ list, index }: PropsListNews) {
             {position}
           </div>
         )}
-        <span className={`font-semibold ${text_color}`}>{list.region}</span>
+        <span
+          className={`min-w-0 font-semibold [overflow-wrap:anywhere] ${text_color}`}
+        >{list.region}</span>
       </div>
-      <div>
+      <div className="shrink-0">
         <span className={`${text_color} font-bold`}>
           {list.percent.toFixed(2)}%
         </span>{" "}

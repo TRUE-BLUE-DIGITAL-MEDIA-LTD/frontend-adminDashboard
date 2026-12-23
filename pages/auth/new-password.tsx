@@ -5,8 +5,10 @@ import { GetUser } from "../../services/admin/user";
 import { Message, User } from "../../models";
 import { useRouter } from "next/router";
 import { NewPasswordService } from "../../services/auth/new-password";
-import { Alert, Avatar, Snackbar, TextField, Typography } from "@mui/material";
-import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
+import { Alert, Snackbar } from "../../components/ui/snackbar";
+import { Avatar, Typography } from "../../components/ui/misc";
+import { TextField } from "../../components/ui/textField";
+import { LockOutlinedIcon } from "../../components/ui/icons";
 import ThemeToggle from "../../components/common/ThemeToggle";
 function NewPassword({ user }: { user: User }) {
   const router = useRouter();
@@ -61,12 +63,12 @@ function NewPassword({ user }: { user: User }) {
     setOpen(false);
   };
   return (
-    <div className="flex h-screen w-screen items-center justify-center bg-gradient-to-b from-second-color to-supper-main-color text-fg dark:from-panel dark:to-surface">
+    <div className="flex min-h-[100dvh] w-full items-center justify-center bg-gradient-to-b from-second-color to-supper-main-color text-fg dark:from-panel dark:to-surface">
       <div className="fixed right-4 top-4 z-50">
         <ThemeToggle compact />
       </div>
       {triggerRedirect && (
-        <div className="absolute bottom-0 left-0 right-0 top-0 z-40 m-auto h-screen w-screen animate-pulse bg-blue-300/80 backdrop-blur-sm"></div>
+        <div className="fixed inset-0 z-40 animate-pulse bg-blue-300/80 backdrop-blur-sm"></div>
       )}
       <Snackbar open={open} autoHideDuration={6000} onClose={handleClose}>
         <Alert variant="filled" severity={message?.status}>
@@ -74,14 +76,14 @@ function NewPassword({ user }: { user: User }) {
         </Alert>
       </Snackbar>
 
-      <div className="flex w-8/12 flex-col items-center justify-center gap-2">
-        <Avatar sx={{ m: 1, bgcolor: "secondary.main" }}>
+      <div className="flex w-full flex-col items-center px-4 py-16 sm:w-8/12 justify-center gap-2">
+        <Avatar className="m-2 bg-main-color text-white">
           <LockOutlinedIcon />
         </Avatar>
         <Typography component="h1" variant="h5">
           Enter New Password
         </Typography>
-        <form className="flex w-96 flex-col" onSubmit={handleSubmit}>
+        <form className="flex w-full max-w-sm flex-col" onSubmit={handleSubmit}>
           <TextField
             margin="normal"
             required

@@ -60,7 +60,7 @@ function StaffPage({ user, me: serverMe }: Props) {
                   role="tab"
                   aria-selected={section === s.id}
                   onClick={() => setSection(s.id)}
-                  className={`rounded-full px-4 py-1.5 text-sm font-semibold transition ${
+                  className={`min-h-10 rounded-full px-4 py-1.5 text-sm font-semibold transition ${
                     section === s.id
                       ? "bg-main-color/15 text-main-color"
                       : "text-fg-muted hover:bg-hover hover:text-fg"
@@ -70,9 +70,9 @@ function StaffPage({ user, me: serverMe }: Props) {
                 </button>
               ))}
             </div>
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3">
               {isAdmin && (
-                <label className="inline-flex items-center gap-2 text-sm text-fg-muted">
+                <label className="inline-flex min-h-10 items-center gap-2 text-sm text-fg-muted">
                   <input
                     type="checkbox"
                     className="accent-main-color"

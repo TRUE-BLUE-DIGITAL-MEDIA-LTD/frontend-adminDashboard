@@ -1,18 +1,10 @@
 import { useRouter } from "next/router";
 import React, { MouseEvent, useEffect, useRef, useState } from "react";
-import Swal from "sweetalert2";
-import {
-  Box,
-  Container,
-  Grid,
-  IconButton,
-  InputAdornment,
-  InputLabel,
-  OutlinedInput,
-  TextField,
-} from "@mui/material";
+import Swal from "../../components/ui/swal";
+import { IconButton, InputAdornment } from "../../components/ui/misc";
+import { InputLabel, OutlinedInput, TextField } from "../../components/ui/textField";
 import Image from "next/image";
-import { Visibility, VisibilityOff } from "@mui/icons-material";
+import { Visibility, VisibilityOff } from "../../components/ui/icons";
 import Link from "next/link";
 import { Turnstile, type TurnstileInstance } from "@marsidev/react-turnstile";
 import {
@@ -241,18 +233,12 @@ function SignUp() {
     !!validateData.password;
 
   return (
-    <div className="bg-gradient-to-b from-second-color to-supper-main-color text-fg dark:from-panel dark:to-surface py-10">
+    <div className="bg-gradient-to-b from-second-color to-supper-main-color min-h-[100dvh] text-fg dark:from-panel dark:to-surface py-10">
       <div className="fixed right-4 top-4 z-50">
         <ThemeToggle compact />
       </div>
-      <Container component="main" maxWidth="xs">
-        <Box
-          sx={{
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-          }}
-        >
+      <main className="mx-auto w-full max-w-md px-4">
+        <div className="flex flex-col items-center">
           <div className="relative h-10 w-10 overflow-hidden rounded-full bg-surface">
             <Image
               alt="logo"
@@ -267,14 +253,13 @@ function SignUp() {
               <h1 className="font-Poppins text-xl font-semibold">
                 Sign Up to OxyClick
               </h1>
-              <Box
-                component="form"
+              <form
                 noValidate
                 className="flex flex-col gap-5"
                 onSubmit={handleSubmit}
               >
-                <Grid container spacing={2}>
-                  <Grid item xs={12}>
+                <div className="flex flex-col gap-4">
+                  <div>
                     <InputLabel>Name</InputLabel>
                     <TextField
                       required
@@ -288,8 +273,8 @@ function SignUp() {
                     <InputLabel className="text-red-500">
                       {validateData.name}
                     </InputLabel>
-                  </Grid>
-                  <Grid item xs={12}>
+                  </div>
+                  <div>
                     <InputLabel>Email Address</InputLabel>
                     <TextField
                       required
@@ -304,9 +289,9 @@ function SignUp() {
                     <InputLabel className="text-red-500">
                       {validateData.email}
                     </InputLabel>
-                  </Grid>
+                  </div>
 
-                  <Grid item xs={12}>
+                  <div>
                     <InputLabel>Password</InputLabel>
                     <OutlinedInput
                       required
@@ -331,8 +316,8 @@ function SignUp() {
                     <InputLabel className="text-red-500">
                       {validateData.password}
                     </InputLabel>
-                  </Grid>
-                  <Grid item xs={12}>
+                  </div>
+                  <div>
                     <InputLabel>Confirm Password</InputLabel>
                     <OutlinedInput
                       required
@@ -358,8 +343,8 @@ function SignUp() {
                     <InputLabel className="text-red-500">
                       {validateData.confirmPassword}
                     </InputLabel>
-                  </Grid>
-                </Grid>
+                  </div>
+                </div>
 
                 <Turnstile
                   ref={formTurnstile}
@@ -387,12 +372,12 @@ function SignUp() {
                   <span> Already have an account? </span>
                   <Link
                     href="/auth/sign-in"
-                    className="cursor-pointer text-blue-600"
+                    className="-my-2 inline-block cursor-pointer py-2 text-blue-600"
                   >
                     Sign in
                   </Link>
                 </section>
-              </Box>
+              </form>
             </>
           ) : (
             <>
@@ -400,10 +385,9 @@ function SignUp() {
                 Check your email
               </h1>
               <p className="mt-2 text-center font-Poppins text-sm text-icon-color">
-                We sent a 6-digit code to <b>{signUpData.email}</b>
+                We sent a 6-digit code to <b className="break-all">{signUpData.email}</b>
               </p>
-              <Box
-                component="form"
+              <form
                 noValidate
                 className="mt-5 flex w-full flex-col gap-4"
                 onSubmit={handleVerify}
@@ -458,7 +442,7 @@ function SignUp() {
                     <button
                       type="button"
                       onClick={handleResend}
-                      className="text-blue-600"
+                      className="min-h-10 px-2 text-blue-600"
                     >
                       Resend code
                     </button>
@@ -466,16 +450,16 @@ function SignUp() {
                   <button
                     type="button"
                     onClick={backToForm}
-                    className="text-blue-600"
+                    className="min-h-10 px-2 text-blue-600"
                   >
                     Use a different email
                   </button>
                 </section>
-              </Box>
+              </form>
             </>
           )}
-        </Box>
-      </Container>
+        </div>
+      </main>
     </div>
   );
 }

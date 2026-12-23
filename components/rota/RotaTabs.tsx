@@ -45,7 +45,7 @@ export default function RotaTabs() {
                 <Link
                   href={tab.href}
                   aria-current={active ? "page" : undefined}
-                  className={`inline-flex h-9 items-center gap-2 whitespace-nowrap rounded-xl px-3 text-sm font-semibold no-underline transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-main-color sm:px-4 ${
+                  className={`inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-xl px-3 text-sm font-semibold no-underline transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-main-color sm:px-4 ${
                     active
                       ? "bg-fg text-surface shadow-sm"
                       : "text-fg-muted hover:bg-hover hover:text-fg"

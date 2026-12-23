@@ -4,7 +4,7 @@ import { MdCheck, MdCheckBox, MdClear, MdSettings } from "react-icons/md";
 import { UseQueryResult } from "@tanstack/react-query";
 import { useGetUser } from "../../../react-query";
 import { UpdatePartnerService } from "../../../services/admin/partner";
-import Swal from "sweetalert2";
+import Swal from "../../ui/swal";
 
 type Props = {
   selectPartner: Partner;

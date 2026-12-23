@@ -153,7 +153,7 @@ export default function ChatMessageList({ messages, queue, assistant, onSuggest 
               key={s}
               type="button"
               onClick={() => onSuggest(s)}
-              className="rounded-lg border border-line px-3 py-2 text-left text-xs text-fg-muted hover:border-blue-500/50 hover:bg-blue-500/5 hover:text-fg"
+              className="min-h-10 rounded-lg border border-line px-3 py-2 text-left text-xs text-fg-muted hover:border-blue-500/50 hover:bg-blue-500/5 hover:text-fg"
             >
               {s}
             </button>

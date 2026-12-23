@@ -1,4 +1,4 @@
-import Swal from "sweetalert2";
+import Swal from "../ui/swal";
 import { RiErrorWarningLine } from "react-icons/ri";
 import {
   useCancelSmsBulkEmail,
@@ -70,10 +70,10 @@ function EmailTab({ user }: SmsBulkProps) {
 
   return (
     <>
-      <section className="flex w-10/12 flex-col items-start justify-start gap-5">
+      <section className="flex w-full flex-col items-start justify-start gap-5 px-4 sm:w-10/12 sm:px-0">
         <h1 className="text-lg font-semibold">My emails</h1>
         {(!activeEmails.data || activeEmails.data.data.length === 0) && (
-          <div className="flex w-96 flex-col items-center justify-center gap-5 rounded-md bg-panel p-5 ring-1 ring-line-strong drop-shadow-xl">
+          <div className="flex w-full max-w-96 flex-col items-center justify-center gap-5 rounded-md bg-panel p-5 text-center ring-1 ring-line-strong drop-shadow-xl">
             <RiErrorWarningLine className="text-5xl" />
             <h3 className="text-xl">No operations.</h3>
             <span className="text-sm">Order an email address and use it to register on the target site</span>

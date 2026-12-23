@@ -20,9 +20,9 @@ vi.mock("../../../react-query/rota", () => ({
   useUpdateRotaStaff: () => ({ mutateAsync: mocks.update, isPending: false }),
   useCreateRotaStaff: () => ({ mutateAsync: mocks.create, isPending: false }),
 }));
-vi.mock("sweetalert2", () => ({ default: { fire: vi.fn() } }));
+vi.mock("../../ui/swal", () => ({ default: { fire: vi.fn() } }));
 
-import Swal from "sweetalert2";
+import Swal from "../../ui/swal";
 import StaffForm from "./StaffForm";
 
 const button = (text: string) =>

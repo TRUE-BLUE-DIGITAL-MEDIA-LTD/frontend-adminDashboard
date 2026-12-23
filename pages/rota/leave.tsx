@@ -70,7 +70,7 @@ function LeavePage({ user, me: serverMe }: Props) {
               </div>
               <select
                 aria-label="Location"
-                className={`${fieldClass} !w-auto`}
+                className={`${fieldClass} !w-auto max-w-full`}
                 value={locationId}
                 onChange={(e) => setLocationId(e.target.value)}
               >

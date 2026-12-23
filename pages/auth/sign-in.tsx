@@ -2,7 +2,8 @@ import { useRouter } from "next/router";
 import React, { useEffect, useState } from "react";
 import { InputSignInService, signInService } from "../../services/auth/sign-in";
 import { parseCookies, setCookie } from "nookies";
-import { Alert, Snackbar, TextField } from "@mui/material";
+import { Alert, Snackbar } from "../../components/ui/snackbar";
+import { TextField } from "../../components/ui/textField";
 import Image from "next/image";
 import Link from "next/link";
 import { Message } from "../../models";
@@ -103,12 +104,12 @@ function SignIn() {
     });
   };
   return (
-    <div className="flex h-screen w-screen flex-col items-center  justify-between bg-gradient-to-b from-second-color to-supper-main-color text-fg dark:from-panel dark:to-surface">
+    <div className="flex min-h-[100dvh] w-full flex-col items-center  justify-between bg-gradient-to-b from-second-color to-supper-main-color text-fg dark:from-panel dark:to-surface">
       <div className="fixed right-4 top-4 z-50">
         <ThemeToggle compact />
       </div>
       {triggerRedirect && (
-        <div className="absolute bottom-0 left-0 right-0 top-0 z-40 m-auto h-screen w-screen animate-pulse bg-blue-300/80 backdrop-blur-sm"></div>
+        <div className="fixed inset-0 z-40 animate-pulse bg-blue-300/80 backdrop-blur-sm"></div>
       )}
       <Snackbar open={open} autoHideDuration={6000} onClose={handleClose}>
         <Alert variant="filled" severity={message.status || "success"}>
@@ -116,13 +117,13 @@ function SignIn() {
         </Alert>
       </Snackbar>
       {triggerSetupTotp && signInData.email && (
-        <div className="fixed bottom-0 left-0 right-0 top-0 z-50 m-auto flex h-screen w-screen items-center justify-center">
+        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto p-4">
           <TotpRequire email={signInData.email} />
-          <footer className="fixed bottom-0 left-0 right-0 top-0 -z-10 h-screen w-screen bg-surface/30 backdrop-blur-md "></footer>
+          <footer className="fixed inset-0 -z-10 bg-surface/30 backdrop-blur-md "></footer>
         </div>
       )}
 
-      <div className="mt-32 flex w-8/12 flex-col items-center justify-center gap-2">
+      <div className="mt-20 flex w-full flex-col items-center px-4 sm:mt-32 sm:w-8/12 sm:px-0 justify-center gap-2">
         <div className="relative h-10 w-10 overflow-hidden rounded-full bg-surface">
           <Image
             src="/favicon.ico"
@@ -139,7 +140,7 @@ function SignIn() {
           <h1 className="font-Poppins text-base font-medium text-icon-color md:text-lg">
             Sign In To Enter Dashboard
           </h1>
-          <form className="flex w-80 flex-col" onSubmit={handleSubmit}>
+          <form className="flex w-full max-w-xs flex-col" onSubmit={handleSubmit}>
             <TextField
               margin="normal"
               required
@@ -184,7 +185,7 @@ function SignIn() {
               <span>Don&apos;t have an account?</span>
               <Link
                 href="/auth/sign-up"
-                className="cursor-pointer text-blue-600 underline"
+                className="-my-2 inline-block cursor-pointer py-2 text-blue-600 underline"
               >
                 Sign Up
               </Link>
@@ -193,7 +194,7 @@ function SignIn() {
         </div>
       </div>
       <footer className="mb-4 font-Poppins text-xs text-icon-color">
-        <section className="flex h-5 items-center  justify-center gap-1">
+        <section className="flex min-h-5 flex-wrap items-center justify-center gap-1 px-4">
           <span className="text text-center">Oxyclick.com</span>
           <div className="h-1 w-1 rounded-full bg-icon-color"></div>
           <span className="text text-center">Support</span>

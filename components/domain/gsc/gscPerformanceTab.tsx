@@ -50,7 +50,7 @@ function RowsTable({
   keyLabel: string;
 }) {
   return (
-    <div className="rounded-lg border">
+    <div className="min-w-0 rounded-lg border">
       <h3 className="border-b bg-panel-raised px-4 py-2 font-medium text-fg-muted">
         {title}
       </h3>
@@ -75,7 +75,7 @@ function RowsTable({
             )}
             {rows.slice(0, 50).map((row) => (
               <tr key={row.keys[0]} className="hover:bg-hover">
-                <td className="max-w-xs truncate px-4 py-2">{row.keys[0]}</td>
+                <td className="max-w-[10rem] truncate px-4 py-2 sm:max-w-xs">{row.keys[0]}</td>
                 <td className="px-2 py-2 text-right">{row.clicks}</td>
                 <td className="px-2 py-2 text-right">{row.impressions}</td>
                 <td className="px-2 py-2 text-right">
@@ -145,12 +145,12 @@ function GscPerformanceTab({ domainId }: { domainId: string }) {
 
   return (
     <div className="space-y-6">
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
         {PRESETS.map((preset) => (
           <button
             key={preset}
             onClick={() => setDays(preset)}
-            className={`rounded-full px-4 py-1 text-sm font-medium transition ${
+            className={`min-h-10 rounded-full px-4 py-1 text-sm font-medium transition ${
               days === preset
                 ? "bg-blue-600 text-white"
                 : "bg-panel-raised text-fg-muted hover:bg-hover"
@@ -161,12 +161,12 @@ function GscPerformanceTab({ domainId }: { domainId: string }) {
         ))}
       </div>
 
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <div className="rounded-lg border bg-blue-500/10 p-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        <div className="min-w-0 break-words rounded-lg border bg-blue-500/10 p-3 sm:p-4">
           <div className="text-xs uppercase text-blue-700 dark:text-blue-400">Total Clicks</div>
           <div className="text-2xl font-bold text-blue-900 dark:text-blue-400">{totalClicks}</div>
         </div>
-        <div className="rounded-lg border bg-purple-500/10 p-4">
+        <div className="min-w-0 break-words rounded-lg border bg-purple-500/10 p-3 sm:p-4">
           <div className="text-xs uppercase text-purple-700 dark:text-purple-400">
             Total Impressions
           </div>
@@ -174,13 +174,13 @@ function GscPerformanceTab({ domainId }: { domainId: string }) {
             {totalImpressions}
           </div>
         </div>
-        <div className="rounded-lg border bg-green-500/10 p-4">
+        <div className="min-w-0 break-words rounded-lg border bg-green-500/10 p-3 sm:p-4">
           <div className="text-xs uppercase text-green-700 dark:text-green-400">Average CTR</div>
           <div className="text-2xl font-bold text-green-900 dark:text-green-400">
             {avgCtr.toFixed(1)}%
           </div>
         </div>
-        <div className="rounded-lg border bg-orange-500/10 p-4">
+        <div className="min-w-0 break-words rounded-lg border bg-orange-500/10 p-3 sm:p-4">
           <div className="text-xs uppercase text-orange-700 dark:text-orange-400">
             Average Position
           </div>
@@ -190,7 +190,7 @@ function GscPerformanceTab({ domainId }: { domainId: string }) {
         </div>
       </div>
 
-      <div className="rounded-lg border p-4">
+      <div className="relative min-w-0 rounded-lg border p-2 sm:p-4">
         <Line
           key={resolved}
           data={{

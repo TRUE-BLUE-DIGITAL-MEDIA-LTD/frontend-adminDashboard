@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import Swal from "sweetalert2";
+import Swal from "../../ui/swal";
 import type { ClockInBody, GeoPoint, RotaJobRole, RotaLocation } from "../../../models";
 import { useAttendanceMe, useClockIn, useClockOut, useFinishShift, useStartBreak } from "../../../react-query/rota";
 import { isPhone } from "../../../utils/rota/device";

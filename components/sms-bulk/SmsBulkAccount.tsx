@@ -1,6 +1,6 @@
 import moment from "moment";
 import { useState } from "react";
-import Swal from "sweetalert2";
+import Swal from "../ui/swal";
 import { ErrorMessages, SmsBulkAccount as TypeSmsBulkAccount } from "../../models";
 import { useGetSmsBulkAccounts, useUpdateSmsBulkAccount } from "../../react-query";
 
@@ -45,7 +45,7 @@ function SmsBulkAccount({ account }: Props) {
   };
 
   return (
-    <li className="flex h-max w-80 flex-col gap-2 overflow-hidden rounded-lg border p-3 font-Poppins">
+    <li className="flex h-max w-80 max-w-full flex-col gap-2 overflow-hidden rounded-lg border p-3 font-Poppins">
       <div className="flex items-center justify-between gap-2 border-b pb-1">
         <h1 title={account.username} className="min-w-0 flex-1 truncate text-lg font-bold">
           <span className="text-base text-fg-subtle">Username: </span>
@@ -68,13 +68,13 @@ function SmsBulkAccount({ account }: Props) {
         value={apiKey}
         onChange={(e) => setApiKey(e.target.value)}
         placeholder="New API key"
-        className="h-8 min-w-0 rounded border px-2 text-sm"
+        className="h-10 min-w-0 rounded border px-2 text-sm"
       />
       <input
         value={webhookSecret}
         onChange={(e) => setWebhookSecret(e.target.value)}
         placeholder="New webhook secret"
-        className="h-8 min-w-0 rounded border px-2 text-sm"
+        className="h-10 min-w-0 rounded border px-2 text-sm"
       />
       <div className="flex gap-2">
         <button
@@ -85,14 +85,14 @@ function SmsBulkAccount({ account }: Props) {
               ...(webhookSecret ? { webhookSecret } : {}),
             })
           }
-          className="h-9 flex-1 rounded-lg border text-sm disabled:opacity-40"
+          className="h-10 flex-1 rounded-lg border text-sm disabled:opacity-40"
         >
           Save keys
         </button>
         <button
           disabled={update.isPending || account.isActive}
           onClick={() => run({ isActive: true })}
-          className="h-9 flex-1 rounded-lg bg-panel text-sm text-fg disabled:opacity-40"
+          className="h-10 flex-1 rounded-lg bg-panel text-sm text-fg disabled:opacity-40"
         >
           {update.isPending ? "Loading.." : "Activate"}
         </button>

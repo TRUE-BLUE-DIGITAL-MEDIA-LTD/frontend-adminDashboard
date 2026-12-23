@@ -7,29 +7,18 @@ import {
   SearchField,
   TextField,
 } from "react-aria-components";
-import { MenuItem, Pagination, TextField as TextFieldMUI } from "@mui/material";
+import { MenuItem, TextField as TextFieldMUI } from "../../ui/textField";
+import { Pagination } from "../../ui/pagination";
 import { UseQueryResult, useQuery } from "@tanstack/react-query";
 import { ResponseGetAllAccountByPageService } from "../../../services/admin/account";
 import { ErrorMessages, Partner, User } from "../../../models";
 import { GetPartnerByPageService } from "../../../services/admin/partner";
 import { IoSearchCircleSharp } from "react-icons/io5";
-import Swal from "sweetalert2";
+import Swal from "../../ui/swal";
 import {
   AssignPartnerToUserService,
   UnAssignPartnerToUserService,
 } from "../../../services/admin/user";
-
-const paginationSx = {
-  "& .MuiPaginationItem-root": { color: "rgb(var(--fg))" },
-  "& .MuiPaginationItem-root.Mui-selected": {
-    backgroundColor: "#00ABE4",
-    color: "#ffffff",
-  },
-  "& .MuiPaginationItem-root:hover": {
-    backgroundColor: "var(--hover)",
-  },
-  "& .MuiPaginationItem-icon": { color: "rgb(var(--fg))" },
-};
 
 type AssignPartnerProps = {
   accounts: UseQueryResult<ResponseGetAllAccountByPageService, Error>;
@@ -129,8 +118,8 @@ function AssignPartner({
   };
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 font-Poppins">
-      <Form className="relative z-10 flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-line bg-panel text-fg shadow-2xl">
-        <header className="flex shrink-0 flex-col gap-3 border-b border-line px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
+      <Form className="relative z-10 flex max-h-[90dvh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-line bg-panel text-fg shadow-2xl">
+        <header className="flex shrink-0 flex-col gap-3 border-b border-line px-4 sm:px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h2 className="text-lg font-semibold text-fg">Assign partner</h2>
             <p className="text-xs text-fg-subtle">
@@ -143,7 +132,7 @@ function AssignPartner({
               onChange={(e) => {
                 setSearchField(() => e);
               }}
-              className="relative flex w-56 flex-col sm:w-64"
+              className="relative flex min-w-0 flex-1 flex-col sm:w-64 sm:flex-none"
             >
               <Input
                 placeholder="Search name or manager"
@@ -157,7 +146,7 @@ function AssignPartner({
                 document.body.style.overflow = "auto";
                 setTriggerAssignPartner(() => false);
               }}
-              className="rounded-lg px-2 py-1 text-fg-muted hover:bg-hover hover:text-fg"
+              className="inline-flex min-h-10 min-w-10 shrink-0 items-center justify-center rounded-lg px-2 py-1 text-fg-muted hover:bg-hover hover:text-fg"
               aria-label="Close"
             >
               ✕
@@ -197,7 +186,7 @@ function AssignPartner({
                     {isAssigned ? (
                       <Button
                         onPress={handleUnassignPartnerToUser}
-                        className="shrink-0 rounded-full border border-rose-500/40 bg-rose-500/20 px-3 py-1.5 text-xs font-medium text-rose-300 transition hover:bg-rose-500/30"
+                        className="min-h-10 shrink-0 rounded-full border border-rose-500/40 bg-rose-500/20 px-3 py-1.5 text-xs font-medium text-rose-300 transition hover:bg-rose-500/30"
                       >
                         Unassign
                       </Button>
@@ -208,7 +197,7 @@ function AssignPartner({
                             partnerId: partner.id,
                           })
                         }
-                        className="shrink-0 rounded-full border border-emerald-500/30 bg-emerald-500/15 px-3 py-1.5 text-xs font-medium text-emerald-300 transition hover:bg-emerald-500/25"
+                        className="min-h-10 shrink-0 rounded-full border border-emerald-500/30 bg-emerald-500/15 px-3 py-1.5 text-xs font-medium text-emerald-300 transition hover:bg-emerald-500/25"
                       >
                         Assign
                       </Button>
@@ -217,13 +206,12 @@ function AssignPartner({
                 );
               })}
         </div>
-        <div className="flex shrink-0 justify-center border-t border-line px-6 py-3">
-          <div className="rounded-full border border-line-strong bg-panel-raised px-3 py-2">
+        <div className="flex shrink-0 justify-center border-t border-line px-4 sm:px-6 py-3">
+          <div className="max-w-full rounded-3xl border border-line-strong bg-panel-raised px-1 py-1 sm:rounded-full sm:px-3 sm:py-2">
             <Pagination
               onChange={(e, page) => setPage(page)}
               count={partners?.data?.meta.total || 1}
               color="primary"
-              sx={paginationSx}
             />
           </div>
         </div>

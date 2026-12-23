@@ -1,5 +1,5 @@
 import { RefObject, useEffect, useState } from "react";
-import Swal from "sweetalert2";
+import Swal from "../ui/swal";
 import type { OxyEditorRef } from "../../editor/react/OxyEditor";
 import { useLandingPageChat } from "../../hooks/useLandingPageChat";
 import ChatBanners from "./ChatBanners";

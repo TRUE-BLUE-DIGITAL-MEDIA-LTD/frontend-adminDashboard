@@ -18,7 +18,10 @@ import {
   UploadURLSingtureFavorIconService,
 } from "../../services/admin/landingPage";
 import DashboardLayout from "../../layouts/dashboardLayout";
-import { Alert, Autocomplete, MenuItem, Skeleton, Snackbar, TextField } from "@mui/material";
+import { Alert, Snackbar } from "../../components/ui/snackbar";
+import { Autocomplete } from "../../components/ui/combobox";
+import { MenuItem, TextField } from "../../components/ui/textField";
+import { Skeleton } from "../../components/ui/skeleton";
 import FullLoading from "../../components/loadings/fullLoading";
 import { languages } from "../../data/languages";
 import { BiUpload } from "react-icons/bi";
@@ -26,7 +29,7 @@ import Image, { ImageLoaderProps } from "next/image";
 import { GetAllCategories } from "../../services/admin/categories";
 import { MdDomainVerification } from "react-icons/md";
 import { OxyEditor, type OxyEditorRef } from "@/editor";
-import Swal from "sweetalert2";
+import Swal from "../../components/ui/swal";
 
 interface CreateLandingPageData {
   name: string;
@@ -198,7 +201,7 @@ function Index({ user }: { user: User }) {
       {isLoadingEditor && <FullLoading />}
       <div className="flow-root min-h-screen w-full bg-surface text-fg">
         <div className="mt-5 flex w-full justify-start bg-surface">
-          <div className="ml-20 w-full border-b-2 pb-2 pt-20 text-2xl font-bold">
+          <div className="mx-4 w-full border-b-2 pb-2 pt-10 text-xl font-bold sm:mx-0 sm:ml-20 sm:pt-20 sm:text-2xl">
             Create Landing Page
           </div>
         </div>
@@ -226,12 +229,12 @@ function Index({ user }: { user: User }) {
         />
 
         <div className="flex w-full justify-start">
-          <div className="ml-20 w-full border-b-2 pb-2 text-2xl font-bold">
+          <div className="mx-4 w-full border-b-2 pb-2 text-xl font-bold sm:mx-0 sm:ml-20 sm:text-2xl">
             General Information
           </div>
         </div>
         <div className="flex w-full flex-col items-center justify-center gap-5 py-5">
-          <div className="grid w-10/12 grid-cols-2 gap-5 2xl:grid-cols-3">
+          <div className="grid w-full grid-cols-1 gap-5 px-4 md:w-10/12 md:grid-cols-2 md:px-0 2xl:grid-cols-3 [&>*]:min-w-0">
             <TextField
               onChange={handleChangeLandingPageData}
               name="name"
@@ -279,12 +282,12 @@ function Index({ user }: { user: User }) {
           </div>
         </div>
         <div className="flex w-full justify-start">
-          <div className="ml-20 w-full border-b-2 pb-2 text-2xl font-bold">
+          <div className="mx-4 w-full border-b-2 pb-2 text-xl font-bold sm:mx-0 sm:ml-20 sm:text-2xl">
             SEO Information
           </div>
         </div>
         <div className="flex w-full flex-col flex-wrap items-center justify-center gap-5 py-5">
-          <div className="grid w-10/12 grid-cols-2 gap-5 2xl:grid-cols-3">
+          <div className="grid w-full grid-cols-1 gap-5 px-4 md:w-10/12 md:grid-cols-2 md:px-0 2xl:grid-cols-3 [&>*]:min-w-0">
             <TextField
               onChange={handleChangeLandingPageData}
               name="title"
@@ -353,12 +356,12 @@ function Index({ user }: { user: User }) {
           </div>
         </div>
         <div className="flex w-full justify-start">
-          <div className="ml-20 w-full border-b-2 pb-2 text-2xl font-bold">
+          <div className="mx-4 w-full border-b-2 pb-2 text-xl font-bold sm:mx-0 sm:ml-20 sm:text-2xl">
             Affiliate Link
           </div>
         </div>
         <div className="flex w-full flex-col items-center justify-center gap-5 py-5">
-          <div className="grid w-10/12 grid-cols-2 gap-5 2xl:grid-cols-3">
+          <div className="grid w-full grid-cols-1 gap-5 px-4 md:w-10/12 md:grid-cols-2 md:px-0 2xl:grid-cols-3 [&>*]:min-w-0">
             <TextField
               onChange={handleChangeLandingPageData}
               name="mainButton"
@@ -377,12 +380,12 @@ function Index({ user }: { user: User }) {
           </div>
         </div>
         <div className="flex w-full justify-start">
-          <div className="ml-20 w-full border-b-2 pb-2 text-2xl font-bold">
+          <div className="mx-4 w-full border-b-2 pb-2 text-xl font-bold sm:mx-0 sm:ml-20 sm:text-2xl">
             Domain Name (Optional)
           </div>
         </div>
         <div className="flex w-full flex-col items-center justify-center gap-5 py-5">
-          <div className="grid w-10/12 grid-cols-2 gap-5 2xl:grid-cols-3">
+          <div className="grid w-full grid-cols-1 gap-5 px-4 md:w-10/12 md:grid-cols-2 md:px-0 2xl:grid-cols-3 [&>*]:min-w-0">
             {domains.isLoading ? (
               <div>
                 <Skeleton height={70} />

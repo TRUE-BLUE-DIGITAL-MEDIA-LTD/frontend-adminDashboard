@@ -1,13 +1,8 @@
-import {
-  Alert,
-  Button,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  Pagination,
-  TextField,
-} from "@mui/material";
+import { Alert } from "../ui/snackbar";
+import { Button } from "../ui/button";
+import { Dialog, DialogActions, DialogContent, DialogTitle } from "../ui/dialog";
+import { Pagination } from "../ui/pagination";
+import { TextField } from "../ui/textField";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { LandingPage } from "../../models";
@@ -105,7 +100,7 @@ export default function ImportDesignDialog({
       <DialogTitle>Import design from another landing page</DialogTitle>
       <DialogContent dividers>
         {error && (
-          <Alert severity="error" sx={{ mb: 2 }}>
+          <Alert severity="error" className="mb-4">
             {error}
           </Alert>
         )}
@@ -144,10 +139,10 @@ export default function ImportDesignDialog({
                     <button
                       type="button"
                       onClick={() => setSelected(row)}
-                      className="flex w-full items-center justify-between gap-3 rounded-md border border-line px-3 py-2 text-left hover:bg-hover"
+                      className="flex min-h-10 w-full flex-col items-start gap-1 rounded-md border border-line px-3 py-2 text-left hover:bg-hover sm:flex-row sm:items-center sm:justify-between sm:gap-3"
                     >
-                      <span className="font-semibold">{row.name}</span>
-                      <span className="flex shrink-0 gap-3 text-xs text-fg-muted">
+                      <span className="min-w-0 break-words font-semibold">{row.name}</span>
+                      <span className="flex max-w-full shrink-0 flex-wrap gap-x-3 gap-y-1 text-xs text-fg-muted">
                         {row.domain?.name && <span>{row.domain.name}</span>}
                         {row.category?.title && (
                           <span>{row.category.title}</span>

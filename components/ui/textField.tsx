@@ -7,8 +7,9 @@ const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).jo
 type FieldEvent = React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>;
 type Size = "small" | "medium";
 
-const boxClass = (error?: boolean, color?: "success" | "warning") =>
+const boxClass = (error?: boolean, color?: "success" | "warning", disabled?: boolean) =>
   cx(
+    disabled && "bg-panel-raised",
     "flex w-full min-w-0 items-center gap-1 rounded-lg border focus-within:ring-1",
     error
       ? "border-red-500 focus-within:ring-red-500"
@@ -242,7 +243,7 @@ export function TextField({
           {required && <span aria-hidden="true"> *</span>}
         </label>
       )}
-      <div ref={InputProps?.ref} className={cx(boxClass(error, color), InputProps?.className)}>
+      <div ref={InputProps?.ref} className={cx(boxClass(error, color, rest.disabled), InputProps?.className)}>
         {InputProps?.startAdornment}
         {control}
         {InputProps?.endAdornment}

@@ -1,8 +1,8 @@
-import { Message, Note } from "@mui/icons-material";
+import { Message, Note } from "../ui/icons";
 import { useQuery } from "@tanstack/react-query";
 import { Editor } from "@tinymce/tinymce-react";
 import moment from "moment";
-import { Calendar } from "primereact/calendar";
+import { Calendar } from "../ui/calendar";
 import React, { useEffect, useRef, useState } from "react";
 import Countdown from "react-countdown";
 import {
@@ -15,7 +15,7 @@ import { FcSimCard } from "react-icons/fc";
 import { IoIosTimer } from "react-icons/io";
 import { MdDevices, MdOutlineSdCard } from "react-icons/md";
 import { InView } from "react-intersection-observer";
-import Swal from "sweetalert2";
+import Swal from "../ui/swal";
 import { ErrorMessages, SimCard } from "../../models";
 import { UpdateMessageOnSimcardService } from "../../services/simCard/message";
 import {
@@ -136,11 +136,11 @@ function ShowMessage({
   };
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 top-0 z-50 m-auto flex h-screen w-screen items-center justify-center font-Poppins">
+    <div className="fixed inset-0 z-50 flex items-center justify-center font-Poppins">
       <main
-        className="relative grid h-96 grid-cols-2 gap-5 overflow-y-auto rounded-lg border
-         border-line  bg-panel  p-5 
-        drop-shadow-xl lg:w-11/12 xl:w-10/12  2xl:w-9/12"
+        className="relative grid h-[80dvh] w-[calc(100%-1.5rem)] grid-cols-1 content-start gap-5 overflow-y-auto rounded-lg border
+         border-line bg-panel p-3 drop-shadow-xl sm:p-5 lg:h-96
+        lg:w-11/12 lg:grid-cols-2 lg:content-stretch xl:w-10/12 2xl:w-9/12"
       >
         {message.isFetching ? (
           <div
@@ -158,14 +158,14 @@ function ShowMessage({
           </div>
         )}
 
-        <section className="flex flex-col justify-center gap-5">
+        <section className="flex min-w-0 flex-col justify-center gap-5 pt-6 lg:pt-0">
           <h1
             className="flex items-center justify-center gap-2 border-b
          border-line-strong text-xl font-semibold text-main-color"
           >
             Sim card Information <FcSimCard />
           </h1>
-          <div className="flex w-full gap-3 ">
+          <div className="flex w-full flex-wrap gap-3">
             {simCard.isLoading ? (
               <div className="h-8 w-20 animate-pulse rounded-md bg-panel-raised"></div>
             ) : simCard.data?.simCard.status === "active" ? (
@@ -189,15 +189,15 @@ function ShowMessage({
             )}
           </div>
           <div className="flex w-full flex-col gap-2">
-            <div className="flex items-center justify-start gap-2 text-lg">
-              <span className="flex w-60 items-center justify-start gap-1">
+            <div className="flex items-center justify-start gap-2 text-base sm:text-lg">
+              <span className="flex w-36 shrink-0 items-center justify-start gap-1 sm:w-60">
                 <FaPhone />
                 Phone Number:{" "}
               </span>
               {simCard.isLoading ? (
                 <div className="h-8 w-60 animate-pulse rounded-md bg-panel-raised"></div>
               ) : (
-                <span className="rounded-sm bg-blue-500/15 px-5 font-bold text-fg">
+                <span className="min-w-0 break-all rounded-sm bg-blue-500/15 px-2 font-bold text-fg sm:px-5">
                   {simCard.data?.simCard.phoneNumber.replace(
                     /(\d{4})(\d{3})(\d{4})/,
                     "($1) $2-$3",
@@ -205,8 +205,8 @@ function ShowMessage({
                 </span>
               )}
             </div>
-            <div className="flex items-center justify-start gap-2 text-lg">
-              <span className="flex w-60 items-center justify-start gap-1">
+            <div className="flex items-center justify-start gap-2 text-base sm:text-lg">
+              <span className="flex w-36 shrink-0 items-center justify-start gap-1 sm:w-60">
                 <FaCalendarCheck />
                 Last Used:{" "}
               </span>
@@ -227,21 +227,21 @@ function ShowMessage({
                 />
               )}
             </div>
-            <div className="flex items-center justify-start gap-2 text-lg">
-              <span className="flex w-60 items-center justify-start gap-1">
+            <div className="flex items-center justify-start gap-2 text-base sm:text-lg">
+              <span className="flex w-36 shrink-0 items-center justify-start gap-1 sm:w-60">
                 <FaDharmachakra />
                 Port Number:{" "}
               </span>
               {simCard.isLoading ? (
                 <div className="h-8 w-60 animate-pulse rounded-md bg-panel-raised"></div>
               ) : (
-                <span className="rounded-sm bg-blue-500/15 px-5 font-bold text-fg">
+                <span className="min-w-0 break-all rounded-sm bg-blue-500/15 px-2 font-bold text-fg sm:px-5">
                   {simCard.data?.simCard.portNumber}
                 </span>
               )}
             </div>
-            <div className="flex items-center justify-start gap-2 text-lg">
-              <span className="flex w-60 items-center justify-start gap-1">
+            <div className="flex items-center justify-start gap-2 text-base sm:text-lg">
+              <span className="flex w-36 shrink-0 items-center justify-start gap-1 sm:w-60">
                 <MdOutlineSdCard />
                 ICCID:{" "}
               </span>
@@ -249,13 +249,13 @@ function ShowMessage({
               {simCard.isLoading ? (
                 <div className="h-8 w-60 animate-pulse rounded-md bg-panel-raised"></div>
               ) : (
-                <span className="rounded-sm bg-blue-500/15 px-5 font-bold text-fg">
+                <span className="min-w-0 break-all rounded-sm bg-blue-500/15 px-2 font-bold text-fg sm:px-5">
                   {simCard.data?.simCard.iccid}
                 </span>
               )}
             </div>
-            <div className="flex items-center justify-start gap-2 text-lg">
-              <span className="flex w-60 items-center justify-start gap-1">
+            <div className="flex items-center justify-start gap-2 text-base sm:text-lg">
+              <span className="flex w-36 shrink-0 items-center justify-start gap-1 sm:w-60">
                 <FaSimCard />
                 IMSI:{" "}
               </span>
@@ -263,13 +263,13 @@ function ShowMessage({
               {simCard.isLoading ? (
                 <div className="h-8 w-60 animate-pulse rounded-md bg-panel-raised"></div>
               ) : (
-                <span className="rounded-sm bg-blue-500/15 px-5 font-bold text-fg">
+                <span className="min-w-0 break-all rounded-sm bg-blue-500/15 px-2 font-bold text-fg sm:px-5">
                   {simCard.data?.simCard.imsi}
                 </span>
               )}
             </div>
-            <div className="flex items-center justify-start gap-2 text-lg">
-              <span className="flex w-60 items-center justify-start gap-1">
+            <div className="flex items-center justify-start gap-2 text-base sm:text-lg">
+              <span className="flex w-36 shrink-0 items-center justify-start gap-1 sm:w-60">
                 <MdDevices />
                 Device User:{" "}
               </span>
@@ -277,13 +277,13 @@ function ShowMessage({
               {simCard.isLoading ? (
                 <div className="h-8 w-60 animate-pulse rounded-md bg-panel-raised"></div>
               ) : (
-                <span className="rounded-sm bg-blue-500/15 px-5 font-bold text-fg">
+                <span className="min-w-0 break-all rounded-sm bg-blue-500/15 px-2 font-bold text-fg sm:px-5">
                   {simCard.data?.simCard?.deviceUser?.portNumber ?? "N/A"}
                 </span>
               )}
             </div>
-            <div className="flex items-center justify-start gap-2 text-lg">
-              <span className="flex w-60 items-center justify-start gap-1">
+            <div className="flex items-center justify-start gap-2 text-base sm:text-lg">
+              <span className="flex w-36 shrink-0 items-center justify-start gap-1 sm:w-60">
                 <IoIosTimer />
                 Time Remaining:{" "}
               </span>
@@ -296,13 +296,13 @@ function ShowMessage({
                   intervalDelay={0}
                   precision={3}
                   renderer={(props) => (
-                    <div className="rounded-sm bg-blue-500/15 px-5 font-bold text-fg">
+                    <div className="min-w-0 break-all rounded-sm bg-blue-500/15 px-2 font-bold text-fg sm:px-5">
                       {props.minutes} : {props.seconds} : {props.milliseconds}
                     </div>
                   )}
                 />
               ) : (
-                <div className="rounded-sm bg-blue-500/15 px-5 font-bold text-fg">
+                <div className="min-w-0 break-all rounded-sm bg-blue-500/15 px-2 font-bold text-fg sm:px-5">
                   Slot is not available
                 </div>
               )}
@@ -310,7 +310,7 @@ function ShowMessage({
           </div>
         </section>
 
-        <section className="relative flex flex-col gap-2">
+        <section className="relative flex min-w-0 flex-col gap-2">
           {saving ? (
             <span className="absolute right-2 top-2 m-auto text-xs">
               saving...
@@ -323,7 +323,7 @@ function ShowMessage({
           <header className="flex justify-center gap-3">
             <button
               onClick={(e) => setSelectMenu(() => "message")}
-              className="flex items-center justify-center
+              className="flex min-h-10 items-center justify-center
                gap-2 text-xl font-semibold text-main-color  transition hover:text-blue-600 active:scale-105"
             >
               Message <Message />
@@ -331,7 +331,7 @@ function ShowMessage({
             <div className="h-full  w-[1px] bg-surface"></div>
             <button
               onClick={(e) => setSelectMenu(() => "note")}
-              className="flex items-center justify-center gap-2  text-xl font-semibold 
+              className="flex min-h-10 items-center justify-center gap-2 text-xl font-semibold 
               text-green-700 dark:text-green-400 hover:text-green-800 active:scale-105"
             >
               Note <Note />
@@ -339,7 +339,7 @@ function ShowMessage({
           </header>
 
           {selectMenu === "note" ? (
-            <div ref={focusNote} className="h-full rounded-md ">
+            <div ref={focusNote} className="h-96 rounded-md lg:h-full">
               {loading && (
                 <div className="h-full w-full animate-pulse bg-panel-raised"></div>
               )}
@@ -450,11 +450,11 @@ function ShowMessage({
                          py-2  "
                           key={index}
                         >
-                          <span>
+                          <span className="break-words">
                             <span className="font-semibold">Message: </span>
                             {msg.message}
                           </span>
-                          <div className="flex w-full items-center gap-3">
+                          <div className="flex w-full flex-wrap items-center gap-3">
                             <span className="w-max rounded-sm bg-panel-raised px-2 text-xs text-fg">
                               {moment(
                                 new Date(msg.timestamp * 1000).toISOString(),
@@ -508,8 +508,7 @@ function ShowMessage({
             }
           }
         }}
-        className="fixed bottom-0 left-0 right-0 top-0 -z-10 m-auto h-screen w-screen
-        bg-scrim  "
+        className="fixed inset-0 -z-10 bg-scrim"
       ></footer>
     </div>
   );

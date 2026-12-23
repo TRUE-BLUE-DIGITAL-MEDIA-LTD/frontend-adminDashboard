@@ -1,5 +1,5 @@
 import { useState } from "react";
-import Swal from "sweetalert2";
+import Swal from "../ui/swal";
 import { ErrorMessages } from "../../models";
 import { useCreateSmsBulkAccount, useGetSmsBulkAccounts } from "../../react-query";
 
@@ -38,7 +38,7 @@ function SmsBulkAccountForm() {
     return (
       <button
         onClick={() => setOpen(true)}
-        className="rounded-lg border px-3 py-1 text-sm hover:bg-hover hover:text-fg"
+        className="min-h-10 rounded-lg border px-3 py-1 text-sm hover:bg-hover hover:text-fg"
       >
         + Add SMSBulk account
       </button>
@@ -46,36 +46,36 @@ function SmsBulkAccountForm() {
   }
 
   return (
-    <div className="flex w-80 flex-col gap-2 rounded-lg border p-3 font-Poppins">
+    <div className="flex w-80 max-w-full flex-col gap-2 rounded-lg border p-3 font-Poppins">
       <input
         value={username}
         onChange={(e) => setUsername(e.target.value)}
         placeholder="Label (e.g. main)"
-        className="h-8 rounded border px-2 text-sm"
+        className="h-10 rounded border px-2 text-sm"
       />
       <input
         value={apiKey}
         onChange={(e) => setApiKey(e.target.value)}
         placeholder="API key"
-        className="h-8 rounded border px-2 text-sm"
+        className="h-10 rounded border px-2 text-sm"
       />
       <input
         value={webhookSecret}
         onChange={(e) => setWebhookSecret(e.target.value)}
         placeholder="Webhook secret (whsec_..., optional)"
-        className="h-8 rounded border px-2 text-sm"
+        className="h-10 rounded border px-2 text-sm"
       />
       <div className="flex gap-2">
         <button
           onClick={() => setOpen(false)}
-          className="h-9 flex-1 rounded-lg border text-sm"
+          className="h-10 flex-1 rounded-lg border text-sm"
         >
           Cancel
         </button>
         <button
           disabled={create.isPending || !username || !apiKey}
           onClick={handleCreate}
-          className="h-9 flex-1 rounded-lg bg-panel text-sm text-fg disabled:opacity-40"
+          className="h-10 flex-1 rounded-lg bg-panel text-sm text-fg disabled:opacity-40"
         >
           {create.isPending ? "Loading.." : "Save"}
         </button>

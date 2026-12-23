@@ -35,7 +35,7 @@ vi.mock("../../../utils/rota/geolocation", async (importOriginal) => {
   const real = await importOriginal<typeof import("../../../utils/rota/geolocation")>();
   return { ...real, getPosition: mocks.getPosition };
 });
-vi.mock("sweetalert2", () => ({ default: { fire: mocks.fire } }));
+vi.mock("../../ui/swal", () => ({ default: { fire: mocks.fire } }));
 
 import { GeoError, geoMessage } from "../../../utils/rota/geolocation";
 import ClockCard from "./ClockCard";

@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import Swal from "sweetalert2";
+import Swal from "../ui/swal";
 import { useLanderPublish, useRequestLanderPublish } from "../../react-query";
 import { LanderPublishStatus as Status } from "../../models";
 
@@ -83,7 +83,7 @@ export default function LanderPublishStatus({
   return (
     <div className="flex flex-wrap items-center gap-2 text-sm">
       <span className="text-fg-muted">Live site:</span>
-      <span className={`rounded-full px-3 py-1 font-medium ${shown.cls}`}>{shown.text}</span>
+      <span className={`max-w-full break-words rounded-full px-3 py-1 font-medium ${shown.cls}`}>{shown.text}</span>
       {data.status === "published_unverified" && (
         <span className="text-xs text-fg-muted">Check that the domain&apos;s DNS points at Netlify.</span>
       )}
@@ -92,7 +92,7 @@ export default function LanderPublishStatus({
           type="button"
           disabled={request.isPending}
           onClick={handleRetry}
-          className="rounded-full border border-red-600 px-3 py-1 text-xs font-medium text-red-600 hover:bg-red-500/10 disabled:opacity-50"
+          className="min-h-10 rounded-full border border-red-600 px-3 py-1 text-xs font-medium text-red-600 hover:bg-red-500/10 disabled:opacity-50"
         >
           Retry
         </button>

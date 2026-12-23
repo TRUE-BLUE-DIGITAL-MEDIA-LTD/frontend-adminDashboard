@@ -1,4 +1,4 @@
-import { Skeleton } from "@mui/material";
+import { Skeleton } from "../ui/skeleton";
 import { useState } from "react";
 import { MdExpandLess, MdExpandMore } from "react-icons/md";
 import { InboxDomainGroup } from "../../models";
@@ -38,7 +38,7 @@ export default function MailboxSidebar({
   };
 
   return (
-    <aside className="sticky top-24 max-h-[calc(100vh-7rem)] self-start overflow-y-auto rounded-xl border bg-panel p-4 shadow-sm">
+    <aside className="max-h-72 min-w-0 self-start overflow-y-auto rounded-xl border bg-panel p-4 shadow-sm lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)]">
       {isLoading ? (
         <Skeleton variant="rectangular" height={200} />
       ) : (domains?.length ?? 0) === 0 ? (
@@ -58,12 +58,12 @@ export default function MailboxSidebar({
               <button
                 type="button"
                 onClick={() => toggleDomain(group.domainId)}
-                className="flex w-full items-center justify-between rounded-lg px-2 py-1.5 text-left hover:bg-hover"
+                className="flex min-h-10 w-full items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-left hover:bg-hover"
               >
-                <span className="text-xs font-semibold uppercase text-fg-muted">
+                <span className="min-w-0 text-xs font-semibold uppercase text-fg-muted [overflow-wrap:anywhere]">
                   {group.domainName}
                 </span>
-                <span className="flex items-center gap-1">
+                <span className="flex shrink-0 items-center gap-1">
                   {!isExpanded && domainUnread > 0 && (
                     <span className="rounded-full bg-blue-600 px-2 py-0.5 text-xs text-white">
                       {domainUnread}
@@ -81,7 +81,7 @@ export default function MailboxSidebar({
                   <button
                     key={mailbox.id}
                     onClick={() => onSelectMailbox(mailbox.id)}
-                    className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm hover:bg-hover ${
+                    className={`flex min-h-10 w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm hover:bg-hover ${
                       selectedMailboxId === mailbox.id
                         ? "bg-blue-500/10 font-medium text-blue-700 dark:text-blue-400"
                         : "text-fg-muted"

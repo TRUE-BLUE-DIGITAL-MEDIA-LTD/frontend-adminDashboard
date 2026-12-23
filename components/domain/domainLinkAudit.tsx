@@ -1,4 +1,4 @@
-import { CircularProgress } from "@mui/material";
+import { CircularProgress } from "../ui/misc";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { FiAlertTriangle, FiCheckCircle, FiInfo, FiTool } from "react-icons/fi";
@@ -77,7 +77,7 @@ export default function DomainLinkAudit({ domainId }: { domainId: string }) {
   if (audit.isLoading) {
     return (
       <div className="flex items-center gap-2 p-4 text-sm text-fg-muted">
-        <CircularProgress size={18} sx={{ color: "#00ABE4" }} /> Scanning
+        <CircularProgress size={18} /> Scanning
         links…
       </div>
     );
@@ -117,7 +117,7 @@ export default function DomainLinkAudit({ domainId }: { domainId: string }) {
             type="button"
             disabled={fix.isPending}
             onClick={fixAll}
-            className="inline-flex items-center justify-center gap-2 rounded-full border border-rose-500/40 bg-rose-500/15 px-3.5 py-1.5 text-xs font-semibold text-rose-200 transition hover:bg-rose-500/25 disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex min-h-10 items-center justify-center gap-2 rounded-full border border-rose-500/40 bg-rose-500/15 px-3.5 py-1.5 text-xs font-semibold text-rose-200 transition hover:bg-rose-500/25 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <FiTool className="text-sm" />
             {fix.isPending ? "Fixing…" : "Fix all on this domain"}
@@ -153,8 +153,8 @@ export default function DomainLinkAudit({ domainId }: { domainId: string }) {
           className="rounded-xl border border-line bg-surface/30 p-3"
         >
           <div className="flex items-center justify-between gap-2">
-            <div className="min-w-0 font-medium text-fg">
-              <span className="truncate">
+            <div className="min-w-0 break-words font-medium text-fg">
+              <span>
                 {f.landingPageName ?? f.landingPageId}
               </span>
               <span className="ml-2 text-xs text-fg-subtle">{f.percent}%</span>
@@ -163,7 +163,7 @@ export default function DomainLinkAudit({ domainId }: { domainId: string }) {
               type="button"
               disabled={fix.isPending}
               onClick={() => runFix(f.landingPageId)}
-              className="inline-flex shrink-0 items-center rounded-full border border-line-strong bg-panel-raised px-3 py-1 text-xs font-semibold text-fg transition hover:border-main-color/40 hover:bg-main-color/10 hover:text-main-color disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex min-h-10 min-w-10 shrink-0 items-center justify-center rounded-full border border-line-strong bg-panel-raised px-3 py-1 text-xs font-semibold text-fg transition hover:border-main-color/40 hover:bg-main-color/10 hover:text-main-color disabled:cursor-not-allowed disabled:opacity-50"
             >
               Fix
             </button>
