@@ -7,7 +7,7 @@ import {
 } from "../../../services/admin/account";
 import Swal from "sweetalert2";
 import { MenuItem, TextField } from "@mui/material";
-import { accountListsRole } from "../../../data/accoutListsRoles";
+import { editAccountListsRole } from "../../../data/accoutListsRoles";
 
 const darkFieldSx = {
   "& .MuiInputLabel-root": { color: "rgb(var(--fg-muted))" },
@@ -147,7 +147,12 @@ function EditAccount({
             value={formData.role}
             onChange={handleChange}
             error={Boolean(errors.role)}
-            helperText={errors.role}
+            helperText={
+              errors.role ??
+              (formData.role === "staff"
+                ? "Staff only see Rota and their account settings. Also add this person in Rota → Staff, or they won't have access."
+                : undefined)
+            }
             sx={darkFieldSx}
             SelectProps={{
               MenuProps: {
@@ -161,7 +166,7 @@ function EditAccount({
               },
             }}
           >
-            {accountListsRole.map((option) => (
+            {editAccountListsRole.map((option) => (
               <MenuItem key={option.value} value={option.value}>
                 {option.label}
               </MenuItem>
