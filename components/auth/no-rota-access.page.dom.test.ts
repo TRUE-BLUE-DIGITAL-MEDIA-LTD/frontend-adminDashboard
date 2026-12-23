@@ -1,5 +1,4 @@
 // @vitest-environment jsdom
-// Lives here because Next would treat a test file inside pages/ as a route.
 import React from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
@@ -19,11 +18,11 @@ vi.mock("nookies", () => ({ destroyCookie: mocks.destroyCookie }));
 vi.mock("@tanstack/react-query", () => ({
   useQueryClient: () => ({ removeQueries: mocks.removeQueries }),
 }));
-vi.mock("next/router", () => ({ useRouter: () => ({ push: mocks.push }) }));
+vi.mock("next-nprogress-bar", () => ({ useRouter: () => ({ push: mocks.push }) }));
 vi.mock("next/image", () => ({ default: () => null }));
 vi.mock("../common/ThemeToggle", () => ({ default: () => null }));
 
-import NoRotaAccess from "../../pages/auth/no-rota-access";
+import NoRotaAccess from "../../app/auth/no-rota-access/page";
 
 let host: HTMLDivElement;
 let root: Root;
@@ -50,7 +49,7 @@ it("ends the developer chat and signs out", () => {
   expect(mocks.end).toHaveBeenCalledTimes(1);
   expect(mocks.destroyCookie).toHaveBeenCalledWith(null, "access_token", { path: "/" });
   expect(mocks.removeQueries).toHaveBeenCalled();
-  expect(mocks.push).toHaveBeenCalledWith({ pathname: "/auth/sign-in" });
+  expect(mocks.push).toHaveBeenCalledWith("/auth/sign-in");
   expect(mocks.assign).not.toHaveBeenCalled();
 });
 

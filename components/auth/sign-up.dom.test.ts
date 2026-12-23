@@ -30,7 +30,7 @@ const mocks = vi.hoisted(() => {
   };
 });
 
-vi.mock("next/router", () => ({
+vi.mock("next-nprogress-bar", () => ({
   useRouter: () => ({ replace: mocks.routerReplace }),
 }));
 
@@ -88,7 +88,7 @@ vi.mock("../../services/auth/sign-up", () => ({
   verifySignUpCode: mocks.verifySignUpCode,
 }));
 
-import SignUp from "../../pages/auth/sign-up";
+import SignUp from "../../app/auth/sign-up/page";
 
 const act = (
   React as unknown as {

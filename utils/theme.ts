@@ -51,7 +51,7 @@ export function chartColors(resolved: ResolvedTheme): {
 }
 
 /**
- * Runs in <head> before first paint (pages/_document.tsx). Mirrors
+ * Runs in <head> before first paint (app/layout.tsx). Mirrors
  * parsePref + resolveTheme; utils/theme.test.ts executes it to keep them in step.
  */
 export const THEME_INIT_SCRIPT = `(function(){try{var p=null;try{p=localStorage.getItem("${THEME_STORAGE_KEY}")}catch(e){}if(p!=="light"&&p!=="dark")p="system";var d=null;try{d=window.matchMedia?window.matchMedia("(prefers-color-scheme: dark)").matches:null}catch(e){}var r=p==="system"?(d===false?"light":"dark"):p;var c=document.documentElement.classList;if(r==="light")c.add("light");else c.remove("light")}catch(e){}})();`;

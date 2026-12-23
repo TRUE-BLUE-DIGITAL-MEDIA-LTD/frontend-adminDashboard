@@ -1,19 +1,19 @@
 import type { RotaMe, User } from "../../models";
 
-// Client-safe (no axios/nookies/service imports): used by the layout and SSR.
+// Client-safe (no axios/nookies/service imports): used by the layout and the page guard.
 export type RotaNeed = "any" | "manager" | "admin";
 
 const PUBLIC_SITE = "https://home.oxyclick.com";
 export const NO_ACCESS_PAGE = "/auth/no-rota-access";
 
-/** pages/index.tsx getServerSideProps, for a signed-in user. */
+/** Rules of the "/" page, for a signed-in user. */
 export function indexRedirectFor(user: User): { destination: string } | null {
   if (user.TOTPenable === false) return { destination: "/auth/setup-totp" };
   if (user.role === "staff") return { destination: "/rota/me" };
   return null;
 }
 
-/** pages/auth/sign-in.tsx getServerSideProps, for a valid token. */
+/** Rules of /auth/sign-in and /auth/pending, for a valid token. */
 export function signInRedirectFor(): { destination: string } {
   return { destination: "/" };
 }

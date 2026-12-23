@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { useRouter } from "next/router";
+import { usePathname } from "next/navigation";
 import type { IconType } from "react-icons";
 import { FiCalendar, FiClock, FiSun, FiUser, FiUsers } from "react-icons/fi";
 import { usePendingLeave, useRotaMe } from "../../react-query/rota";
@@ -11,7 +11,7 @@ type Tab = { label: string; href: string; show: boolean; icon: IconType };
  * It never needs its own scrollbar (the old underline tabs did, from a negative margin).
  */
 export default function RotaTabs() {
-  const router = useRouter();
+  const pathname = usePathname() ?? "";
   const meQuery = useRotaMe();
   const me = meQuery.data;
   const isManager =
@@ -29,8 +29,8 @@ export default function RotaTabs() {
 
   const isActive = (href: string) =>
     href === "/rota"
-      ? router.pathname === "/rota"
-      : router.pathname === href || router.pathname.startsWith(`${href}/`);
+      ? pathname === "/rota"
+      : pathname === href || pathname.startsWith(`${href}/`);
 
   return (
     <nav aria-label="Rota sections" className="flex max-w-full">

@@ -1,3 +1,4 @@
+import type { JSX } from "react";
 import { LuArrowUp, LuSparkles, LuSquare, LuStickyNote } from "react-icons/lu";
 import { formatTokens } from "./chatState";
 import type { ChatModelOption, ChatThread, SendKind } from "./chatTypes";

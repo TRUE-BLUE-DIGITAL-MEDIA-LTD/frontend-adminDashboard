@@ -1,5 +1,4 @@
 import axios from "axios";
-import Error from "next/error";
 import { User } from "../../models";
 
 interface InputNewPasswordService {

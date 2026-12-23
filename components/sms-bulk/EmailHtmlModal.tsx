@@ -6,7 +6,7 @@ type Props = {
   onClose: () => void;
 };
 
-// Same hand-rolled modal pattern as pages/inbox/index.tsx: Esc closes,
+// Same hand-rolled modal pattern as app/inbox/page.tsx: Esc closes,
 // click outside closes, page behind must not scroll.
 function EmailHtmlModal({ html, onClose }: Props) {
   const sanitized = useMemo(() => sanitizeEmailHtml(html), [html]);

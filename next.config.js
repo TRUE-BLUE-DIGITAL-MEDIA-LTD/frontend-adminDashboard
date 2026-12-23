@@ -1,25 +1,14 @@
 /** @type {import('next').NextConfig} */
-const path = require("path");
-const CopyPlugin = require("copy-webpack-plugin");
 const nextConfig = {
-  webpack(config, options) {
-    config.plugins.push(
-      new CopyPlugin({
-        patterns: [
-          {
-            from: path.join(__dirname, "node_modules/tinymce"),
-            to: path.join(__dirname, "public/assets/libs/tinymce"),
-          },
-        ],
-      }),
-    );
-
-    if (!options.isServer) {
-    }
-    return config;
-  },
+  // Stops `next dev` from writing AGENTS.md into the repo.
+  agentRules: false,
+  experimental: { agentUpgrade: false },
+  // A lockfile in a parent folder must not change what Turbopack takes as the root.
+  turbopack: { root: __dirname },
   reactStrictMode: true,
   images: {
+    // Every quality used in the app; Next 16 allows only 75 by default.
+    qualities: [10, 50, 65, 75],
     remotePatterns: [
       {
         protocol: "https",

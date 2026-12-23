@@ -26,7 +26,7 @@ vi.mock("../../react-query", () => ({
 vi.mock("../../services/admin/user", () => ({ GetImpersonateUser: vi.fn() }));
 vi.mock("./impersonateNavBar", () => ({ default: () => null }));
 vi.mock("../common/ThemeToggle", () => ({ default: () => null }));
-vi.mock("next/router", () => ({ useRouter: () => ({ push: mocks.push }) }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: mocks.push }) }));
 vi.mock("next/image", () => ({ default: () => null }));
 vi.mock("next/link", () => ({
   default: ({ href, children, ...rest }: { href: string; children: React.ReactNode }) =>
@@ -110,6 +110,6 @@ describe("DashboardNavbar account menu", () => {
     await click(trigger());
     await click(button("Sign Out"));
     expect(mocks.end).toHaveBeenCalled();
-    expect(mocks.push).toHaveBeenCalledWith({ pathname: "/auth/sign-in" });
+    expect(mocks.push).toHaveBeenCalledWith("/auth/sign-in");
   });
 });

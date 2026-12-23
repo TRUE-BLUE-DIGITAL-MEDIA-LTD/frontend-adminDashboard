@@ -2,7 +2,7 @@ import { SimCardOutlined } from "../ui/icons";
 import { Pagination } from "../ui/pagination";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Image from "next/image";
-import { useRouter } from "next/router";
+import { usePathname, useSearchParams } from "next/navigation";
 import { parseCookies } from "nookies";
 import { Dropdown } from "../ui/dropdown";
 import { Toast } from "../ui/toast";
@@ -72,14 +72,17 @@ function SimCards({ user }: { user: User }) {
   const cookies = parseCookies();
   const webSocket = useRef<WebSocket | null>(null);
   const access_token = cookies.access_token;
-  const router = useRouter();
+  const pathname = usePathname() ?? "";
+  const searchParams = useSearchParams();
   const toast = useRef<any>(null);
   const [totalPage, setTotalPage] = useState<number>(0);
   const [searchField, setSearchField] = useState<string>("");
   const [debouncedQuery, setDebouncedQuery] = useState<string>(searchField);
   const [selectReport, setSelectReport] = useState<SimCard | null>(null);
 
-  const [page, setPage] = useState<number>(1);
+  const [page, setPage] = useState<number>(
+    () => parseInt(searchParams?.get("page") ?? "") || 1,
+  );
   const [triggerShowMessage, setTriggerShowMessage] = useState<boolean>(false);
   const [simcardData, setSimcardData] = useState<
     (SimCard & {
@@ -128,11 +131,6 @@ function SimCards({ user }: { user: User }) {
       clearTimeout(handler); // Clear timeout if query changes before 2 seconds
     };
   }, [searchField]);
-  useEffect(() => {
-    if (router.isReady) {
-      setPage(parseInt(router.query.page as string) || 1);
-    }
-  }, [router.isReady]);
 
   const favorites = useQuery({
     queryKey: ["favorites"],
@@ -1116,13 +1114,10 @@ function SimCards({ user }: { user: User }) {
           className="mt-5"
           page={page}
           onChange={(e, page) => {
-            router.replace(
-              {
-                query: { ...router.query, page: page },
-              },
-              undefined,
-              { shallow: true },
-            );
+            // Changes the address only: no navigation and no scroll.
+            const query = new URLSearchParams(searchParams?.toString());
+            query.set("page", String(page));
+            window.history.replaceState(null, "", `${pathname}?${query}`);
             setPage(page);
           }}
           count={totalPage}

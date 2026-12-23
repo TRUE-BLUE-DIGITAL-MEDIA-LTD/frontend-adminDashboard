@@ -302,7 +302,7 @@ function Conversion({ startDate, endDate, columns, onClose }: Props) {
       onClose={onClose}
       title="Conversion report"
       subtitle={
-        data.isRefetching || (data.isLoading && !data.data?.length)
+        data.isRefetching || data.isLoading
           ? "Loading…"
           : undefined
       }
@@ -317,12 +317,12 @@ function Conversion({ startDate, endDate, columns, onClose }: Props) {
         </button>
       }
     >
-      {data.isLoading && !data.data?.length ? (
+      {data.isLoading ? (
         <div className="flex h-40 items-center justify-center text-sm text-fg-muted">
           Loading…
         </div>
       ) : (
-        <div className={data.isLoading ? "opacity-50" : ""}>
+        <div>
           {data.data && (
             <ConversionsTable
               data={data.data}

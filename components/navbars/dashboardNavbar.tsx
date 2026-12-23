@@ -2,7 +2,7 @@
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
-import { useRouter } from "next/router";
+import { useRouter } from "next/navigation";
 import { destroyCookie, parseCookies } from "nookies";
 import React, { useEffect, useRef, useState } from "react";
 import { BiCaretDown, BiCaretUp } from "react-icons/bi";
@@ -88,9 +88,7 @@ function DashboardNavbar({
       window.location.assign("/auth/sign-in");
       return;
     }
-    router.push({
-      pathname: "/auth/sign-in",
-    });
+    router.push("/auth/sign-in");
   };
   return (
     <nav className="sticky top-0 z-50 flex h-14 w-full items-center justify-between border-b border-line bg-surface pl-4 font-Poppins md:h-16 md:pl-5">

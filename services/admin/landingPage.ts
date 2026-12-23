@@ -1,5 +1,4 @@
 import axios from "axios";
-import Error from "next/error";
 import { parseCookies } from "nookies";
 import {
   Category,

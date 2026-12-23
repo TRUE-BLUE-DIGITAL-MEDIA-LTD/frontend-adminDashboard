@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { useRouter } from "next/router";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import {
   DeleteLandingPageService,
@@ -29,7 +28,6 @@ interface handleDeleteLandingPageParams {
 export default function LandingPageLists() {
   const [page, setPage] = useState(1);
   const [isLoading, setIsLoading] = useState(false);
-  const router = useRouter();
 
   const landingPages = useQuery({
     queryKey: ["landingPages", page],

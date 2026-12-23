@@ -5,7 +5,6 @@ const config: Config = {
   content: [
     "./index.html",
     "./app/**/*.{js,ts,jsx,tsx,mdx}",
-    "./pages/**/*.{js,ts,jsx,tsx,mdx}",
     "./components/**/*.{js,ts,jsx,tsx,mdx}",
     "./editor/**/*.{js,ts,jsx,tsx}",
   ],

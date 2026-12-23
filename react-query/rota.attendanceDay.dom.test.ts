@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// The manager day view must not live on the app-wide one-hour cache (pages/_app.tsx):
+// The manager day view must not live on the app-wide one-hour cache (app/providers.tsx):
 // staff clock in from other sessions and the flags are computed by the server at read time.
 import React from "react";
 import { createRoot, type Root } from "react-dom/client";
@@ -22,7 +22,7 @@ const INPUT = { locationId: "l1", date: "2026-12-21" };
 const DAY = { date: INPUT.date, locationId: INPUT.locationId, rows: [] };
 const KEY = ["rota", "attendance", "day", INPUT];
 
-// Same defaults as pages/_app.tsx: the ones this hook has to override.
+// Same defaults as app/providers.tsx: the ones this hook has to override.
 const appClient = () =>
   new QueryClient({
     defaultOptions: {

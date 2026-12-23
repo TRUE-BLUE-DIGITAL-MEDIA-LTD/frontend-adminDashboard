@@ -41,7 +41,7 @@ type UpdatePayslipProps = {
       | undefined
     >
   >;
-  toast: React.RefObject<Toast>;
+  toast: React.RefObject<Toast | null>;
   setTriggerUpdatePayslip: React.Dispatch<React.SetStateAction<boolean>>;
 };
 function UpdatePayslip({

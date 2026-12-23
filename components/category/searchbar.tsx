@@ -1,7 +1,13 @@
 import React, { Fragment, useState } from "react";
 import { Combobox, Transition } from "../ui/combobox";
 import { FaAngleDown, FaCheck } from "react-icons/fa6";
-import { QueryFilterLandingPages } from "../../pages";
+import type { Language } from "../../models";
+
+export type QueryFilterLandingPages = {
+  categoryId?: string;
+  domainId?: string;
+  language?: Language | string;
+};
 
 interface Searchbar {
   title: "Categories" | "Languages" | "Domains";

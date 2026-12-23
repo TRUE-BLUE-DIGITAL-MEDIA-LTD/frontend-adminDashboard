@@ -16,7 +16,7 @@ const statusLists = [
 type Status = (typeof statusLists)[number]["name"];
 
 type Props = {
-  toast: React.RefObject<Toast>;
+  toast: React.RefObject<Toast | null>;
   onClose: () => void;
   annoucements: UseQueryResult<ResponseGetByPageAnnouncementService, Error>;
 };

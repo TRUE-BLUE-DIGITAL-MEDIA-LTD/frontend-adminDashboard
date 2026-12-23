@@ -185,7 +185,7 @@ function AddSimCardFromExcel({ onClose }: Props) {
 export default AddSimCardFromExcel;
 
 type ListPhoneNumberProps = {
-  tableRef: React.RefObject<HTMLDivElement>;
+  tableRef: React.RefObject<HTMLDivElement | null>;
   length: number;
   data: {
     id: string;
