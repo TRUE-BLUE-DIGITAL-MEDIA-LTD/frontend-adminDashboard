@@ -22,7 +22,6 @@ const item = (over: Partial<StaffListItem["profile"]> = {}): StaffListItem => ({
     locationIds: ["l1", "l2"],
     managedLocationIds: [],
     jobRoleIds: ["r1", "r2"],
-    defaultJobRoleId: "r1",
     workingDays: [true, true, true, true, true, false, false],
     holidayAllowanceDays: 25,
     allowanceOverrides: [{ year: 2027, days: 20.5 }],
@@ -66,7 +65,6 @@ describe("initialValues", () => {
     expect(v.allowance).toBe("25");
     expect(v.overrides).toEqual([{ year: "2027", days: "20.5" }]);
     expect(v.sortOrder).toBe("3");
-    expect(v.defaultJobRoleId).toBe("r1");
   });
 });
 
@@ -123,7 +121,6 @@ describe("payloads", () => {
       name: " New ",
       locationIds: ["l1"],
       jobRoleIds: ["r1"],
-      defaultJobRoleId: "r1",
       allowance: "12.5",
       startDate: "2026-02-01",
     };
@@ -134,7 +131,6 @@ describe("payloads", () => {
       locationIds: ["l1"],
       managedLocationIds: [],
       jobRoleIds: ["r1"],
-      defaultJobRoleId: "r1",
       workingDays: [true, true, true, true, true, false, false],
       holidayAllowanceDays: 12.5,
       startDate: "2026-02-01",
@@ -149,7 +145,7 @@ describe("payloads", () => {
       sortOrder: 4,
     });
   });
-  it("manager update only ever carries the four permitted fields", () => {
+  it("manager update only ever carries the three permitted fields", () => {
     const base = initialValues(item());
     const v = {
       ...base,
@@ -158,7 +154,6 @@ describe("payloads", () => {
       locationIds: ["l1"],
       startDate: "2020-01-01",
       jobRoleIds: ["r1"],
-      defaultJobRoleId: "r1",
       sortOrder: "9",
       workingDays: [true, false, false, false, false, false, false],
     };

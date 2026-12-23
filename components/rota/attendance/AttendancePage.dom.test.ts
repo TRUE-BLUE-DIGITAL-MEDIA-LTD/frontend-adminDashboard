@@ -62,7 +62,7 @@ const LDN = loc("l2", "London", "Europe/London");
 
 const profile = (id: string, p: Partial<StaffListItem["profile"]> = {}): StaffListItem["profile"] => ({
   id, createAt: "", updateAt: "", userId: `u-${id}`, level: "employee", locationIds: ["l1"], managedLocationIds: [],
-  jobRoleIds: [], defaultJobRoleId: null, workingDays: [true, true, true, true, true, false, false],
+  jobRoleIds: [], workingDays: [true, true, true, true, true, false, false],
   holidayAllowanceDays: null, allowanceOverrides: [], startDate: null, finalDate: null, sortOrder: 0,
   groupName: null, isArchived: false, ...p,
 });

@@ -40,7 +40,6 @@ const item: StaffListItem = {
     locationIds: ["l1"],
     managedLocationIds: [],
     jobRoleIds: ["r1"],
-    defaultJobRoleId: "r1",
     workingDays: [true, true, true, true, true, false, false],
     holidayAllowanceDays: 25,
     allowanceOverrides: [],
@@ -106,6 +105,11 @@ function setValue(el: HTMLInputElement | HTMLSelectElement, value: string) {
 }
 
 describe("StaffForm", () => {
+  it("has no default role field", () => {
+    render(true);
+    expect(document.body.textContent).not.toMatch(/default role/i);
+  });
+
   it("as admin shows the level select and allowance input enabled", () => {
     render(true);
     expect(q<HTMLSelectElement>("#staff-level")!.disabled).toBe(false);

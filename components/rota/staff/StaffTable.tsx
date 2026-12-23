@@ -81,7 +81,6 @@ export default function StaffTable({
 }: Props) {
   const invite = useInviteRotaStaff();
   const groups = useMemo(() => groupByLocation(items, locations), [items, locations]);
-  const roleById = useMemo(() => new Map(jobRoles.map((r) => [r.id, r])), [jobRoles]);
 
   const sendInvite = async (item: StaffListItem) => {
     const res = await Swal.fire({
@@ -125,7 +124,7 @@ export default function StaffTable({
             <th className="px-5 py-3">Name</th>
             <th className="px-3 py-3">Email</th>
             <th className="px-3 py-3">Level</th>
-            <th className="px-3 py-3">Default role</th>
+            <th className="px-3 py-3">Job roles</th>
             <th className="px-3 py-3">Allowance</th>
             <th className="px-3 py-3">Sign-in</th>
             <th className="px-5 py-3 text-right">Actions</th>
@@ -140,9 +139,7 @@ export default function StaffTable({
                 </th>
               </tr>
               {g.rows.map((item) => {
-                const role = item.profile.defaultJobRoleId
-                  ? roleById.get(item.profile.defaultJobRoleId)
-                  : undefined;
+                const roles = jobRoles.filter((r) => item.profile.jobRoleIds.includes(r.id));
                 return (
                   <tr
                     key={`${g.key}-${item.profile.id}`}
@@ -161,15 +158,19 @@ export default function StaffTable({
                       </span>
                     </td>
                     <td className="px-3 py-3 text-fg-muted">
-                      {role ? (
-                        <span className="inline-flex items-center gap-2">
-                          <span
-                            aria-hidden
-                            className="h-2.5 w-2.5 rounded-full"
-                            style={{ backgroundColor: role.colour }}
-                          />
-                          {role.name}
-                        </span>
+                      {roles.length > 0 ? (
+                        <ul className="flex flex-wrap gap-x-3 gap-y-1">
+                          {roles.map((role) => (
+                            <li key={role.id} className="inline-flex items-center gap-2">
+                              <span
+                                aria-hidden
+                                className="h-2.5 w-2.5 shrink-0 rounded-full"
+                                style={{ backgroundColor: role.colour }}
+                              />
+                              {role.name}
+                            </li>
+                          ))}
+                        </ul>
                       ) : (
                         "–"
                       )}

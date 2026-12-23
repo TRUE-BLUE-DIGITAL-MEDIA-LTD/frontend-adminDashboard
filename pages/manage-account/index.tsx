@@ -12,6 +12,7 @@ import {
   FiLogIn,
   FiPlusCircle,
   FiRotateCcw,
+  FiSmartphone,
   FiTrash2,
 } from "react-icons/fi";
 import Swal from "sweetalert2";
@@ -26,6 +27,7 @@ import { Partner, User } from "../../models";
 import {
   DeleteAccountService,
   GetAllAccountByPageService,
+  ResetTotpAccountService,
   RestoreAccountService,
 } from "../../services/admin/account";
 import { GetUser, SignInAsAnoterUserService } from "../../services/admin/user";
@@ -147,6 +149,44 @@ function Index({ user }: { user: User }) {
         html: `Successfully Signed In As ${user.user.name}`,
         icon: "success",
       });
+    } catch (err: any) {
+      console.log(err);
+      Swal.fire("error!", err.message?.toString(), "error");
+    }
+  };
+
+  const handleResetTotp = async ({
+    userId,
+    email,
+  }: {
+    userId: string;
+    email: string;
+  }) => {
+    const { isConfirmed } = await Swal.fire({
+      title: "Reset Authenticator",
+      text: `Reset Google Authenticator for ${email}? Until they set it up again, their password alone is enough to sign in, so make sure the request really came from them.`,
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonText: "Reset",
+    });
+    if (!isConfirmed) return;
+    try {
+      Swal.fire({
+        title: "Trying To Reset",
+        html: "Loading....",
+        allowEscapeKey: false,
+        allowOutsideClick: false,
+        didOpen: () => {
+          Swal.showLoading();
+        },
+      });
+      await ResetTotpAccountService({ userId });
+      await accounts.refetch();
+      Swal.fire(
+        "Reset!",
+        "The user will be asked to set up a new authenticator",
+        "success",
+      );
     } catch (err: any) {
       console.log(err);
       Swal.fire("error!", err.message?.toString(), "error");
@@ -435,6 +475,23 @@ function Index({ user }: { user: User }) {
                                   className="rounded-lg p-2 text-amber-300 transition hover:bg-amber-500/10"
                                 >
                                   <FiKey className="text-base" />
+                                </button>
+                                <button
+                                  title={
+                                    account.TOTPenable
+                                      ? "Reset authenticator"
+                                      : "Authenticator not set up"
+                                  }
+                                  disabled={!account.TOTPenable}
+                                  onClick={() =>
+                                    handleResetTotp({
+                                      userId: account.id,
+                                      email: account.email,
+                                    })
+                                  }
+                                  className="rounded-lg p-2 text-amber-300 transition hover:bg-amber-500/10 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent"
+                                >
+                                  <FiSmartphone className="text-base" />
                                 </button>
                                 <button
                                   title="Edit account"
