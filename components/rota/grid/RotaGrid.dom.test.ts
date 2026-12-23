@@ -17,7 +17,7 @@ const ann = {
   profile: { id: "a", sortOrder: 0, workingDays: monFri, isArchived: false },
   user: { id: "ua", name: "Ann Lee", email: "a@x.com", image: "", role: "staff" },
 } as unknown as StaffListItem;
-const bo = { profile: { id: "b", sortOrder: 1, locationIds: [], defaultJobRoleId: null }, user: { name: "Bo Ray", image: "https://img/bo.png" } };
+const bo = { profile: { id: "b", sortOrder: 1, locationIds: [] }, user: { name: "Bo Ray", image: "https://img/bo.png" } };
 
 const jobRoles = [{ id: "r1", name: "Chef", colour: "#ff0000", defaultBreakMinutes: 30, isArchived: false }] as RotaJobRole[];
 

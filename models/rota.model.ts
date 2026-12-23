@@ -32,7 +32,6 @@ export interface StaffProfile {
   locationIds: string[];
   managedLocationIds: string[];       // non-empty only when level === 'manager'
   jobRoleIds: string[];
-  defaultJobRoleId: string | null;
   workingDays: boolean[];             // length 7, index 0 = Monday
   holidayAllowanceDays: number | null;
   allowanceOverrides: AllowanceOverride[];
@@ -51,7 +50,7 @@ export interface StaffListItem {
 }
 /** GET /rota/staff, reduced shape (employees; non-managers viewing a location) */
 export interface ReducedStaffListItem {
-  profile: Pick<StaffProfile, 'id' | 'sortOrder' | 'locationIds' | 'defaultJobRoleId'>;
+  profile: Pick<StaffProfile, 'id' | 'sortOrder' | 'locationIds'>;
   user: { name: string; image: string }; // no user id
 }
 
@@ -174,7 +173,6 @@ export interface CreateStaffBody {
   name: string;                  // 1-100
   level: RotaLevel;
   locationIds: string[]; managedLocationIds: string[]; jobRoleIds: string[]; // required (may be empty)
-  defaultJobRoleId?: string;     // must be in jobRoleIds
   workingDays: boolean[];        // exactly 7
   holidayAllowanceDays?: number; // 0..366, step 0.5
   startDate?: DateStr;
@@ -182,7 +180,7 @@ export interface CreateStaffBody {
 } // no finalDate / allowanceOverrides / sortOrder on create
 export interface UpdateStaffBody { // all optional; null clears ONLY the 5 nullable fields
   level?: RotaLevel; locationIds?: string[]; managedLocationIds?: string[]; jobRoleIds?: string[];
-  defaultJobRoleId?: string | null; workingDays?: boolean[];
+  workingDays?: boolean[];
   holidayAllowanceDays?: number | null; allowanceOverrides?: AllowanceOverride[]; // year 1970-3000, unique
   startDate?: DateStr | null; finalDate?: DateStr | null;
   sortOrder?: number /*int*/; groupName?: string | null /*<=100*/; isArchived?: boolean;

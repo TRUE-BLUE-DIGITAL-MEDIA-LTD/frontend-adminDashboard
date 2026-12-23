@@ -27,7 +27,6 @@ export interface StaffFormValues {
   locationIds: string[];
   managedLocationIds: string[];
   jobRoleIds: string[];
-  defaultJobRoleId: string; // "" = none
   workingDays: boolean[]; // index 0 = Monday
   allowance: string; // "" = not set
   overrides: OverrideRow[];
@@ -47,7 +46,6 @@ export function initialValues(item?: StaffListItem): StaffFormValues {
       locationIds: [],
       managedLocationIds: [],
       jobRoleIds: [],
-      defaultJobRoleId: "",
       workingDays: [true, true, true, true, true, false, false],
       allowance: "",
       overrides: [],
@@ -64,7 +62,6 @@ export function initialValues(item?: StaffListItem): StaffFormValues {
     locationIds: [...p.locationIds],
     managedLocationIds: [...p.managedLocationIds],
     jobRoleIds: [...p.jobRoleIds],
-    defaultJobRoleId: p.defaultJobRoleId ?? "",
     workingDays: [...p.workingDays],
     allowance: p.holidayAllowanceDays === null ? "" : String(p.holidayAllowanceDays),
     overrides: p.allowanceOverrides.map((o) => ({
@@ -115,14 +112,8 @@ export function toggleManagedLocation(v: StaffFormValues, id: string): StaffForm
   return { ...v, managedLocationIds: toggle(v.managedLocationIds, id) };
 }
 
-/** The default role must be one of the chosen roles. */
 export function toggleJobRole(v: StaffFormValues, id: string): StaffFormValues {
-  const jobRoleIds = toggle(v.jobRoleIds, id);
-  return {
-    ...v,
-    jobRoleIds,
-    defaultJobRoleId: jobRoleIds.includes(v.defaultJobRoleId) ? v.defaultJobRoleId : "",
-  };
+  return { ...v, jobRoleIds: toggle(v.jobRoleIds, id) };
 }
 
 export function toggleDay(v: StaffFormValues, index: number): StaffFormValues {
@@ -171,7 +162,6 @@ export function buildCreatePayload(v: StaffFormValues): CreateStaffBody {
     jobRoleIds: v.jobRoleIds,
     workingDays: v.workingDays,
   };
-  if (v.defaultJobRoleId) body.defaultJobRoleId = v.defaultJobRoleId;
   if (allowance.ok && allowance.value !== null) body.holidayAllowanceDays = allowance.value;
   if (v.startDate) body.startDate = v.startDate;
   return body;
@@ -188,8 +178,8 @@ function overridesOf(rows: OverrideRow[]): AllowanceOverride[] {
 }
 
 /**
- * Only changed fields. A manager's body is limited to the four fields the
- * server accepts from them (job roles, default role, working days, order).
+ * Only changed fields. A manager's body is limited to the three fields the
+ * server accepts from them (job roles, working days, order).
  */
 export function buildUpdatePayload(
   initial: StaffFormValues,
@@ -202,9 +192,6 @@ export function buildUpdatePayload(
   const keep = (ids: string[], allowed?: string[]) => (allowed ? ids.filter((id) => allowed.includes(id)) : ids);
 
   if (!sameSet(initial.jobRoleIds, v.jobRoleIds)) body.jobRoleIds = keep(v.jobRoleIds, active?.jobRoleIds);
-  if (initial.defaultJobRoleId !== v.defaultJobRoleId) {
-    body.defaultJobRoleId = v.defaultJobRoleId || null;
-  }
   if (!sameDays(initial.workingDays, v.workingDays)) body.workingDays = v.workingDays;
   if (initial.sortOrder.trim() !== v.sortOrder.trim()) body.sortOrder = Number(v.sortOrder);
 

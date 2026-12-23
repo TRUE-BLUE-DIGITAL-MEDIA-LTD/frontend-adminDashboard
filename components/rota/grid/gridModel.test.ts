@@ -91,7 +91,7 @@ describe("buildGridModel", () => {
   });
 
   it("handles the reduced staff shape (no workingDays, no ids) and skips archived", () => {
-    const reduced = { profile: { id: "r", sortOrder: 0, locationIds: [], defaultJobRoleId: null }, user: { name: "Rae", image: "" } };
+    const reduced = { profile: { id: "r", sortOrder: 0, locationIds: [] }, user: { name: "Rae", image: "" } };
     const archived = person("z", "Zed", monFri);
     (archived.profile as { isArchived: boolean }).isArchived = true;
     const m = buildGridModel({ ...base, staff: [reduced, archived], shifts: [] });

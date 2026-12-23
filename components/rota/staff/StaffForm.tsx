@@ -30,7 +30,7 @@ import {
 type Props = {
   mode: StaffFormMode;
   item?: StaffListItem;
-  /** Rota admin: every field. Manager: job roles, default role, working days, order. */
+  /** Rota admin: every field. Manager: job roles, working days, order. */
   isAdmin: boolean;
   locations: RotaLocation[];
   jobRoles: RotaJobRole[];
@@ -126,8 +126,6 @@ export default function StaffForm({ mode, item, isAdmin, locations, jobRoles, on
   const adminFields = isAdmin; // level, locations, allowance, dates
   const patch = (p: Partial<StaffFormValues>) => setValues((v) => ({ ...v, ...p }));
 
-  const roleOptions = jobRoles.filter((r) => values.jobRoleIds.includes(r.id));
-
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
     const found = validateValues(values, mode);
@@ -189,7 +187,7 @@ export default function StaffForm({ mode, item, isAdmin, locations, jobRoles, on
       subtitle={
         isAdmin
           ? undefined
-          : "As a manager you can change job roles, default role, working days and order."
+          : "As a manager you can change job roles, working days and order."
       }
       maxWidthClassName="max-w-2xl"
       onClose={onClose}
@@ -278,23 +276,8 @@ export default function StaffForm({ mode, item, isAdmin, locations, jobRoles, on
           />
         </Field>
 
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Default role" htmlFor="staff-default-role">
-            <select
-              id="staff-default-role"
-              className={fieldClass}
-              value={values.defaultJobRoleId}
-              onChange={(e) => patch({ defaultJobRoleId: e.target.value })}
-            >
-              <option value="">None</option>
-              {roleOptions.map((r) => (
-                <option key={r.id} value={r.id}>
-                  {r.name}
-                </option>
-              ))}
-            </select>
-          </Field>
-          {!isCreate && (
+        {!isCreate && (
+          <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Order" htmlFor="staff-order" error={errors.sortOrder}>
               <input
                 id="staff-order"
@@ -305,8 +288,8 @@ export default function StaffForm({ mode, item, isAdmin, locations, jobRoles, on
                 onChange={(e) => patch({ sortOrder: e.target.value })}
               />
             </Field>
-          )}
-        </div>
+          </div>
+        )}
 
         <Field label="Working days">
           <WorkingDaysPicker

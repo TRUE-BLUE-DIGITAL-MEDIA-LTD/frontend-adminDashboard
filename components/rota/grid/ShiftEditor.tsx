@@ -20,7 +20,6 @@ export type EditorPerson = {
   id: string;
   name: string;
   jobRoleIds: string[];
-  defaultJobRoleId: string | null;
 };
 
 export type ShiftEditorProps = {
@@ -61,10 +60,11 @@ export default function ShiftEditor({ locationId, timezone, person, date, shift,
     (r) => person.jobRoleIds.includes(r.id) || r.id === shift?.jobRoleId,
   );
   const roleById = new Map(jobRoles.map((r) => [r.id, r]));
+  // A new shift takes the person's role when they have only one; otherwise the manager picks.
   const startRole = shift
     ? shift.jobRoleId ?? ""
-    : person.defaultJobRoleId && person.jobRoleIds.includes(person.defaultJobRoleId)
-      ? person.defaultJobRoleId
+    : roleOptions.length === 1
+      ? roleOptions[0].id
       : "";
 
   const [start, setStart] = useState(shift ? moment.tz(shift.startAt, timezone).format("HH:mm") : "09:00");

@@ -31,7 +31,7 @@ const jobRoles = [
   { id: "r2", name: "Waiter", colour: "#00ff00", defaultBreakMinutes: 45, isArchived: false },
   { id: "r3", name: "Host", colour: "#0000ff", defaultBreakMinutes: 15, isArchived: false },
 ] as RotaJobRole[];
-const person = { id: "a", name: "Ann Lee", jobRoleIds: ["r1", "r2"], defaultJobRoleId: "r1" };
+const person = { id: "a", name: "Ann Lee", jobRoleIds: ["r1", "r2"] };
 
 const existing = (over: Partial<RotaShift> = {}): RotaShift =>
   ({
@@ -116,9 +116,31 @@ describe("ShiftEditor", () => {
     expect(mocks.create).not.toHaveBeenCalled();
   });
 
-  it("prefills the break from the person's default role and follows the role until the break is edited", () => {
+  it("starts with no role when the person has several", () => {
     render();
+    expect(q<HTMLSelectElement>("#shift-role")!.value).toBe("");
+    expect(q<HTMLInputElement>("#shift-break")!.value).toBe("0");
+  });
+
+  it("ignores roles that are no longer active when picking the only role", () => {
+    render({ person: { ...person, jobRoleIds: ["archived", "r2"] } });
+    expect(q<HTMLSelectElement>("#shift-role")!.value).toBe("r2");
+  });
+
+  it("keeps an existing shift without a role as it is", () => {
+    render({ person: { ...person, jobRoleIds: ["r1"] }, shift: existing({ jobRoleId: null }) });
+    expect(q<HTMLSelectElement>("#shift-role")!.value).toBe("");
+  });
+
+  it("prefills the person's only role and its break, and follows the role until the break is edited", () => {
+    render({ person: { ...person, jobRoleIds: ["r1"] } });
     expect(q<HTMLSelectElement>("#shift-role")!.value).toBe("r1");
+    expect(q<HTMLInputElement>("#shift-break")!.value).toBe("30");
+  });
+
+  it("the break follows the chosen role until it is edited", () => {
+    render();
+    setValue(q("#shift-role")!, "r1");
     expect(q<HTMLInputElement>("#shift-break")!.value).toBe("30");
     setValue(q("#shift-role")!, "r2");
     expect(q<HTMLInputElement>("#shift-break")!.value).toBe("45");

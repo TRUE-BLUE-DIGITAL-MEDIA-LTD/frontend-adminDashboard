@@ -69,7 +69,6 @@ function RotaPage({ user, me: serverMe }: Props) {
         id: item.profile.id,
         name: item.user.name,
         jobRoleIds: "jobRoleIds" in item.profile ? item.profile.jobRoleIds : [],
-        defaultJobRoleId: item.profile.defaultJobRoleId,
       });
     }
     return map;

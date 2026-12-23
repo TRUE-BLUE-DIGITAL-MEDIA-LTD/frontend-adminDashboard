@@ -29,7 +29,6 @@ export type RowModel = {
   sortOrder: number;
   /** Roles the person may work (manager shape only); drives drop refusal. */
   jobRoleIds?: string[];
-  defaultJobRoleId: string | null;
   totalHours: number;
   shiftCount: number;
   cells: CellModel[];
@@ -124,7 +123,6 @@ export function buildGridModel(args: {
         image: s.user.image,
         sortOrder: s.profile.sortOrder,
         jobRoleIds: "jobRoleIds" in s.profile ? s.profile.jobRoleIds : undefined,
-        defaultJobRoleId: s.profile.defaultJobRoleId,
         totalHours,
         shiftCount,
         cells,
