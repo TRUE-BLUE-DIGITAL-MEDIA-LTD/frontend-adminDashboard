@@ -3,6 +3,7 @@ import Image from "next/image";
 import { useRouter } from "next/router";
 import { destroyCookie } from "nookies";
 import ThemeToggle from "../../components/common/ThemeToggle";
+import { endDeveloperChat } from "../../services/tawk";
 
 // Terminal page for a signed-in user with no usable rota profile. It has no
 // getServerSideProps on purpose: any guard redirect here could loop.
@@ -12,8 +13,14 @@ function NoRotaAccess() {
 
   // Same steps as signOut in components/navbars/dashboardNavbar.tsx.
   const signOut = () => {
+    const chatInPage = endDeveloperChat();
     destroyCookie(null, "access_token", { path: "/" });
     queryClient.removeQueries();
+    // Only a full page load removes a loaded chat widget completely.
+    if (chatInPage) {
+      window.location.assign("/auth/sign-in");
+      return;
+    }
     router.push({ pathname: "/auth/sign-in" });
   };
 

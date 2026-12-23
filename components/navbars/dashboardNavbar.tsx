@@ -1,10 +1,12 @@
+"use client";
+
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import { destroyCookie, parseCookies } from "nookies";
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { BiCaretDown, BiCaretUp } from "react-icons/bi";
-import { BsPlusCircleFill } from "react-icons/bs";
+import { BsChatDots, BsPlusCircleFill } from "react-icons/bs";
 import { FaWallet } from "react-icons/fa6";
 import { IoMenu } from "react-icons/io5";
 import { useGetTimezone, useGetUser, useSetTimezone } from "../../react-query";
@@ -13,6 +15,7 @@ import { GetImpersonateUser } from "../../services/admin/user";
 import ImpersonateNavBar from "./impersonateNavBar";
 import ThemeToggle from "../common/ThemeToggle";
 import Image from "next/image";
+import { endDeveloperChat, openDeveloperChat } from "../../services/tawk";
 
 function DashboardNavbar({
   setTriggerSidebar,
@@ -36,10 +39,55 @@ function DashboardNavbar({
   });
   const points = user.data?.oxyclick_points ?? 0;
   const holdingPoints = user.data?.pending_points ?? 0;
+  const accountRef = useRef<HTMLLIElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const [chatState, setChatState] = useState<"idle" | "opening" | "failed">(
+    "idle",
+  );
+
+  useEffect(() => {
+    if (!triggerAccountMenu) return;
+    const onPointerDown = (event: MouseEvent) => {
+      if (!accountRef.current?.contains(event.target as Node)) {
+        setTriggerAccountMenu(false);
+      }
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setTriggerAccountMenu(false);
+      triggerRef.current?.focus();
+    };
+    document.addEventListener("mousedown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [triggerAccountMenu]);
+
+  const contactDeveloper = async () => {
+    if (!user.data) return;
+    setChatState("opening");
+    try {
+      await openDeveloperChat(user.data);
+      setChatState("idle");
+      setTriggerAccountMenu(false);
+    } catch (err) {
+      console.log(err);
+      setChatState("failed");
+    }
+  };
+
   const signOut = () => {
+    const chatInPage = endDeveloperChat();
     destroyCookie(null, "access_token", { path: "/" });
     queryClient.removeQueries();
 
+    // Only a full page load removes a loaded chat widget completely.
+    if (chatInPage) {
+      window.location.assign("/auth/sign-in");
+      return;
+    }
     router.push({
       pathname: "/auth/sign-in",
     });
@@ -75,33 +123,41 @@ function DashboardNavbar({
       )}
 
       <ul className="relative flex h-full w-max items-center justify-end gap-2 pr-2 text-sm font-semibold">
-        <li
-          onMouseEnter={() => setTriggerAccountMenu(() => true)}
-          onMouseLeave={() => setTriggerAccountMenu(() => false)}
-          className="relative flex cursor-pointer select-none flex-col items-center justify-center gap-2 rounded-full bg-surface p-1.5 transition duration-100 hover:bg-hover md:p-2"
-        >
-          {user && (
-            <div className="flex w-max items-center justify-center gap-2">
-              <div className="relative h-9 w-9 overflow-hidden rounded-full border border-line-strong bg-panel-raised md:h-10 md:w-10">
-                <Image
-                  src={user.data?.image ?? ""}
-                  fill
-                  className="object-cover"
-                  sizes="(max-width: 768px) 100vw"
-                  alt="user image picture"
-                />
-              </div>
-              <span className="hidden text-fg md:block">
-                {user?.data?.name}
+        <li ref={accountRef} className="relative flex items-center">
+          <button
+            ref={triggerRef}
+            type="button"
+            aria-label="Account menu"
+            aria-expanded={triggerAccountMenu}
+            aria-controls="account-menu"
+            onClick={() => setTriggerAccountMenu((open) => !open)}
+            className="flex min-h-10 min-w-10 cursor-pointer select-none items-center justify-center gap-2 rounded-full bg-surface p-1.5 font-semibold transition duration-100 hover:bg-hover md:p-2"
+          >
+            {user && (
+              <span className="flex w-max items-center justify-center gap-2">
+                <span className="relative block h-9 w-9 overflow-hidden rounded-full border border-line-strong bg-panel-raised md:h-10 md:w-10">
+                  <Image
+                    src={user.data?.image ?? ""}
+                    fill
+                    className="object-cover"
+                    sizes="(max-width: 768px) 100vw"
+                    alt="user image picture"
+                  />
+                </span>
+                <span className="hidden text-fg md:block">
+                  {user?.data?.name}
+                </span>
+                <span className="text-fg">
+                  {triggerAccountMenu ? <BiCaretUp /> : <BiCaretDown />}
+                </span>
               </span>
-              <div className="text-fg">
-                {triggerAccountMenu ? <BiCaretUp /> : <BiCaretDown />}
-              </div>
-            </div>
-          )}
+            )}
+          </button>
 
           {triggerAccountMenu && (
-            <div className="absolute right-0 top-12 z-50 flex w-64 flex-col gap-2 rounded-xl border border-line bg-surface p-3 text-fg shadow-xl md:top-14 md:w-72">
+            <div
+              id="account-menu"
+              className="absolute right-0 top-12 z-50 flex max-h-[calc(100dvh-4.5rem)] w-64 overflow-y-auto flex-col gap-2 rounded-xl border border-line bg-surface p-3 text-fg shadow-xl md:top-14 md:w-72">
               {user.data?.role !== "staff" && user.data?.partner.isShowWallet && (
                 <Link
                   href={"/account-billing"}
@@ -181,11 +237,33 @@ function DashboardNavbar({
                     Trusted Devices
                   </Link>
                 )}
-                <li
-                  onClick={signOut}
-                  className="w-full rounded-lg px-2.5 py-2 transition hover:bg-hover hover:text-main-color"
-                >
-                  Sign Out
+                <li>
+                  <button
+                    type="button"
+                    onClick={contactDeveloper}
+                    disabled={chatState === "opening"}
+                    className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left transition hover:bg-hover hover:text-main-color disabled:opacity-60"
+                  >
+                    <BsChatDots className="shrink-0" aria-hidden />
+                    {chatState === "opening"
+                      ? "Opening chat..."
+                      : "Contact developer"}
+                  </button>
+                  {chatState === "failed" && (
+                    <p role="alert" className="px-2.5 pb-1 text-xs text-red-500">
+                      Could not open the chat. Check your connection or ad
+                      blocker, then try again.
+                    </p>
+                  )}
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={signOut}
+                    className="w-full rounded-lg px-2.5 py-2 text-left transition hover:bg-hover hover:text-main-color"
+                  >
+                    Sign Out
+                  </button>
                 </li>
               </ul>
             </div>
