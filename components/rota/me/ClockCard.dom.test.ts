@@ -56,6 +56,10 @@ const me = (p: Partial<AttendanceMe> = {}): AttendanceMe => ({
   open: null, shift: SHIFT, needsLocation: false, locationIds: ["l1"], ...p,
 });
 
+const IPHONE =
+  "Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1";
+const useDevice = (ua: string) => vi.spyOn(navigator, "userAgent", "get").mockReturnValue(ua);
+
 let container: HTMLDivElement;
 let root: Root;
 
@@ -64,6 +68,7 @@ beforeEach(() => {
   container = document.createElement("div");
   document.body.appendChild(container);
   root = createRoot(container);
+  useDevice(IPHONE);
   mocks.me = { data: me(), isLoading: false, error: null, refetch: vi.fn() };
   mocks.mine = { data: [], isLoading: false, error: null, refetch: vi.fn() };
   mocks.mineInput.mockReset();
@@ -106,6 +111,26 @@ describe("ClockCard", () => {
     expect(text()).toContain("Today · 09:00–17:00 · Bangkok · Support");
     expect(clockBtn().textContent).toBe("Clock in");
     expect(clockBtn().disabled).toBe(false);
+  });
+
+  it.each([
+    ["Windows", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36"],
+    ["Mac or iPad", "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Safari/605.1.15"],
+    ["Android tablet", "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36"],
+  ])("offers no clocking on %s, only the status and why", async (_name, ua) => {
+    useDevice(ua);
+    for (const data of [
+      me(),
+      me({ open: record() }),
+      me({ breakSince: "2099-06-01T05:00:00.000Z" }),
+      me({ shift: null, needsLocation: true, locationIds: ["l1", "l2"] }),
+    ]) {
+      await renderCard(data);
+      expect(q("[data-phone-only]")?.textContent).toContain("only works on a phone");
+      expect(q("button")).toBeNull();
+      expect(q("select")).toBeNull();
+    }
+    expect(text()).toContain("No shift scheduled");
   });
 
   it("says when no shift is scheduled", async () => {

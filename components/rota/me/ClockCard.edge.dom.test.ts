@@ -56,6 +56,10 @@ const me = (p: Partial<AttendanceMe> = {}): AttendanceMe => ({
   open: null, shift: SHIFT, needsLocation: false, locationIds: ["l1"], ...p,
 });
 
+const IPHONE =
+  "Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1";
+const useDevice = (ua: string) => vi.spyOn(navigator, "userAgent", "get").mockReturnValue(ua);
+
 let container: HTMLDivElement;
 let root: Root;
 
@@ -64,6 +68,7 @@ beforeEach(() => {
   container = document.createElement("div");
   document.body.appendChild(container);
   root = createRoot(container);
+  useDevice(IPHONE);
   mocks.me = { data: me(), isLoading: false, error: null, refetch: vi.fn() };
   mocks.mine = { data: [], isLoading: false, error: null, refetch: vi.fn() };
   mocks.mineInput.mockReset();

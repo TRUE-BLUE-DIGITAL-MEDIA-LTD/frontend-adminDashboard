@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import Swal from "sweetalert2";
 import type { ClockInBody, GeoPoint, RotaJobRole, RotaLocation } from "../../../models";
 import { useAttendanceMe, useClockIn, useClockOut, useFinishShift, useStartBreak } from "../../../react-query/rota";
+import { isPhone } from "../../../utils/rota/device";
 import { GeoError, geoMessage, getPosition, type GeoFailure } from "../../../utils/rota/geolocation";
 import { formatAccuracy, formatBreak, timeIn } from "../attendance/attendance.logic";
 import { fieldClass, ghostBtn, labelClass, primaryBtn, showRotaError, showRotaSuccess } from "../staff/notify";
@@ -179,6 +180,7 @@ export default function ClockCard({ locations, jobRoles }: Props) {
     }
   };
 
+  const onPhone = isPhone();
   const working = phase !== "idle";
   // A failure belongs to the action that failed. If the card has since flipped (a manager
   // entered the clock-in), it is stale: showing its "Try again" would clock the other way.
@@ -205,7 +207,13 @@ export default function ClockCard({ locations, jobRoles }: Props) {
           {shift?.breakMinutes ? ` · ${formatBreak(shift.breakMinutes)} planned` : ""}
         </p>
       )}
-      {mustChoose && (
+      {!onPhone && (
+        <p data-phone-only className="rounded-xl border border-line p-3 text-sm text-fg">
+          Clocking in and out only works on a phone, because a computer cannot give your exact location. Open this
+          page on your phone. Already on your phone? Turn off “Desktop site” in your browser menu.
+        </p>
+      )}
+      {onPhone && mustChoose && (
         <div className="flex flex-col gap-1">
           <label htmlFor="clock-location" className={labelClass}>
             Where are you working?
@@ -226,7 +234,7 @@ export default function ClockCard({ locations, jobRoles }: Props) {
           </select>
         </div>
       )}
-      {canBreak && (
+      {onPhone && canBreak && (
         <button
           type="button"
           data-break
@@ -237,16 +245,18 @@ export default function ClockCard({ locations, jobRoles }: Props) {
           {breakBusy ? busyLabel : "Start break"}
         </button>
       )}
-      <button
-        type="button"
-        data-clock={main}
-        className={`${canBreak ? ghostBtn : primaryBtn} min-h-[48px] w-full text-base`}
-        disabled={working || (mustChoose && !locationId)}
-        onClick={() => run(main, true)}
-      >
-        {label}
-      </button>
-      {breakSince && (
+      {onPhone && (
+        <button
+          type="button"
+          data-clock={main}
+          className={`${canBreak ? ghostBtn : primaryBtn} min-h-[48px] w-full text-base`}
+          disabled={working || (mustChoose && !locationId)}
+          onClick={() => run(main, true)}
+        >
+          {label}
+        </button>
+      )}
+      {onPhone && breakSince && (
         <button
           type="button"
           data-finish
