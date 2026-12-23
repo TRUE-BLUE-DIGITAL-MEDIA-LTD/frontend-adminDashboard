@@ -6,6 +6,7 @@ import ThemeToggle from "../common/ThemeToggle";
 import { useAcceptStaffInvite } from "../../react-query/rota";
 import { rotaErrorMessage } from "../../utils/rota/format";
 import { validateNewPassword } from "./setPassword.logic";
+import { clearSetPasswordToken } from "./setPasswordToken";
 
 const EXPIRED = "Invalid or expired link";
 const BUTTON =
@@ -75,6 +76,7 @@ export default function SetPasswordForm({ token }: { token: string | undefined }
     inFlight.current = true;
     try {
       await accept.mutateAsync({ token, newPassword: password });
+      clearSetPasswordToken();
       setDone(true);
     } catch (err: unknown) {
       if ((err as { statusCode?: number } | null)?.statusCode === 429) {

@@ -25,6 +25,7 @@ vi.mock("next/link", async () => {
 vi.mock("../common/ThemeToggle", () => ({ default: () => null }));
 
 import SetPassword from "../../pages/auth/set-password";
+import { SET_PASSWORD_TOKEN_KEY } from "./setPasswordToken";
 
 let container: HTMLDivElement;
 let root: Root;
@@ -35,6 +36,7 @@ beforeEach(() => {
   root = createRoot(container);
   mocks.accept.mockClear();
   mocks.replace.mockClear();
+  sessionStorage.clear();
 });
 afterEach(() => {
   act(() => root.unmount());
@@ -83,5 +85,52 @@ describe("set-password page", () => {
     });
     expect(mocks.accept).toHaveBeenCalledWith({ token: "a", newPassword: "password1" });
     expect(mocks.replace).toHaveBeenCalledTimes(1);
+  });
+
+  it("shows the form on first load with a dummy token and strips the query", () => {
+    mocks.router = { isReady: true, query: { token: "dummy-invite" } };
+    render();
+    expect(q("form")).not.toBeNull();
+    expect(document.body.textContent).not.toContain("This link is incomplete");
+    expect(sessionStorage.getItem(SET_PASSWORD_TOKEN_KEY)).toBe("dummy-invite");
+    expect(mocks.replace).toHaveBeenCalledWith("/auth/set-password", undefined, {
+      shallow: true,
+    });
+  });
+
+  it("keeps the token after a remount that matches a reload of the stripped URL", () => {
+    mocks.router = { isReady: true, query: { token: "dummy-invite" } };
+    render();
+    expect(q("form")).not.toBeNull();
+
+    act(() => root.unmount());
+    root = createRoot(container);
+    mocks.router = { isReady: true, query: {} };
+    mocks.replace.mockClear();
+    render();
+
+    expect(q("form")).not.toBeNull();
+    expect(document.body.textContent).not.toContain("This link is incomplete");
+    expect(mocks.replace).not.toHaveBeenCalled();
+  });
+
+  it("shows the incomplete-link message after a successful set and remount", async () => {
+    mocks.router = { isReady: true, query: { token: "dummy-invite" } };
+    render();
+    setValue(q("#new-password")!, "password1");
+    setValue(q("#confirm-password")!, "password1");
+    await asyncAct(async () => {
+      q("form")!.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+    });
+    expect(sessionStorage.getItem(SET_PASSWORD_TOKEN_KEY)).toBeNull();
+
+    act(() => root.unmount());
+    root = createRoot(container);
+    mocks.router = { isReady: true, query: {} };
+    render();
+    expect(document.body.textContent).toContain(
+      "This link is incomplete. Open the link from your invite email again.",
+    );
+    expect(q("form")).toBeNull();
   });
 });

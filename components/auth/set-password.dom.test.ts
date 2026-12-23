@@ -28,6 +28,7 @@ vi.mock("../common/ThemeToggle", () => ({ default: () => null }));
 
 import SetPasswordForm from "./SetPasswordForm";
 import { validateNewPassword } from "./setPassword.logic";
+import { SET_PASSWORD_TOKEN_KEY } from "./setPasswordToken";
 
 let container: HTMLDivElement;
 let root: Root;
@@ -40,6 +41,7 @@ beforeEach(() => {
   mocks.accept.mockClear();
   mocks.accept.mockImplementation(async () => ({ ok: true }));
   mocks.isPending = false;
+  sessionStorage.clear();
 });
 afterEach(() => {
   act(() => root.unmount());
@@ -121,6 +123,21 @@ describe("SetPasswordForm", () => {
     expect(document.body.textContent).toContain("two-factor");
     expect(q<HTMLAnchorElement>('a[href="/auth/sign-in"]')).not.toBeNull();
     expect(q("form")).toBeNull();
+  });
+
+  it("clears the tab-scoped token after a successful password set", async () => {
+    sessionStorage.setItem(SET_PASSWORD_TOKEN_KEY, "tok-123");
+    render("tok-123");
+    await submit("password1", "password1");
+    expect(sessionStorage.getItem(SET_PASSWORD_TOKEN_KEY)).toBeNull();
+  });
+
+  it("keeps the stored token when setting the password fails", async () => {
+    sessionStorage.setItem(SET_PASSWORD_TOKEN_KEY, "tok");
+    mocks.accept.mockRejectedValueOnce(new Error("Network Error"));
+    render("tok");
+    await submit("password1", "password1");
+    expect(sessionStorage.getItem(SET_PASSWORD_TOKEN_KEY)).toBe("tok");
   });
 
   it("shows the expired-link error with next step", async () => {
