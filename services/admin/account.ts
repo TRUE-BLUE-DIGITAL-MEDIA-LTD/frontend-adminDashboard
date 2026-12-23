@@ -197,6 +197,35 @@ export async function DeleteAccountService(
   }
 }
 
+interface ResponseResetTotpAccountService {
+  message: string;
+}
+interface InputResetTotpAccountService {
+  userId: string;
+}
+export async function ResetTotpAccountService(
+  input: InputResetTotpAccountService,
+): Promise<ResponseResetTotpAccountService> {
+  try {
+    const cookies = parseCookies();
+    const access_token = cookies.access_token;
+    const response = await axios.put(
+      `${process.env.NEXT_PUBLIC_SERVER_URL}/admin/account/reset-totp`,
+      { ...input },
+      {
+        headers: {
+          Authorization: "Bearer " + access_token,
+        },
+      },
+    );
+
+    return response.data;
+  } catch (err: any) {
+    console.log(err);
+    throw err.response.data;
+  }
+}
+
 interface ResponseRestoreAccountService {
   message: string;
 }
