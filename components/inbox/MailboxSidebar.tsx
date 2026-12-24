@@ -1,106 +1,115 @@
-import { Skeleton } from "../ui/skeleton";
 import { useState } from "react";
-import { MdExpandLess, MdExpandMore } from "react-icons/md";
+import { MdExpandMore } from "react-icons/md";
 import { InboxDomainGroup } from "../../models";
+import { Skeleton } from "../ui/skeleton";
+import InboxState from "./InboxState";
 
 interface MailboxSidebarProps {
   domains: InboxDomainGroup[] | undefined;
   isLoading: boolean;
+  onRetry: () => void;
   selectedMailboxId: string | null;
   onSelectMailbox: (mailboxId: string) => void;
 }
 
+function UnreadBadge({ count }: { count: number }) {
+  if (count === 0) return null;
+  return (
+    <span className="shrink-0 rounded-full bg-blue-600 px-2 py-0.5 text-xs font-semibold text-white">
+      {count}
+      <span className="sr-only"> unread</span>
+    </span>
+  );
+}
+
+/** Mailboxes grouped by domain. */
 export default function MailboxSidebar({
   domains,
   isLoading,
+  onRetry,
   selectedMailboxId,
   onSelectMailbox,
 }: MailboxSidebarProps) {
-  const [expandedDomainIds, setExpandedDomainIds] = useState<Set<string>>(
-    () => {
-      const selected = domains?.find((group) =>
-        group.mailboxes.some((mailbox) => mailbox.id === selectedMailboxId),
-      );
-      return new Set(selected ? [selected.domainId] : []);
-    },
-  );
+  // Only what the user toggled; otherwise the selected mailbox's domain is open.
+  const [toggled, setToggled] = useState<Record<string, boolean>>({});
 
-  const toggleDomain = (domainId: string) => {
-    setExpandedDomainIds((prev) => {
-      const next = new Set(prev);
-      if (next.has(domainId)) {
-        next.delete(domainId);
-      } else {
-        next.add(domainId);
-      }
-      return next;
-    });
-  };
+  if (isLoading) {
+    return (
+      <div aria-label="Loading mailboxes" className="space-y-2 p-2">
+        {[0, 1, 2, 3].map((n) => (
+          <Skeleton
+            key={n}
+            variant="rectangular"
+            height={40}
+            className="rounded-lg"
+          />
+        ))}
+      </div>
+    );
+  }
+  if (!domains) {
+    return <InboxState title="Couldn't load mailboxes" onRetry={onRetry} />;
+  }
+  if (domains.length === 0) {
+    return <p className="p-3 text-sm text-fg-muted">No mailboxes yet.</p>;
+  }
 
-  return (
-    <aside className="max-h-72 min-w-0 self-start overflow-y-auto rounded-xl border bg-panel p-4 shadow-sm lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)]">
-      {isLoading ? (
-        <Skeleton variant="rectangular" height={200} />
-      ) : (domains?.length ?? 0) === 0 ? (
-        <p className="text-sm text-fg-muted">
-          No mail yet. Enable mail on a domain and share an address like
-          hello@your-domain.com.
-        </p>
-      ) : (
-        domains?.map((group) => {
-          const isExpanded = expandedDomainIds.has(group.domainId);
-          const domainUnread = group.mailboxes.reduce(
-            (sum, mailbox) => sum + mailbox.unreadCount,
-            0,
-          );
-          return (
-            <div key={group.domainId} className="mb-2">
+  return domains.map((group) => {
+    const isExpanded =
+      toggled[group.domainId] ??
+      group.mailboxes.some((mailbox) => mailbox.id === selectedMailboxId);
+    const domainUnread = group.mailboxes.reduce(
+      (sum, mailbox) => sum + mailbox.unreadCount,
+      0,
+    );
+    return (
+      <div key={group.domainId} className="mb-1">
+        <button
+          type="button"
+          aria-expanded={isExpanded}
+          onClick={() =>
+            setToggled((prev) => ({ ...prev, [group.domainId]: !isExpanded }))
+          }
+          className="flex min-h-11 w-full items-center gap-2 rounded-lg px-2.5 text-left hover:bg-hover"
+        >
+          <span
+            title={group.domainName}
+            className="min-w-0 flex-1 truncate text-sm font-semibold"
+          >
+            {group.domainName}
+          </span>
+          {!isExpanded && <UnreadBadge count={domainUnread} />}
+          <MdExpandMore
+            aria-hidden
+            className={`shrink-0 text-lg text-fg-subtle transition-transform motion-reduce:transition-none ${
+              isExpanded ? "" : "-rotate-90"
+            }`}
+          />
+        </button>
+        {isExpanded &&
+          group.mailboxes.map((mailbox) => {
+            const isSelected = selectedMailboxId === mailbox.id;
+            return (
               <button
+                key={mailbox.id}
                 type="button"
-                onClick={() => toggleDomain(group.domainId)}
-                className="flex min-h-10 w-full items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-left hover:bg-hover"
+                title={`${mailbox.localPart}@${group.domainName}`}
+                aria-current={isSelected || undefined}
+                onClick={() => onSelectMailbox(mailbox.id)}
+                className={`flex min-h-11 w-full items-center gap-2 rounded-lg pl-5 pr-2.5 text-left text-sm ${
+                  isSelected
+                    ? "bg-blue-500/10 font-semibold text-blue-700 dark:text-blue-400"
+                    : "text-fg-muted hover:bg-hover"
+                }`}
               >
-                <span className="min-w-0 text-xs font-semibold uppercase text-fg-muted [overflow-wrap:anywhere]">
-                  {group.domainName}
+                <span className="min-w-0 flex-1 truncate">
+                  {mailbox.localPart}
                 </span>
-                <span className="flex shrink-0 items-center gap-1">
-                  {!isExpanded && domainUnread > 0 && (
-                    <span className="rounded-full bg-blue-600 px-2 py-0.5 text-xs text-white">
-                      {domainUnread}
-                    </span>
-                  )}
-                  {isExpanded ? (
-                    <MdExpandLess className="text-fg-subtle" />
-                  ) : (
-                    <MdExpandMore className="text-fg-subtle" />
-                  )}
-                </span>
+                <UnreadBadge count={mailbox.unreadCount} />
               </button>
-              {isExpanded &&
-                group.mailboxes.map((mailbox) => (
-                  <button
-                    key={mailbox.id}
-                    onClick={() => onSelectMailbox(mailbox.id)}
-                    className={`flex min-h-10 w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm hover:bg-hover ${
-                      selectedMailboxId === mailbox.id
-                        ? "bg-blue-500/10 font-medium text-blue-700 dark:text-blue-400"
-                        : "text-fg-muted"
-                    }`}
-                  >
-                    <span className="truncate">
-                      {mailbox.localPart}@{group.domainName}
-                    </span>
-                    {mailbox.unreadCount > 0 && (
-                      <span className="ml-2 shrink-0 rounded-full bg-blue-600 px-2 py-0.5 text-xs text-white">
-                        {mailbox.unreadCount}
-                      </span>
-                    )}
-                  </button>
-                ))}
-            </div>
-          );
-        })
-      )}
-    </aside>
-  );
+            );
+          })}
+      </div>
+    );
+  });
 }
