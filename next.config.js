@@ -6,6 +6,10 @@ const nextConfig = {
   // A lockfile in a parent folder must not change what Turbopack takes as the root.
   turbopack: { root: __dirname },
   reactStrictMode: true,
+  // Hostname of a tunnel to the dev server, e.g. abc.trycloudflare.com. Dev only.
+  allowedDevOrigins: process.env.DEV_TUNNEL_HOST
+    ? [process.env.DEV_TUNNEL_HOST]
+    : [],
   images: {
     // Every quality used in the app; Next 16 allows only 75 by default.
     qualities: [10, 50, 65, 75],
