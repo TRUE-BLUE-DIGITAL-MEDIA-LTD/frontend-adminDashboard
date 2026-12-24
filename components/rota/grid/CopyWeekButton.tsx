@@ -1,4 +1,4 @@
-import Swal from "sweetalert2";
+import Swal from "../../ui/swal";
 import { useCopyRotaWeek } from "../../../react-query/rota";
 import { rotaErrorMessage } from "../../../utils/rota/format";
 import { copyWeekPrompt } from "../../../utils/rota/publish";

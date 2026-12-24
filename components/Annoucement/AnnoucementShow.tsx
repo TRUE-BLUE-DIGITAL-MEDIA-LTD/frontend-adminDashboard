@@ -33,24 +33,26 @@ function AnnoucementShow({ announcement }: Props) {
         `}
     >
       <div
-        className={`h-full w-3  ${announcement.status === "info" ? "bg-blue-700" : announcement.status === "success" ? "bg-green-700" : announcement.status === "warning" ? "bg-yellow-700" : "bg-red-700"}
+        className={`h-full w-3 shrink-0 ${announcement.status === "info" ? "bg-blue-700" : announcement.status === "success" ? "bg-green-700" : announcement.status === "warning" ? "bg-yellow-700" : "bg-red-700"}
         `}
       />
       <div
-        className={`flex items-center justify-center ${announcement.status === "info" ? "text-blue-700 dark:text-blue-400" : announcement.status === "success" ? "text-green-700 dark:text-green-400" : announcement.status === "warning" ? "text-yellow-700 dark:text-yellow-400" : "text-red-700 dark:text-red-400"}`}
+        className={`flex shrink-0 items-center justify-center ${announcement.status === "info" ? "text-blue-700 dark:text-blue-400" : announcement.status === "success" ? "text-green-700 dark:text-green-400" : announcement.status === "warning" ? "text-yellow-700 dark:text-yellow-400" : "text-red-700 dark:text-red-400"}`}
       >
         {icon}
       </div>
-      <h1
-        className={`font-semibold ${announcement.status === "info" ? "text-blue-700 dark:text-blue-400" : announcement.status === "success" ? "text-green-700 dark:text-green-400" : announcement.status === "warning" ? "text-yellow-700 dark:text-yellow-400" : "text-red-700 dark:text-red-400"}`}
-      >
-        {announcement.title}
-      </h1>
-      <p
-        className={`font-normal ${announcement.status === "info" ? "text-blue-500" : announcement.status === "success" ? "text-green-500" : announcement.status === "warning" ? "text-yellow-500" : "text-red-500"}`}
-      >
-        {announcement.description}
-      </p>
+      <div className="flex max-h-full min-w-0 flex-1 flex-wrap items-center gap-x-2 overflow-y-auto break-words py-1 pr-3 text-sm sm:text-base">
+        <h1
+          className={`font-semibold ${announcement.status === "info" ? "text-blue-700 dark:text-blue-400" : announcement.status === "success" ? "text-green-700 dark:text-green-400" : announcement.status === "warning" ? "text-yellow-700 dark:text-yellow-400" : "text-red-700 dark:text-red-400"}`}
+        >
+          {announcement.title}
+        </h1>
+        <p
+          className={`font-normal ${announcement.status === "info" ? "text-blue-500" : announcement.status === "success" ? "text-green-500" : announcement.status === "warning" ? "text-yellow-500" : "text-red-500"}`}
+        >
+          {announcement.description}
+        </p>
+      </div>
     </div>
   );
 }

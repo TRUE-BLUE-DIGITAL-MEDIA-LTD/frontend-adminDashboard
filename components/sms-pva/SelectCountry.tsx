@@ -42,8 +42,7 @@ function SelectCountry({ selectCountry, onSelectCountry }: SelectCountryProps) {
   }, [selectCountry]);
   return (
     <section
-      className="w-max rounded-lg border border-line  bg-panel 
- p-5 drop-shadow-xl"
+      className="w-full max-w-[26.625rem] rounded-lg border border-line bg-panel p-3 drop-shadow-xl sm:p-5"
     >
       <h2 className="text-lg font-semibold">Select Country</h2>
       <SearchField className="relative mb-2 flex w-full flex-col">
@@ -58,7 +57,7 @@ function SelectCountry({ selectCountry, onSelectCountry }: SelectCountryProps) {
         />
         <IoSearchCircleSharp className="text-super-main-color absolute bottom-0 left-2 top-0 m-auto text-3xl" />
       </SearchField>
-      <ul className="flex h-96 w-96 flex-col gap-2 overflow-auto">
+      <ul className="flex h-96 w-full flex-col gap-2 overflow-auto">
         {countriesData.map((country, index) => (
           <li
             ref={selectCountry === country.code ? countryRef : null}

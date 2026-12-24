@@ -9,7 +9,7 @@ import {
   useGetSmsPinverifyAccounts,
   useUpdateSmsPinverifyAccount,
 } from "../../react-query";
-import Swal from "sweetalert2";
+import Swal from "../ui/swal";
 type Props = {
   account: TypeSmsPinverifyAccount;
   user: User;
@@ -57,8 +57,8 @@ function SmsPinverifyAccount({ user, account }: Props) {
     }
   };
   return (
-    <li className="relative flex h-max w-max flex-col gap-3 rounded-lg border p-3 font-Poppins">
-      <h1 className="w-max border-b pr-20 text-lg font-bold ">
+    <li className="relative flex h-max w-max max-w-full flex-col gap-3 rounded-lg border p-3 font-Poppins">
+      <h1 className="w-max max-w-full break-all border-b pr-20 text-lg font-bold">
         <span className="text-base text-fg-subtle">Username: </span>
         {account.username}
       </h1>

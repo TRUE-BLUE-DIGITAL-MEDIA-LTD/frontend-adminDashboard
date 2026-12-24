@@ -16,8 +16,8 @@ import {
   FaBullhorn,
   FaLayerGroup,
 } from "react-icons/fa";
-import Swal from "sweetalert2";
-import { Dropdown } from "primereact/dropdown";
+import Swal from "../ui/swal";
+import { Dropdown } from "../ui/dropdown";
 import EditAdjustLeadRateDialog from "./EditAdjustLeadRateDialog";
 import { useGetCampaigns } from "../../react-query";
 import { User } from "@/models";
@@ -57,8 +57,6 @@ const AdjustLeadRatesTable = ({
       text: "You won't be able to revert this!",
       icon: "warning",
       showCancelButton: true,
-      confirmButtonColor: "#3085d6",
-      cancelButtonColor: "#d33",
       confirmButtonText: "Yes, delete it!",
     });
 
@@ -144,7 +142,7 @@ const AdjustLeadRatesTable = ({
   };
 
   const segmentBtn = (active: boolean) =>
-    `border-0 px-4 py-2 text-sm font-medium transition-colors ${
+    `min-h-10 border-0 px-4 py-2 text-sm font-medium transition-colors ${
       active
         ? "bg-panel-raised text-fg"
         : "bg-transparent text-fg-muted hover:text-fg"
@@ -160,7 +158,7 @@ const AdjustLeadRatesTable = ({
         <button
           type="button"
           onClick={onClose}
-          className="rounded-full border border-line-strong bg-transparent px-4 py-2 text-sm font-medium text-fg transition hover:bg-hover"
+          className="min-h-10 rounded-full border border-line-strong bg-transparent px-4 py-2 text-sm font-medium text-fg transition hover:bg-hover"
         >
           Close
         </button>
@@ -242,7 +240,7 @@ const AdjustLeadRatesTable = ({
                   key={groupKey}
                   className="overflow-hidden rounded-xl border border-line bg-surface/30"
                 >
-                  <div className="flex items-center gap-3 border-b border-line bg-panel-raised/60 px-5 py-2.5 text-fg">
+                  <div className="flex items-center gap-3 border-b border-line bg-panel-raised/60 px-3 py-2.5 text-fg [overflow-wrap:anywhere] sm:px-5">
                     {groupBy === "country" && (
                       <>
                         {getCountryFlag(groupKey) ? (
@@ -280,7 +278,7 @@ const AdjustLeadRatesTable = ({
                         </span>
                       </>
                     )}
-                    <span className="ml-auto rounded-full bg-panel-raised px-2.5 py-0.5 text-[11px] font-medium text-fg-muted">
+                    <span className="ml-auto shrink-0 rounded-full bg-panel-raised px-2.5 py-0.5 text-[11px] font-medium text-fg-muted">
                       {groupRates.length} items
                     </span>
                   </div>
@@ -289,19 +287,19 @@ const AdjustLeadRatesTable = ({
                     <table className="w-full text-left text-sm text-fg-muted">
                       <thead className="bg-panel/50 text-[11px] uppercase tracking-wide text-fg-subtle">
                         <tr>
-                          <th className="px-5 py-2.5">Type</th>
+                          <th className="px-3 py-2.5 sm:px-5">Type</th>
                           {groupBy !== "country" ? (
-                            <th className="px-5 py-2.5">Country</th>
+                            <th className="px-3 py-2.5 sm:px-5">Country</th>
                           ) : null}
                           {groupBy !== "campaignId" ? (
-                            <th className="px-5 py-2.5">Campaign ID</th>
+                            <th className="px-3 py-2.5 sm:px-5">Campaign ID</th>
                           ) : null}
-                          <th className="px-5 py-2.5">Target Currency</th>
-                          <th className="px-5 py-2.5">Converted Currency</th>
-                          <th className="px-5 py-2.5">Rate</th>
-                          <th className="px-5 py-2.5">Schedule</th>
+                          <th className="px-3 py-2.5 sm:px-5">Target Currency</th>
+                          <th className="px-3 py-2.5 sm:px-5">Converted Currency</th>
+                          <th className="px-3 py-2.5 sm:px-5">Rate</th>
+                          <th className="px-3 py-2.5 sm:px-5">Schedule</th>
                           {canManage ? (
-                            <th className="px-5 py-2.5 text-right">Actions</th>
+                            <th className="px-3 py-2.5 text-right sm:px-5">Actions</th>
                           ) : null}
                         </tr>
                       </thead>
@@ -317,13 +315,13 @@ const AdjustLeadRatesTable = ({
                               key={rate.id}
                               className="transition-colors hover:bg-hover"
                             >
-                              <td className="px-5 py-3">
-                                <span className="inline-flex items-center rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-xs font-medium text-emerald-300">
+                              <td className="px-3 py-3 sm:px-5">
+                                <span className="inline-flex items-center rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-xs font-medium text-emerald-800 dark:text-emerald-300">
                                   {rate.type}
                                 </span>
                               </td>
                               {groupBy !== "country" ? (
-                                <td className="px-5 py-3 font-medium text-fg">
+                                <td className="px-3 py-3 sm:px-5 font-medium text-fg">
                                   <div className="flex items-center gap-2">
                                     {getCountryFlag(rate.country) && (
                                       <img
@@ -337,24 +335,24 @@ const AdjustLeadRatesTable = ({
                                 </td>
                               ) : null}
                               {groupBy !== "campaignId" ? (
-                                <td className="px-5 py-3">
+                                <td className="px-3 py-3 sm:px-5">
                                   {campaign?.campaign_name ?? rate.campaignId}
                                 </td>
                               ) : null}
-                              <td className="px-5 py-3">
-                                <span className="inline-flex items-center rounded-full bg-sky-500/15 px-2.5 py-0.5 text-xs font-medium text-sky-300">
+                              <td className="px-3 py-3 sm:px-5">
+                                <span className="inline-flex items-center rounded-full bg-sky-500/15 px-2.5 py-0.5 text-xs font-medium text-sky-800 dark:text-sky-300">
                                   {rate.targetCurrency}
                                 </span>
                               </td>
-                              <td className="px-5 py-3">
-                                <span className="inline-flex items-center rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-xs font-medium text-emerald-300">
+                              <td className="px-3 py-3 sm:px-5">
+                                <span className="inline-flex items-center rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-xs font-medium text-emerald-800 dark:text-emerald-300">
                                   {rate.convertedCurrency}
                                 </span>
                               </td>
-                              <td className="px-5 py-3 font-semibold text-fg">
+                              <td className="px-3 py-3 sm:px-5 font-semibold text-fg">
                                 {rate.rate.toFixed(4)}
                               </td>
-                              <td className="px-5 py-3 text-xs text-fg-subtle">
+                              <td className="px-3 py-3 sm:px-5 text-xs text-fg-subtle">
                                 {rate.startDate && (
                                   <div className="whitespace-nowrap">
                                     <span className="font-semibold">
@@ -376,12 +374,12 @@ const AdjustLeadRatesTable = ({
                                 )}
                               </td>
                               {canManage ? (
-                                <td className="px-5 py-3 text-right">
+                                <td className="px-3 py-3 sm:px-5 text-right">
                                   <div className="flex justify-end gap-1">
                                     <button
                                       type="button"
                                       onClick={() => openEditModal(rate)}
-                                      className="rounded-lg p-2 text-fg-muted transition-colors hover:bg-hover hover:text-fg"
+                                      className="flex h-10 w-10 items-center justify-center rounded-lg text-fg-muted transition-colors hover:bg-hover hover:text-fg"
                                       title="Edit"
                                     >
                                       <FaEdit />
@@ -389,7 +387,7 @@ const AdjustLeadRatesTable = ({
                                     <button
                                       type="button"
                                       onClick={() => handleDelete(rate.id)}
-                                      className="rounded-lg p-2 text-fg-muted transition-colors hover:bg-hover hover:text-rose-400"
+                                      className="flex h-10 w-10 items-center justify-center rounded-lg text-fg-muted transition-colors hover:bg-hover hover:text-rose-900 dark:hover:text-rose-400"
                                       title="Delete"
                                     >
                                       <FaTrash />

@@ -10,7 +10,7 @@ const { act } = React as unknown as { act: (cb: () => unknown) => void };
 vi.mock("../../../react-query/rota", () => ({
   useInviteRotaStaff: () => ({ mutateAsync: vi.fn(), isPending: false }),
 }));
-vi.mock("sweetalert2", () => ({ default: { fire: vi.fn() } }));
+vi.mock("../../ui/swal", () => ({ default: { fire: vi.fn() } }));
 
 import StaffTable from "./StaffTable";
 

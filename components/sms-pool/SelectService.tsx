@@ -6,13 +6,9 @@ import {
   useGetStockSMSpool,
 } from "../../react-query/sms-pool";
 import { Country, ErrorMessages, Service } from "../../models";
-import {
-  Dropdown,
-  DropdownChangeEvent,
-  DropdownProps,
-} from "primereact/dropdown";
+import { Dropdown, DropdownChangeEvent, DropdownProps } from "../ui/dropdown";
 import Image from "next/image";
-import Swal from "sweetalert2";
+import Swal from "../ui/swal";
 import { UseQueryResult } from "@tanstack/react-query";
 import { ResponseGetSmsPoolService } from "../../services/sms-pool";
 import { poolList } from "../../data/sms-pool-list";
@@ -79,7 +75,7 @@ function SelectService({ activeNumbers }: Props) {
 
   const serviceOptionTemplate = (option: Service) => {
     return (
-      <div className="align-items-center flex w-96 gap-2">
+      <div className="align-items-center flex w-full gap-2">
         <div>{option.name}</div>
       </div>
     );
@@ -135,7 +131,7 @@ function SelectService({ activeNumbers }: Props) {
     }
   };
   return (
-    <div className="flex flex-col gap-2 rounded-lg border bg-panel-raised p-5 font-Poppins">
+    <div className="flex w-11/12 max-w-[26.625rem] flex-col gap-2 rounded-lg border bg-panel-raised p-4 font-Poppins sm:p-5">
       <Dropdown
         panelClassName="oxy-overlay-panel"
         value={selectedCountry}
@@ -146,7 +142,7 @@ function SelectService({ activeNumbers }: Props) {
         placeholder="Select a Country"
         valueTemplate={selectedCountryTemplate}
         itemTemplate={countryOptionTemplate}
-        className="w-96 border"
+        className="w-full border"
         panelFooterTemplate={panelFooterTemplate}
       />
 
@@ -158,7 +154,7 @@ function SelectService({ activeNumbers }: Props) {
         loading={service.isLoading}
         optionLabel="name"
         placeholder="Select a Service"
-        className="w-96 border"
+        className="w-full border"
         itemTemplate={serviceOptionTemplate}
       />
 
@@ -169,11 +165,11 @@ function SelectService({ activeNumbers }: Props) {
         options={poolList}
         optionLabel="name"
         placeholder="Select a Pool"
-        className="w-96 border"
+        className="w-full border"
         itemTemplate={serviceOptionTemplate}
       />
 
-      <div className="flex h-10 w-96 items-center justify-center rounded-md border bg-panel font-semibold text-fg-muted">
+      <div className="flex min-h-10 w-full items-center justify-center rounded-md border bg-panel px-3 py-2 text-center font-semibold text-fg-muted">
         {stock.isLoading && "Loading.."}
         {stock.isError && "-"}
         {stock.data && stock.data.success !== 1 && `${stock.data.message}`}
@@ -189,7 +185,7 @@ function SelectService({ activeNumbers }: Props) {
           loading ||
           stock.data?.success !== 1
         }
-        className="border-md bg- h-10 w-96 rounded-md bg-gradient-to-r
+        className="border-md bg- h-10 w-full rounded-md bg-gradient-to-r
        from-neutral-300 to-stone-400 text-white transition hover:from-neutral-400 hover:to-stone-600 active:scale-105"
       >
         {loading ? "Loading.." : "BUY"}

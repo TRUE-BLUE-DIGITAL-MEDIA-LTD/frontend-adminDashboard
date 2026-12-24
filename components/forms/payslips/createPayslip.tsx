@@ -8,17 +8,17 @@ import {
   TextArea,
   TextField,
 } from "react-aria-components";
-import Swal from "sweetalert2";
+import Swal from "../../ui/swal";
 import {
   CreateDeductionService,
   CreatePaySlipService,
   ResponseGetAllPayslipByMonthsService,
 } from "../../../services/admin/payslip";
 import moment from "moment";
-import { Toast } from "primereact/toast";
-import { Nullable } from "primereact/ts-helpers";
+import { Toast } from "../../ui/toast";
+import { Nullable } from "../../ui/types";
 import { UseQueryResult } from "@tanstack/react-query";
-import { Calendar } from "primereact/calendar";
+import { Calendar } from "../../ui/calendar";
 import { IoAddCircle } from "react-icons/io5";
 import { MdDelete } from "react-icons/md";
 import { v4 as uuidv4 } from "uuid";
@@ -28,6 +28,7 @@ import {
 } from "../../../services/cloud-storage";
 import Image from "next/image";
 import TextEditor from "../../common/TextEditor";
+import { ModalOverlay } from "../../ui/modalOverlay";
 
 type CreatePayslipProps = {
   recordDate: Nullable<Date | null>;
@@ -200,14 +201,16 @@ function CreatePayslip({
       deductions: prev?.deductions?.filter((deduction) => deduction.id !== id),
     }));
   };
+  const close = () => setTriggerCreatePayslip(() => false);
+
   return (
-    <div className=" fixed bottom-0 left-0 right-0 top-0 z-50 flex h-screen w-screen items-center justify-center">
+    <ModalOverlay onClose={close} label="Create payslip" className="z-50 flex items-center justify-center p-4">
       <Form
         onSubmit={handleCreatePaySlip}
-        className="max mt-5 flex w-8/12 flex-col  items-center gap-5  rounded-lg bg-panel-raised p-5 ring-2  ring-line-strong "
+        className="max flex max-h-[calc(100dvh-2rem)] w-full flex-col items-center gap-5 overflow-y-auto rounded-lg bg-panel-raised p-3 sm:p-5 lg:mt-5 lg:w-8/12 ring-2  ring-line-strong "
       >
         <Toast ref={toast} />
-        <div className="max-h-96 w-full overflow-y-auto">
+        <div className="max-h-[60dvh] min-h-0 w-full shrink-0 overflow-y-auto sm:max-h-96">
           <div className="grid w-full max-w-full grid-cols-1 items-center justify-center gap-2 md:grid-cols-4">
             <TextField
               className="flex flex-col"
@@ -350,7 +353,7 @@ function CreatePayslip({
               return (
                 <div
                   key={index}
-                  className="grid w-full grid-cols-3 gap-5 border-b-2  border-line pb-2"
+                  className="grid w-full grid-cols-2 gap-2 border-b-2 border-line pb-2 sm:grid-cols-3 sm:gap-5"
                 >
                   <TextField
                     isRequired
@@ -414,13 +417,13 @@ function CreatePayslip({
                     />
                     <FieldError className="text-xs text-red-700 dark:text-red-400" />
                   </TextField>
-                  <div className="flex  items-end justify-start gap-3 ">
+                  <div className="col-span-2 flex flex-wrap items-end justify-start gap-3 sm:col-span-1">
                     {payslipData.deductions?.length === index + 1 && (
                       <button
                         type="button"
                         onClick={handleAddMoreDeduction}
                         className=" flex h-12 w-28 items-center justify-center gap-2
-             rounded-lg bg-green-300 text-xl text-green-600 ring-line-strong transition duration-100
+             rounded-lg bg-green-300 text-xl text-green-950 ring-line-strong transition duration-100
               hover:bg-green-400 focus:drop-shadow-lg active:scale-105
          active:ring-2"
                       >
@@ -435,7 +438,7 @@ function CreatePayslip({
                         handleDeleteDeduction({ id: deduction.id })
                       }
                       className=" flex h-12 w-28 items-center justify-center gap-2
-             rounded-lg bg-red-300 text-xl text-red-600 ring-line-strong transition duration-100
+             rounded-lg bg-red-300 text-xl text-red-950 ring-line-strong transition duration-100
               hover:bg-red-400 focus:drop-shadow-lg active:scale-105
          active:ring-2"
                     >
@@ -451,7 +454,7 @@ function CreatePayslip({
                 type="button"
                 onClick={handleAddMoreDeduction}
                 className=" flex h-12 w-28 items-center justify-center gap-2
-             rounded-lg bg-green-300 text-xl text-green-600 ring-line-strong transition duration-100
+             rounded-lg bg-green-300 text-xl text-green-950 ring-line-strong transition duration-100
               hover:bg-green-400 focus:drop-shadow-lg active:scale-105
          active:ring-2"
               >
@@ -460,14 +463,14 @@ function CreatePayslip({
               </button>
             )}
           </div>
-          <div className="my-5 flex items-end gap-5">
-            <label className="flex w-max flex-col items-start justify-center gap-2">
+          <div className="my-5 flex flex-wrap items-end gap-5">
+            <label className="flex w-max max-w-full flex-col items-start justify-center gap-2">
               <span>Upload Logo</span>
               <input
                 onChange={handleUploadLogo}
                 type="file"
                 accept="image/png, image/gif, image/jpeg"
-                className=""
+                className="max-w-full"
               />
             </label>
             {loadingLogo && <div>Loading...</div>}
@@ -534,10 +537,10 @@ function CreatePayslip({
         )}
       </Form>
       <footer
-        onClick={() => setTriggerCreatePayslip(() => false)}
-        className="fixed bottom-0 left-0 right-0 top-0 -z-10  h-screen w-screen bg-scrim "
+        onClick={close}
+        className="fixed bottom-0 left-0 right-0 top-0 -z-10  bg-scrim "
       ></footer>
-    </div>
+    </ModalOverlay>
   );
 }
 

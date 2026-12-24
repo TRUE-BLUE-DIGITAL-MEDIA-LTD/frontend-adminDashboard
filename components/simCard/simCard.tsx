@@ -1,11 +1,11 @@
-import { SimCardOutlined } from "@mui/icons-material";
-import { Pagination } from "@mui/material";
+import { SimCardOutlined } from "../ui/icons";
+import { Pagination } from "../ui/pagination";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Image from "next/image";
-import { useRouter } from "next/router";
+import { usePathname, useSearchParams } from "next/navigation";
 import { parseCookies } from "nookies";
-import { Dropdown } from "primereact/dropdown";
-import { Toast } from "primereact/toast";
+import { Dropdown } from "../ui/dropdown";
+import { Toast } from "../ui/toast";
 import { ReactNode, useEffect, useRef, useState } from "react";
 import { Input, SearchField } from "react-aria-components";
 import { FaFileExcel } from "react-icons/fa";
@@ -13,7 +13,7 @@ import { FaServer } from "react-icons/fa6";
 import { IoMdPerson } from "react-icons/io";
 import { IoSearchCircleSharp } from "react-icons/io5";
 import { MdDelete } from "react-icons/md";
-import Swal from "sweetalert2";
+import Swal from "../ui/swal";
 import { countries } from "../../data/country";
 import PopupLayout from "../../layouts/PopupLayout";
 import {
@@ -72,14 +72,17 @@ function SimCards({ user }: { user: User }) {
   const cookies = parseCookies();
   const webSocket = useRef<WebSocket | null>(null);
   const access_token = cookies.access_token;
-  const router = useRouter();
+  const pathname = usePathname() ?? "";
+  const searchParams = useSearchParams();
   const toast = useRef<any>(null);
   const [totalPage, setTotalPage] = useState<number>(0);
   const [searchField, setSearchField] = useState<string>("");
   const [debouncedQuery, setDebouncedQuery] = useState<string>(searchField);
   const [selectReport, setSelectReport] = useState<SimCard | null>(null);
 
-  const [page, setPage] = useState<number>(1);
+  const [page, setPage] = useState<number>(
+    () => parseInt(searchParams?.get("page") ?? "") || 1,
+  );
   const [triggerShowMessage, setTriggerShowMessage] = useState<boolean>(false);
   const [simcardData, setSimcardData] = useState<
     (SimCard & {
@@ -128,11 +131,6 @@ function SimCards({ user }: { user: User }) {
       clearTimeout(handler); // Clear timeout if query changes before 2 seconds
     };
   }, [searchField]);
-  useEffect(() => {
-    if (router.isReady) {
-      setPage(parseInt(router.query.page as string) || 1);
-    }
-  }, [router.isReady]);
 
   const favorites = useQuery({
     queryKey: ["favorites"],
@@ -366,6 +364,7 @@ function SimCards({ user }: { user: User }) {
       "</strong> <div>to confirm deleting</div>";
     const { value } = await Swal.fire({
       title: "Delete Device User",
+      icon: "warning",
       input: "text",
       footer:
         "Please type this DELETE to confirm deleting. This action is irreversible.",
@@ -569,9 +568,9 @@ function SimCards({ user }: { user: User }) {
       life: 50000,
       content: (props: any) =>
         (
-          <div className="w-80">
+          <div className="w-80 max-w-full break-words">
             <h1 className="text-start text-lg font-bold">New Message</h1>
-            <div className="flex w-full items-center justify-start gap-2">
+            <div className="flex w-full flex-wrap items-center justify-start gap-2">
               <span className="">Sender</span>
               <span className="text-start text-sm font-semibold">
                 {message.sender}
@@ -593,8 +592,8 @@ function SimCards({ user }: { user: User }) {
                 toast.current?.remove(props);
                 document.body.style.overflow = "hidden";
               }}
-              className="flex w-full items-center justify-center gap-1 rounded-md
-                   bg-green-300 px-5 py-2 text-sm text-green-600 
+              className="flex min-h-10 w-full items-center justify-center gap-1 rounded-md
+                   bg-green-300 px-5 py-2 text-sm text-green-950 
                     transition duration-100 hover:bg-green-400"
             >
               View Message
@@ -733,7 +732,7 @@ function SimCards({ user }: { user: User }) {
   };
 
   return (
-    <div className="= min-h-screen pt-20 font-Poppins">
+    <div className="min-h-screen pt-20 font-Poppins">
       <Toast ref={toast} />
       {triggerShowMessage && selectSimCard && (
         <ShowMessage
@@ -777,45 +776,44 @@ function SimCards({ user }: { user: User }) {
         </PopupLayout>
       )}
 
-      <header className="mt-20 flex w-full flex-col items-center justify-center gap-5">
-        <h1 className="flex items-center justify-center gap-1 text-center text-3xl font-bold ">
+      <header className="mt-20 flex w-full flex-col items-center justify-center gap-5 px-3 sm:px-0">
+        <h1 className="flex items-center justify-center gap-1 text-center text-2xl font-bold sm:text-3xl">
           Oxy-ETMS <SimCardOutlined />
         </h1>
         {user.role === "admin" && (
           <section
-            className="w-10/12 rounded-md bg-panel
-          p-5 ring-1 ring-line-strong "
+            className="w-full rounded-md bg-panel p-3 ring-1 ring-line-strong sm:w-10/12 sm:p-5"
           >
-            <section className="flex w-full justify-between gap-5">
+            <section className="flex w-full flex-wrap justify-between gap-3">
               <h3 className="flex w-max items-center justify-start gap-2 border-b-2 border-line-strong pr-5">
                 Device User <FaServer />
               </h3>
-              <div className="flex w-max gap-2">
+              <div className="flex flex-wrap gap-2">
                 <button
                   onClick={() => setTriggerCreateNumber(true)}
-                  className="flex items-center justify-center gap-1 rounded-md
-                   bg-green-300 px-5 py-2 text-green-600 drop-shadow-lg 
+                  className="flex min-h-10 items-center justify-center gap-1 rounded-md
+                   bg-green-300 px-5 py-2 text-green-950 drop-shadow-lg 
             transition duration-100 hover:bg-green-400"
                 >
                   <FaFileExcel /> Add Number
                 </button>
                 <button
                   onClick={handleGenerateIMEI}
-                  className="rounded-md bg-green-300 px-5 py-2 text-green-600 drop-shadow-lg 
+                  className="min-h-10 rounded-md bg-green-300 px-5 py-2 text-green-950 drop-shadow-lg 
             transition duration-100 hover:bg-green-400"
                 >
                   Generate IMEI
                 </button>
                 <button
                   onClick={handleSycnSimcard}
-                  className="rounded-md bg-green-300 px-5 py-2 text-green-600 drop-shadow-lg 
+                  className="min-h-10 rounded-md bg-green-300 px-5 py-2 text-green-950 drop-shadow-lg 
             transition duration-100 hover:bg-green-400"
                 >
                   Sync Simcard
                 </button>
                 <button
                   onClick={() => setTriggerCreateDeviceUser(true)}
-                  className="rounded-md bg-green-300 px-5 py-2 text-green-600 drop-shadow-lg 
+                  className="min-h-10 rounded-md bg-green-300 px-5 py-2 text-green-950 drop-shadow-lg 
             transition duration-100 hover:bg-green-400"
                 >
                   Add Device User
@@ -828,13 +826,12 @@ function SimCards({ user }: { user: User }) {
                 return (
                   <li
                     key={device.id}
-                    className=" relative flex w-96 flex-col items-center  justify-center gap-1  
-                  rounded-sm bg-panel p-2 ring-1  ring-line-strong"
+                    className="flex w-full max-w-96 flex-col items-center justify-center gap-1
+                  break-all rounded-sm bg-panel p-2 ring-1  ring-line-strong"
                   >
-                    <div className="absolute right-2 top-2 flex w-40 items-center justify-end gap-3">
+                    <div className="flex w-full items-center justify-end gap-3">
                       <div
-                        className="  m-auto h-7 w-10
-                      overflow-hidden rounded-md "
+                        className="relative h-7 w-10 overflow-hidden rounded-md"
                       >
                         <Image
                           fill
@@ -851,7 +848,7 @@ function SimCards({ user }: { user: User }) {
                         onClick={() =>
                           handleDeleteDeviceUser({ deviceUserId: device.id })
                         }
-                        className="  flex h-7 w-10 items-center justify-center rounded-md bg-red-300 text-sm text-red-600 drop-shadow-lg 
+                        className="flex h-10 w-10 items-center justify-center rounded-md bg-red-300 text-sm text-red-950 drop-shadow-lg 
             transition duration-100 hover:bg-red-400"
                       >
                         <MdDelete />
@@ -886,8 +883,8 @@ function SimCards({ user }: { user: User }) {
                             handleReadOld(device.portNumber);
                           }
                         }}
-                        className="h-8 w-max rounded-md bg-panel px-2 text-sm text-blue-600 ring-1 drop-shadow-lg 
-            transition duration-100 hover:bg-blue-400"
+                        className="h-10 w-max rounded-md bg-panel px-2 text-sm text-blue-700 ring-1 drop-shadow-lg 
+            transition duration-100 hover:bg-blue-400 hover:text-blue-950 dark:text-blue-300 dark:hover:text-blue-950"
                       >
                         Read old sims
                       </button>
@@ -899,7 +896,7 @@ function SimCards({ user }: { user: User }) {
                             handleReadNew(device.portNumber);
                           }
                         }}
-                        className="h-8 w-max rounded-md bg-blue-300 px-2 text-sm text-blue-600 drop-shadow-lg 
+                        className="h-10 w-max rounded-md bg-blue-300 px-2 text-sm text-blue-950 drop-shadow-lg 
             transition duration-100 hover:bg-blue-400"
                       >
                         Read New Sim
@@ -913,9 +910,9 @@ function SimCards({ user }: { user: User }) {
         )}
       </header>
 
-      <main className="mt-5 flex w-full  flex-col items-center p-5">
+      <main className="mt-5 flex w-full flex-col items-center p-3 sm:p-5">
         <div className="flex w-full flex-wrap items-end justify-center gap-5">
-          <div className="flex flex-col">
+          <div className="flex w-full flex-col sm:w-auto">
             <label className="text-sm font-normal">Seach</label>
             <SearchField
               value={searchField}
@@ -923,7 +920,7 @@ function SimCards({ user }: { user: User }) {
                 setSearchField(() => e);
                 setPage(1);
               }}
-              className="relative  flex w-96 flex-col"
+              className="relative flex w-full flex-col sm:w-96"
             >
               <Input
                 placeholder="Search For Number"
@@ -932,7 +929,7 @@ function SimCards({ user }: { user: User }) {
               <IoSearchCircleSharp className="text-super-main-color absolute bottom-0 left-2 top-0 m-auto text-3xl" />
             </SearchField>
           </div>
-          <div className="flex flex-col">
+          <div className="flex w-full flex-col sm:w-auto">
             <label className="text-sm font-normal">Select Availability</label>
             <Dropdown
         panelClassName="oxy-overlay-panel"
@@ -943,10 +940,10 @@ function SimCards({ user }: { user: User }) {
               }}
               options={availableSlot}
               placeholder="Select Available Slot"
-              className="h-10 w-40  rounded-lg outline-0 ring-2 ring-icon-color "
+              className="h-10 w-full rounded-lg sm:w-40 outline-0 ring-2 ring-icon-color "
             />
           </div>
-          <div className="flex flex-col">
+          <div className="flex w-full flex-col sm:w-auto">
             <label className="text-sm font-normal">
               Select Active Sim Card
             </label>
@@ -959,11 +956,11 @@ function SimCards({ user }: { user: User }) {
               }}
               options={["active", "default"]}
               placeholder="Select Available Slot"
-              className="h-10 w-40  rounded-lg outline-0 ring-2 ring-icon-color "
+              className="h-10 w-full rounded-lg sm:w-40 outline-0 ring-2 ring-icon-color "
             />
           </div>
           {user.role === "admin" && (
-            <div className="flex flex-col">
+            <div className="flex w-full flex-col sm:w-auto">
               <label className="text-sm font-normal">Select Device User</label>
               <Dropdown
         panelClassName="oxy-overlay-panel"
@@ -977,12 +974,12 @@ function SimCards({ user }: { user: User }) {
                 loading={deviceUser.isLoading}
                 optionLabel="portNumber"
                 placeholder="Select Available Slot"
-                className="h-10 w-40  rounded-lg outline-0 ring-2 ring-icon-color "
+                className="h-10 w-full rounded-lg sm:w-40 outline-0 ring-2 ring-icon-color "
               />
             </div>
           )}
           {(user.role === "manager" || user.role === "partner") && (
-            <div className="flex flex-col">
+            <div className="flex w-full flex-col sm:w-auto">
               <label className="text-sm font-normal">Select Partner</label>
               <Dropdown
         panelClassName="oxy-overlay-panel"
@@ -1011,13 +1008,13 @@ function SimCards({ user }: { user: User }) {
                 loading={partners.isLoading}
                 options={partners.data}
                 placeholder="Select Partner"
-                className="h-10 w-96  rounded-lg outline-0 ring-2 ring-icon-color "
+                className="h-10 w-full rounded-lg sm:w-96 outline-0 ring-2 ring-icon-color "
               />
             </div>
           )}
         </div>
 
-        <ul className="mt-10 grid w-full gap-5 md:grid-cols-3 2xl:grid-cols-3">
+        <ul className="mt-10 grid w-full grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
           {simCards.isLoading
             ? [...Array(10)].map((list, index) => {
                 const randomShade = getRandomSlateShade();
@@ -1117,13 +1114,10 @@ function SimCards({ user }: { user: User }) {
           className="mt-5"
           page={page}
           onChange={(e, page) => {
-            router.replace(
-              {
-                query: { ...router.query, page: page },
-              },
-              undefined,
-              { shallow: true },
-            );
+            // Changes the address only: no navigation and no scroll.
+            const query = new URLSearchParams(searchParams?.toString());
+            query.set("page", String(page));
+            window.history.replaceState(null, "", `${pathname}?${query}`);
             setPage(page);
           }}
           count={totalPage}

@@ -88,9 +88,9 @@ describe("staffLandingPath", () => {
 });
 
 // Models the redirect rules of the real pages so a loop is caught here:
-//  "/"           pages/index.tsx getServerSideProps  -> indexRedirectFor
-//  /auth/sign-in pages/auth/sign-in.tsx getServerSideProps -> signInRedirectFor
-//  /rota/me      getRotaServerSideProps('any')       -> rotaRedirectFor
+//  "/"           app/page.tsx              -> indexRedirectFor
+//  /auth/sign-in app/auth/sign-in/page.tsx -> signInRedirectFor
+//  /rota/me      withAuth { rota: 'any' }  -> rotaRedirectFor
 // /auth/no-rota-access and /auth/setup-totp render without redirecting.
 describe("no redirect cycles for a staff user without a profile", () => {
   const follow = (start: string, u: User) => {

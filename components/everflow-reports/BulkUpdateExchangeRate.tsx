@@ -1,7 +1,7 @@
 ﻿import React, { useState } from "react";
-import { Calendar } from "primereact/calendar";
-import { Dropdown } from "primereact/dropdown";
-import { Nullable } from "primereact/ts-helpers";
+import { Calendar } from "../ui/calendar";
+import { Dropdown } from "../ui/dropdown";
+import { Nullable } from "../ui/types";
 import moment from "moment-timezone";
 import { countries, Countries } from "../../data/country";
 import {
@@ -9,16 +9,15 @@ import {
   useGetPartners,
   useUpdateBulkExchangeRate,
 } from "../../react-query/partner";
-import { DataTable } from "primereact/datatable";
-import { Column } from "primereact/column";
+import { DataTable, Column } from "../ui/dataTable";
 import {
   ConversionRawData,
   ResponseCampaign,
 } from "../../services/everflow/partner";
 import { useCreateAdjustLeadRate } from "../../react-query";
-import Swal from "sweetalert2";
+import Swal from "../ui/swal";
 import { ErrorMessages, Partner } from "../../models";
-import { MultiSelect } from "primereact/multiselect";
+import { MultiSelect } from "../ui/multiSelect";
 import PopupLayout from "../../layouts/PopupLayout";
 
 type Props = {
@@ -284,14 +283,14 @@ function BulkUpdateExchangeRate({ onClose }: Props) {
             <button
               type="button"
               onClick={() => setResults(null)}
-              className="rounded-full border border-line-strong bg-transparent px-4 py-2 text-sm font-medium text-fg transition hover:bg-hover"
+              className="min-h-10 rounded-full border border-line-strong bg-transparent px-4 py-2 text-sm font-medium text-fg transition hover:bg-hover"
             >
               Back
             </button>
             <button
               type="button"
               onClick={onClose}
-              className="rounded-full bg-fg px-5 py-2 text-sm font-semibold text-surface transition hover:bg-main-color hover:text-white"
+              className="min-h-10 rounded-full bg-fg px-5 py-2 text-sm font-semibold text-surface transition hover:bg-main-color hover:text-white"
             >
               Close
             </button>
@@ -339,7 +338,7 @@ function BulkUpdateExchangeRate({ onClose }: Props) {
           <button
             type="button"
             onClick={onClose}
-            className="rounded-full border border-line-strong bg-transparent px-4 py-2 text-sm font-medium text-fg transition hover:bg-hover"
+            className="min-h-10 rounded-full border border-line-strong bg-transparent px-4 py-2 text-sm font-medium text-fg transition hover:bg-hover"
             disabled={isSubmitting}
           >
             Cancel
@@ -347,7 +346,7 @@ function BulkUpdateExchangeRate({ onClose }: Props) {
           <button
             type="button"
             onClick={handleSubmit}
-            className="rounded-full bg-fg px-5 py-2 text-sm font-semibold text-surface transition hover:bg-main-color hover:text-white disabled:opacity-50"
+            className="min-h-10 rounded-full bg-fg px-5 py-2 text-sm font-semibold text-surface transition hover:bg-main-color hover:text-white disabled:opacity-50"
             disabled={isSubmitting}
           >
             {isSubmitting ? "Updating..." : "Update rate"}
@@ -402,19 +401,19 @@ function BulkUpdateExchangeRate({ onClose }: Props) {
                   value={startTime}
                   onChange={(e) => setStartTime(e.value as Date | null)}
                   timeOnly
-                  className={`flex-1 ${fieldClass}`}
+                  className={`min-w-0 flex-1 ${fieldClass}`}
                   inputClassName="w-full rounded-lg border-0 bg-transparent px-3 py-2.5 text-sm text-fg"
                   panelClassName={panelClass}
                   placeholder={
                     updateType === "live" ? "Start (optional)" : "Start"
                   }
                 />
-                <span className="text-fg-subtle">€“</span>
+                <span className="text-fg-subtle">–</span>
                 <Calendar
                   value={endTime}
                   onChange={(e) => setEndTime(e.value as Date | null)}
                   timeOnly
-                  className={`flex-1 ${fieldClass}`}
+                  className={`min-w-0 flex-1 ${fieldClass}`}
                   inputClassName="w-full rounded-lg border-0 bg-transparent px-3 py-2.5 text-sm text-fg"
                   panelClassName={panelClass}
                   placeholder={
@@ -442,7 +441,7 @@ function BulkUpdateExchangeRate({ onClose }: Props) {
         <section className="flex flex-col gap-3">
           <h3 className={sectionLabelClass}>Targeting</h3>
           {updateType === "once" && (
-            <div className="rounded-lg border border-amber-500/20 bg-amber-500/10 px-3 py-2.5 text-xs text-amber-200/90">
+            <div className="rounded-lg border border-amber-500/20 bg-amber-500/10 px-3 py-2.5 text-xs text-amber-800 dark:text-amber-200/90">
               Leave Smart Link empty to match any smart link.
             </div>
           )}

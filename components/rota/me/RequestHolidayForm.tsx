@@ -149,7 +149,7 @@ export default function RequestHolidayForm({ staffId, remainingByYear, onClose }
           {state.kind === "ready" && <span className="font-semibold text-fg">{dayCountLabel(state.total)}</span>}
           {state.kind === "error" && <span className="text-rose-500">{state.message}</span>}
           {over && (
-            <p className="mt-1 text-xs text-amber-500">This is more than your remaining balance</p>
+            <p className="mt-1 text-xs text-amber-800 dark:text-amber-500">This is more than your remaining balance</p>
           )}
         </div>
 

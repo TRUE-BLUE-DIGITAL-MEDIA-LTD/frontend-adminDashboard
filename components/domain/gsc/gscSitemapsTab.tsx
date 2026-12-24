@@ -1,7 +1,7 @@
 import React from "react";
 import { BiSitemap } from "react-icons/bi";
 import { MdDelete } from "react-icons/md";
-import Swal from "sweetalert2";
+import Swal from "../../ui/swal";
 import {
   useDeleteGscSitemap,
   useGetGscSitemaps,
@@ -69,14 +69,14 @@ function GscSitemapsTab({
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <h3 className="flex items-center gap-2 font-medium text-fg-muted">
           <BiSitemap className="text-orange-500" /> Sitemaps in Search Console
         </h3>
         <button
           disabled={resubmit.isPending}
           onClick={handleResubmit}
-          className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-700 active:scale-95 disabled:opacity-60"
+          className="min-h-10 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-700 active:scale-95 disabled:opacity-60"
         >
           {resubmit.isPending ? "Submitting..." : "Resubmit Sitemap"}
         </button>
@@ -152,7 +152,7 @@ function GscSitemapsTab({
                       <button
                         disabled={deleteSitemap.isPending}
                         onClick={() => handleDelete(sitemap.path ?? "")}
-                        className="text-xl text-red-600 transition hover:scale-110 disabled:opacity-50"
+                        className="inline-flex h-10 w-10 items-center justify-center text-xl text-red-600 transition hover:scale-110 disabled:opacity-50"
                         title="Remove from Search Console"
                       >
                         <MdDelete />

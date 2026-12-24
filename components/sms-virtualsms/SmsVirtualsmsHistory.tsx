@@ -17,15 +17,15 @@ function SmsVirtualsmsHistory() {
           A history of all verifications.
         </h1>
       </header>
-      <div className="mt-1 overflow-auto lg:w-10/12 xl:w-10/12 2xl:w-7/12">
+      <div className="mt-1 w-full overflow-auto px-4 sm:px-0 lg:w-10/12 xl:w-10/12 2xl:w-7/12">
         <table className="w-max min-w-full border">
           <thead>
             <tr className="bg-panel-raised">
-              <th>Date</th>
-              <th>Phone Number</th>
-              <th>Country</th>
-              <th>SMS</th>
-              <th>Service</th>
+              <th className="px-2">Date</th>
+              <th className="px-2">Phone Number</th>
+              <th className="px-2">Country</th>
+              <th className="px-2">SMS</th>
+              <th className="px-2">Service</th>
             </tr>
           </thead>
           <tbody>
@@ -98,7 +98,7 @@ function SmsVirtualsmsHistory() {
           <button
             disabled={page <= 1}
             onClick={() => setPage((p) => p - 1)}
-            className="rounded border px-3 py-1 disabled:opacity-40"
+            className="min-h-10 rounded border px-3 py-1 disabled:opacity-40"
           >
             Prev
           </button>
@@ -108,7 +108,7 @@ function SmsVirtualsmsHistory() {
           <button
             disabled={page >= totalPage}
             onClick={() => setPage((p) => p + 1)}
-            className="rounded border px-3 py-1 disabled:opacity-40"
+            className="min-h-10 rounded border px-3 py-1 disabled:opacity-40"
           >
             Next
           </button>

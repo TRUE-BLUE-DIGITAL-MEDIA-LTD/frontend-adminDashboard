@@ -1,4 +1,4 @@
-import { useRouter } from "next/router";
+import { usePathname } from "next/navigation";
 import { forwardRef, useMemo } from "react";
 import { MenuSidebar, menusSidebar } from "../../data/menus";
 import { Partner, User } from "../../models";
@@ -88,7 +88,7 @@ function withFilteredChildren(
   return menu;
 }
 
-/** Match current path to a menu url (supports nested routes like /domain/[id]). */
+/** Match current path to a menu url (supports nested routes like /domain/123). */
 function menuMatchesPath(menuUrl: string, pathname: string): boolean {
   if (menuUrl === "/") {
     return (
@@ -104,8 +104,7 @@ const SidebarDashboard = forwardRef<
   HTMLUListElement,
   { user: User & { partner: Partner } }
 >(({ user }, ref) => {
-  const router = useRouter();
-  const pathname = router.pathname;
+  const pathname = usePathname() ?? "";
   // Admins already know their answer; everyone else needs /rota/me (also for the leave count).
   const rotaMe = useRotaMe({
     enabled: user.role !== "admin",
@@ -139,7 +138,7 @@ const SidebarDashboard = forwardRef<
   return (
     <ul
       ref={ref}
-      className="fixed left-0 top-0 z-40 flex h-screen w-60 flex-col gap-0.5 overflow-y-auto overflow-x-hidden border-r border-line bg-surface py-16 pl-1 pr-1.5"
+      className="fixed left-0 top-0 z-40 flex h-[100dvh] w-60 flex-col gap-0.5 overflow-y-auto overflow-x-hidden border-r border-line bg-surface py-16 pl-1 pr-1.5"
     >
       {visibleMenus.map((list, index) => {
         return (

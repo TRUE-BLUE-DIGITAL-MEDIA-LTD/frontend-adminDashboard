@@ -1,4 +1,4 @@
-import { CircularProgress } from "@mui/material";
+import { CircularProgress } from "../ui/misc";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { FiAlertTriangle, FiCheckCircle, FiInfo, FiTool } from "react-icons/fi";
@@ -9,10 +9,10 @@ import {
 } from "../../services/admin/link-audit";
 
 const statusPillClass: Record<LinkAuditStatus, string> = {
-  OK: "border-emerald-500/30 bg-emerald-500/10 text-emerald-300",
-  MISMATCH: "border-rose-500/30 bg-rose-500/10 text-rose-300",
-  ERROR: "border-rose-500/40 bg-rose-500/15 text-rose-200",
-  NO_SMARTLINK: "border-amber-500/30 bg-amber-500/10 text-amber-300",
+  OK: "border-emerald-500/30 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300",
+  MISMATCH: "border-rose-500/30 bg-rose-500/10 text-rose-800 dark:text-rose-300",
+  ERROR: "border-rose-500/40 bg-rose-500/15 text-rose-800 dark:text-rose-200",
+  NO_SMARTLINK: "border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-300",
   UNASSIGNED: "border-line bg-panel-raised text-fg-muted",
 };
 
@@ -77,7 +77,7 @@ export default function DomainLinkAudit({ domainId }: { domainId: string }) {
   if (audit.isLoading) {
     return (
       <div className="flex items-center gap-2 p-4 text-sm text-fg-muted">
-        <CircularProgress size={18} sx={{ color: "#00ABE4" }} /> Scanning
+        <CircularProgress size={18} /> Scanning
         links…
       </div>
     );
@@ -85,7 +85,7 @@ export default function DomainLinkAudit({ domainId }: { domainId: string }) {
 
   if (audit.isError) {
     return (
-      <div className="m-2 flex items-start gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-sm text-rose-200">
+      <div className="m-2 flex items-start gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-sm text-rose-800 dark:text-rose-200">
         <FiAlertTriangle className="mt-0.5 shrink-0" />
         Could not scan this domain&apos;s links.
       </div>
@@ -117,7 +117,7 @@ export default function DomainLinkAudit({ domainId }: { domainId: string }) {
             type="button"
             disabled={fix.isPending}
             onClick={fixAll}
-            className="inline-flex items-center justify-center gap-2 rounded-full border border-rose-500/40 bg-rose-500/15 px-3.5 py-1.5 text-xs font-semibold text-rose-200 transition hover:bg-rose-500/25 disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex min-h-10 items-center justify-center gap-2 rounded-full border border-rose-500/40 bg-rose-500/15 px-3.5 py-1.5 text-xs font-semibold text-rose-800 dark:text-rose-200 transition hover:bg-rose-500/25 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <FiTool className="text-sm" />
             {fix.isPending ? "Fixing…" : "Fix all on this domain"}
@@ -126,7 +126,7 @@ export default function DomainLinkAudit({ domainId }: { domainId: string }) {
       </div>
 
       {errorMsg && (
-        <div className="flex items-start gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-sm text-rose-200">
+        <div className="flex items-start gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-sm text-rose-800 dark:text-rose-200">
           <FiAlertTriangle className="mt-0.5 shrink-0" />
           {errorMsg}
         </div>
@@ -141,7 +141,7 @@ export default function DomainLinkAudit({ domainId }: { domainId: string }) {
       )}
 
       {data.mismatchCount === 0 && data.status !== "UNASSIGNED" && (
-        <div className="flex items-start gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-sm text-emerald-200">
+        <div className="flex items-start gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-sm text-emerald-800 dark:text-emerald-200">
           <FiCheckCircle className="mt-0.5 shrink-0" />
           All landing-page links match the partner.
         </div>
@@ -153,8 +153,8 @@ export default function DomainLinkAudit({ domainId }: { domainId: string }) {
           className="rounded-xl border border-line bg-surface/30 p-3"
         >
           <div className="flex items-center justify-between gap-2">
-            <div className="min-w-0 font-medium text-fg">
-              <span className="truncate">
+            <div className="min-w-0 break-words font-medium text-fg">
+              <span>
                 {f.landingPageName ?? f.landingPageId}
               </span>
               <span className="ml-2 text-xs text-fg-subtle">{f.percent}%</span>
@@ -163,14 +163,14 @@ export default function DomainLinkAudit({ domainId }: { domainId: string }) {
               type="button"
               disabled={fix.isPending}
               onClick={() => runFix(f.landingPageId)}
-              className="inline-flex shrink-0 items-center rounded-full border border-line-strong bg-panel-raised px-3 py-1 text-xs font-semibold text-fg transition hover:border-main-color/40 hover:bg-main-color/10 hover:text-main-color disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex min-h-10 min-w-10 shrink-0 items-center justify-center rounded-full border border-line-strong bg-panel-raised px-3 py-1 text-xs font-semibold text-fg transition hover:border-main-color/40 hover:bg-main-color/10 hover:text-main-color disabled:cursor-not-allowed disabled:opacity-50"
             >
               Fix
             </button>
           </div>
 
           {f.error && (
-            <div className="mt-2 flex items-start gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-2.5 py-1.5 text-xs text-amber-200">
+            <div className="mt-2 flex items-start gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-2.5 py-1.5 text-xs text-amber-800 dark:text-amber-200">
               <FiAlertTriangle className="mt-0.5 shrink-0" />
               {f.error}
             </div>
@@ -185,10 +185,10 @@ export default function DomainLinkAudit({ domainId }: { domainId: string }) {
                   className="rounded-lg border border-line bg-panel/80 p-2 text-xs"
                 >
                   <div className="font-semibold text-fg-muted">{l.location}</div>
-                  <div className="break-all text-rose-300">
+                  <div className="break-all text-rose-800 dark:text-rose-300">
                     actual: {l.actual || "(empty)"}
                   </div>
-                  <div className="break-all text-emerald-300">
+                  <div className="break-all text-emerald-800 dark:text-emerald-300">
                     expected: {l.expected}
                   </div>
                 </div>

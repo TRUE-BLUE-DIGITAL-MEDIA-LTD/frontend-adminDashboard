@@ -12,7 +12,7 @@ vi.mock("../../react-query/rota", () => ({
   useRotaMe: () => ({ data: state.me }),
   usePendingLeave: () => ({ data: [] }),
 }));
-vi.mock("next/router", () => ({ useRouter: () => ({ pathname: state.pathname }) }));
+vi.mock("next/navigation", () => ({ usePathname: () => state.pathname }));
 vi.mock("next/link", () => ({
   default: ({ href, children, ...rest }: { href: string; children: React.ReactNode }) =>
     React.createElement("a", { href, ...rest }, children),

@@ -2,8 +2,8 @@ import React from "react";
 import { AnnouncementStatus, ErrorMessages } from "../../models";
 import { convertToDateTimeLocalString } from "../../utils";
 import { useCreateAnnouncement } from "../../react-query";
-import { Toast } from "primereact/toast";
-import Swal from "sweetalert2";
+import { Toast } from "../ui/toast";
+import Swal from "../ui/swal";
 import { UseQueryResult } from "@tanstack/react-query";
 import { ResponseGetByPageAnnouncementService } from "../../services/announcement";
 
@@ -16,7 +16,7 @@ const statusLists = [
 type Status = (typeof statusLists)[number]["name"];
 
 type Props = {
-  toast: React.RefObject<Toast>;
+  toast: React.RefObject<Toast | null>;
   onClose: () => void;
   annoucements: UseQueryResult<ResponseGetByPageAnnouncementService, Error>;
 };
@@ -148,14 +148,14 @@ function AnnoucementCreate({ toast, onClose, annoucements }: Props) {
         <button
           type="button"
           onClick={onClose}
-          className="rounded-full px-4 py-2 text-sm font-medium text-fg-muted transition hover:bg-hover hover:text-fg"
+          className="min-h-10 rounded-full px-4 py-2 text-sm font-medium text-fg-muted transition hover:bg-hover hover:text-fg"
         >
           Cancel
         </button>
         <button
           disabled={create.isPending}
           type="submit"
-          className="rounded-full bg-fg px-5 py-2 text-sm font-semibold text-surface transition hover:bg-main-color hover:text-white disabled:opacity-50"
+          className="min-h-10 rounded-full bg-fg px-5 py-2 text-sm font-semibold text-surface transition hover:bg-main-color hover:text-white disabled:opacity-50"
         >
           {create.isPending ? "Creating…" : "Create"}
         </button>

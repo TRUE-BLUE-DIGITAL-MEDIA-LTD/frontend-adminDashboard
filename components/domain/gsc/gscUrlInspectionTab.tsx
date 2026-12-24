@@ -1,15 +1,15 @@
 import React, { useState } from "react";
 import { searchconsole_v1 } from "googleapis";
 import { MdSearch } from "react-icons/md";
-import Swal from "sweetalert2";
+import Swal from "../../ui/swal";
 import { useInspectUrl } from "../../../react-query/domain";
 import SpinLoading from "../../loadings/spinLoading";
 
 function ResultRow({ label, value }: { label: string; value?: string | null }) {
   return (
-    <div className="flex justify-between gap-4 border-b py-2 text-sm last:border-b-0">
-      <span className="text-fg-muted">{label}</span>
-      <span className="text-right font-medium text-fg">
+    <div className="flex justify-between gap-3 border-b py-2 text-sm last:border-b-0">
+      <span className="shrink-0 text-fg-muted">{label}</span>
+      <span className="min-w-0 break-all text-right font-medium text-fg">
         {value ?? "—"}
       </span>
     </div>
@@ -51,17 +51,17 @@ function GscUrlInspectionTab({
         <span className="font-medium">{domainName}</span>. Limited to ~2,000
         inspections per day.
       </p>
-      <div className="flex gap-2">
+      <div className="flex flex-col gap-2 sm:flex-row">
         <input
           value={url}
           onChange={(e) => setUrl(e.target.value)}
           placeholder={`https://${domainName}/page`}
-          className="h-11 flex-1 rounded-lg border border-line px-4 focus:border-blue-500 focus:outline-none"
+          className="h-11 w-full min-w-0 rounded-lg sm:flex-1 border border-line px-4 focus:border-blue-500 focus:outline-none"
         />
         <button
           disabled={inspect.isPending}
           onClick={handleInspect}
-          className="flex h-11 items-center gap-2 rounded-lg bg-blue-600 px-6 font-medium text-white transition hover:bg-blue-700 active:scale-95 disabled:opacity-60"
+          className="flex h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-blue-600 px-6 font-medium text-white transition hover:bg-blue-700 active:scale-95 disabled:opacity-60"
         >
           {inspect.isPending ? <SpinLoading /> : <MdSearch />} Inspect
         </button>
@@ -69,7 +69,7 @@ function GscUrlInspectionTab({
 
       {indexResult && (
         <div className="rounded-lg border p-4">
-          <div className="mb-3 flex items-center gap-3">
+          <div className="mb-3 flex flex-wrap items-center gap-3">
             <span
               className={`rounded-full px-3 py-1 text-xs font-bold ${verdictStyle}`}
             >

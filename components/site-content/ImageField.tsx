@@ -79,13 +79,13 @@ export default function ImageField({
             type="button"
             disabled={uploading}
             onClick={() => fileInput.current?.click()}
-            className="inline-flex items-center gap-2 rounded-full border border-line px-3 py-1.5 text-xs font-semibold text-fg transition hover:border-main-color hover:text-main-color disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex min-h-10 items-center gap-2 rounded-full border border-line px-3 py-1.5 text-xs font-semibold text-fg transition hover:border-main-color hover:text-main-color disabled:cursor-not-allowed disabled:opacity-50"
           >
             <FiUpload />
             {uploading ? "Uploading…" : "Upload image"}
           </button>
           {error && (
-            <span role="alert" className="text-xs text-rose-400">
+            <span role="alert" className="text-xs text-rose-800 dark:text-rose-400">
               {error}
             </span>
           )}

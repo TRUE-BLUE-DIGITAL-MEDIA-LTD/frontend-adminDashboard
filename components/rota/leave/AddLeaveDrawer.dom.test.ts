@@ -16,7 +16,7 @@ vi.mock("../../../react-query/rota", () => ({
   useAddLeave: () => ({ mutateAsync: mocks.add, isPending: false }),
   usePreviewLeave: () => ({ mutateAsync: mocks.preview, isPending: false }),
 }));
-vi.mock("sweetalert2", () => ({ default: { fire: vi.fn() } }));
+vi.mock("../../ui/swal", () => ({ default: { fire: vi.fn() } }));
 
 import AddLeaveDrawer from "./AddLeaveDrawer";
 

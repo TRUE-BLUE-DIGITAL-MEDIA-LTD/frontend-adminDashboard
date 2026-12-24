@@ -2,7 +2,7 @@ import { UseQueryResult } from "@tanstack/react-query";
 import moment from "moment";
 import Image from "next/image";
 import { FormEvent, useEffect, useState } from "react";
-import Swal from "sweetalert2";
+import Swal from "../ui/swal";
 import { countries } from "../../data/country";
 import { ErrorMessages, SMSPool } from "../../models";
 import {
@@ -10,7 +10,9 @@ import {
   useResendSMSPool,
 } from "../../react-query/sms-pool";
 import { ResponseGetSmsPoolService } from "../../services/sms-pool";
-import { Box, Button, Pagination, TextField } from "@mui/material";
+import { Button } from "../ui/button";
+import { Pagination } from "../ui/pagination";
+import { TextField } from "../ui/textField";
 
 type Props = {
   activeNumbers: UseQueryResult<ResponseGetSmsPoolService, Error>;
@@ -43,16 +45,17 @@ function SmsPoolHistory({ activeNumbers }: Props) {
           A history of all verifications.
         </h1>
       </header>
-      <div className="mt-1 overflow-auto lg:w-10/12 xl:w-10/12 2xl:w-7/12">
+      <div className="mt-1 w-full px-4 sm:px-0 lg:w-10/12 xl:w-10/12 2xl:w-7/12">
+        <div className="overflow-x-auto">
         <table className="w-max min-w-full border">
           <thead>
             <tr className="bg-panel-raised">
-              <th>Date</th>
-              <th>Phone Number</th>
-              <th>Country</th>
-              <th>Service</th>
-              <th>Price</th>
-              <th>Option</th>
+              <th className="px-2">Date</th>
+              <th className="px-2">Phone Number</th>
+              <th className="px-2">Country</th>
+              <th className="px-2">Service</th>
+              <th className="px-2">Price</th>
+              <th className="px-2">Option</th>
             </tr>
           </thead>
           <tbody>
@@ -67,8 +70,9 @@ function SmsPoolHistory({ activeNumbers }: Props) {
             })}
           </tbody>
         </table>
+        </div>
         <div className="mt-5 flex w-full justify-center">
-          <Box className="mt-5 flex w-full flex-col items-center justify-center gap-4 md:flex-row">
+          <div className="mt-5 flex w-full flex-col items-center justify-center gap-4 md:flex-row">
             <Pagination
               onChange={(e, newPage) => setPage(newPage)}
               page={page}
@@ -77,8 +81,7 @@ function SmsPoolHistory({ activeNumbers }: Props) {
               showFirstButton
               showLastButton
             />
-            <Box
-              component="form"
+            <form
               onSubmit={handleJumpToPage}
               className="flex items-center gap-2"
             >
@@ -89,13 +92,13 @@ function SmsPoolHistory({ activeNumbers }: Props) {
                 variant="outlined"
                 value={jumpToPageInput}
                 onChange={(e) => setJumpToPageInput(e.target.value)}
-                sx={{ width: "100px" }}
+                className="w-[100px]"
               />
               <Button type="submit" variant="contained">
                 Go
               </Button>
-            </Box>
-          </Box>
+            </form>
+          </div>
         </div>
       </div>
     </>

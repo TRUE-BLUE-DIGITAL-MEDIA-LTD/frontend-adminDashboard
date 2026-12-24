@@ -16,7 +16,7 @@ vi.mock("../../../react-query/rota", () => ({
   useRequestLeave: () => ({ mutateAsync: mocks.request, isPending: false }),
   usePreviewLeave: () => ({ mutateAsync: mocks.preview, isPending: false }),
 }));
-vi.mock("sweetalert2", () => ({ default: { fire: vi.fn() } }));
+vi.mock("../../ui/swal", () => ({ default: { fire: vi.fn() } }));
 
 import MyLeaveList from "./MyLeaveList";
 import RequestHolidayForm from "./RequestHolidayForm";

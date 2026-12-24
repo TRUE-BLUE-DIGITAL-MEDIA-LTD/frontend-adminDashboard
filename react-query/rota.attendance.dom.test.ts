@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// The clock card must not live on the app-wide one-hour cache (pages/_app.tsx).
+// The clock card must not live on the app-wide one-hour cache (app/providers.tsx).
 import React from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { QueryClient, QueryClientProvider, focusManager } from "@tanstack/react-query";
@@ -23,7 +23,7 @@ import { ATTENDANCE_ME_QUERY, useAttendanceMe, useMyAttendance } from "./rota";
 const ME = { open: null, shift: null, needsLocation: false, locationIds: ["l1"] };
 const KEY = ["rota", "attendance", "me"];
 
-// Same defaults as pages/_app.tsx: the ones this hook has to override.
+// Same defaults as app/providers.tsx: the ones this hook has to override.
 const appClient = () =>
   new QueryClient({
     defaultOptions: {

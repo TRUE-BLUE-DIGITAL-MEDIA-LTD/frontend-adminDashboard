@@ -25,7 +25,7 @@ import {
   MdShare,
 } from "react-icons/md";
 import { SiGooglemaps } from "react-icons/si";
-import Swal from "sweetalert2";
+import Swal from "../ui/swal";
 import { useUpdateSitemap, useVerifyDomain } from "../../react-query";
 import { formatSeconds, loadColorClass } from "./speedFormat";
 
@@ -85,7 +85,7 @@ function ListDomain({ list, domains, user }: Props) {
       <td className="px-3 py-2 align-middle">
         <Link
           href={`/domain/${list.id}`}
-          className="flex items-center gap-2 font-medium text-main-color hover:underline"
+          className="flex min-h-10 items-center gap-2 font-medium text-main-color hover:underline"
         >
           <MdLanguage />
           {list?.name}
@@ -96,35 +96,35 @@ function ListDomain({ list, domains, user }: Props) {
       </td>
       <td className="px-3 py-2 align-middle">
         {list.siteBuild?.deploy_state === "ready" ? (
-          <div className="flex w-max items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2 py-0.5 text-center text-xs font-semibold uppercase text-emerald-300">
+          <div className="flex w-max items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2 py-0.5 text-center text-xs font-semibold uppercase text-emerald-800 dark:text-emerald-300">
             <MdPublic />
             READY
           </div>
         ) : list.siteBuild?.deploy_state === "building" ? (
-          <div className="flex w-max animate-pulse items-center gap-2 rounded-full border border-amber-500/30 bg-amber-500/15 px-2 py-0.5 text-center text-xs font-semibold uppercase text-amber-300">
+          <div className="flex w-max animate-pulse items-center gap-2 rounded-full border border-amber-500/30 bg-amber-500/15 px-2 py-0.5 text-center text-xs font-semibold uppercase text-amber-800 dark:text-amber-300">
             <MdSettings />
             Building
           </div>
         ) : list.siteBuild?.deploy_state === "error" &&
           list.siteBuild?.error === "Canceled build" ? (
-          <div className="flex w-max items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2 py-0.5 text-center text-xs font-semibold uppercase text-emerald-300">
+          <div className="flex w-max items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2 py-0.5 text-center text-xs font-semibold uppercase text-emerald-800 dark:text-emerald-300">
             <MdPublic />
             READY
           </div>
         ) : list.siteBuild?.deploy_state === "error" ? (
-          <div className="flex w-max  items-center gap-2 truncate rounded-full border border-rose-500/30 bg-rose-500/15 px-2 py-0.5 text-center text-xs font-semibold uppercase text-rose-300">
+          <div className="flex w-max  items-center gap-2 truncate rounded-full border border-rose-500/30 bg-rose-500/15 px-2 py-0.5 text-center text-xs font-semibold uppercase text-rose-800 dark:text-rose-300">
             <MdPublic />
             <span className="max-w-32 truncate">
               {list.siteBuild?.error ?? "Error"}
             </span>
           </div>
         ) : list.siteBuild?.deploy_state === "enqueued" ? (
-          <div className="flex w-max animate-pulse items-center gap-2 rounded-full border border-orange-500/30 bg-orange-500/15 px-2 py-0.5 text-center text-xs font-semibold uppercase text-orange-300">
+          <div className="flex w-max animate-pulse items-center gap-2 rounded-full border border-orange-500/30 bg-orange-500/15 px-2 py-0.5 text-center text-xs font-semibold uppercase text-orange-800 dark:text-orange-300">
             <MdNightsStay />
             Enqueued
           </div>
         ) : list.siteBuild?.deploy_state === "new" ? (
-          <div className="flex w-max animate-pulse items-center gap-2 rounded-full border border-orange-500/30 bg-orange-500/15 px-2 py-0.5 text-center text-xs font-semibold uppercase text-orange-300">
+          <div className="flex w-max animate-pulse items-center gap-2 rounded-full border border-orange-500/30 bg-orange-500/15 px-2 py-0.5 text-center text-xs font-semibold uppercase text-orange-800 dark:text-orange-300">
             <MdNightsStay />
             In Queue
           </div>
@@ -137,7 +137,7 @@ function ListDomain({ list, domains, user }: Props) {
       </td>
       <td className="px-3 py-2 align-middle">
         {list.google_domain_id ? (
-          <div className="flex w-full items-center justify-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2 py-0.5 text-center text-xs font-semibold uppercase text-emerald-300">
+          <div className="flex w-full items-center justify-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2 py-0.5 text-center text-xs font-semibold uppercase text-emerald-800 dark:text-emerald-300">
             <FaCheckCircle />
             Verify
           </div>
@@ -154,7 +154,7 @@ function ListDomain({ list, domains, user }: Props) {
                 Swal.fire("error!", error.message?.toString(), "error");
               }
             }}
-            className="flex w-full items-center justify-center gap-2 rounded-full border border-line-strong bg-panel-raised px-2 py-0.5 text-center text-xs font-semibold uppercase text-fg-muted active:scale-105"
+            className="flex w-full items-center justify-center gap-2 rounded-full max-md:min-h-10 border border-line-strong bg-panel-raised px-2 py-0.5 text-center text-xs font-semibold uppercase text-fg-muted active:scale-105"
           >
             <MdDomainVerification />
             {verifyGoogle.isPending ? "Verifying..." : "Not Verify"}
@@ -163,7 +163,7 @@ function ListDomain({ list, domains, user }: Props) {
       </td>
       <td className="px-3 py-2 align-middle">
         {list.sitemap_status === "COMPLETED" ? (
-          <div className="flex w-max items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2 py-0.5 text-center text-xs font-semibold uppercase text-emerald-300">
+          <div className="flex w-max items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2 py-0.5 text-center text-xs font-semibold uppercase text-emerald-800 dark:text-emerald-300">
             <SiGooglemaps />
             COMPLETED
           </div>
@@ -180,14 +180,14 @@ function ListDomain({ list, domains, user }: Props) {
                 Swal.fire("error!", error.message?.toString(), "error");
               }
             }}
-            className="flex w-max animate-pulse items-center gap-2 rounded-full border border-amber-500/30 bg-amber-500/15 px-2 py-0.5 text-center text-xs font-semibold uppercase text-amber-300 active:scale-105"
+            className="flex w-max animate-pulse items-center gap-2 rounded-full border border-amber-500/30 bg-amber-500/15 px-2 py-0.5 text-center text-xs font-semibold uppercase text-amber-800 dark:text-amber-300 max-md:min-h-10 active:scale-105"
           >
             <SiGooglemaps />
             {summitSitemap.isPending ? "PEDDING" : "PRESS TO SUMMIT"}
           </button>
         ) : (
           list.sitemap_status === "NOT_FOUND" && (
-            <button className="flex w-max items-center gap-2 rounded-full border border-rose-500/30 bg-rose-500/15 px-2 py-0.5 text-center text-xs font-semibold uppercase text-rose-300 active:scale-105">
+            <button className="flex w-max items-center gap-2 rounded-full border border-rose-500/30 bg-rose-500/15 px-2 py-0.5 text-center text-xs font-semibold uppercase text-rose-800 dark:text-rose-300 active:scale-105">
               <SiGooglemaps />
               NOT FOUND
             </button>
@@ -205,7 +205,7 @@ function ListDomain({ list, domains, user }: Props) {
               domain: list.name,
             })
           }
-          className="flex w-max items-center justify-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2.5 py-1 text-center text-xs font-semibold text-emerald-300 transition duration-100 hover:scale-105"
+          className="flex w-max items-center justify-center gap-2 rounded-full max-md:min-h-10 border border-emerald-500/30 bg-emerald-500/15 px-2.5 py-1 text-center text-xs font-semibold text-emerald-800 dark:text-emerald-300 transition duration-100 hover:scale-105"
         >
           <MdDns />
           View
@@ -224,7 +224,7 @@ function ListDomain({ list, domains, user }: Props) {
               </div>
             </div>
           ) : (
-            <div className="flex items-center gap-2 rounded-full border border-rose-500/30 bg-rose-500/15 px-2 py-1 text-xs text-rose-300">
+            <div className="flex items-center gap-2 rounded-full border border-rose-500/30 bg-rose-500/15 px-2 py-1 text-xs text-rose-800 dark:text-rose-300">
               <MdPeople />
               <span>No Partner</span>
             </div>
@@ -240,7 +240,7 @@ function ListDomain({ list, domains, user }: Props) {
                   target="_blank"
                   href={`/landingpage/${landingPage.id}`}
                   key={landingPage.id}
-                  className="flex max-w-36 items-start truncate rounded-md px-2 py-1 text-start text-xs text-fg-muted underline"
+                  className="flex max-w-36 items-start truncate rounded-md max-md:min-h-10 max-md:items-center px-2 py-1 text-start text-xs text-fg-muted underline"
                 >
                   <div className="flex w-40 items-center gap-2 truncate">
                     <MdContentCopy />
@@ -250,7 +250,7 @@ function ListDomain({ list, domains, user }: Props) {
               );
             })
           ) : (
-            <div className="flex items-center gap-2 rounded-full border border-rose-500/30 bg-rose-500/15 px-2 py-1 text-xs text-rose-300">
+            <div className="flex items-center gap-2 rounded-full border border-rose-500/30 bg-rose-500/15 px-2 py-1 text-xs text-rose-800 dark:text-rose-300">
               <MdContentCopy />
               <span>No Landing Page</span>
             </div>
@@ -263,10 +263,10 @@ function ListDomain({ list, domains, user }: Props) {
           <div
             className={`flex h-10 w-10 items-center justify-center rounded text-sm font-bold shadow-sm ${
               averageSEODesktop >= 90
-                ? "border-green-500 bg-green-500/10 text-green-500"
+                ? "border-green-500 bg-green-500/10 text-green-800 dark:text-green-400"
                 : averageSEODesktop >= 50
-                  ? "border-orange-500 bg-orange-500/10 text-orange-500"
-                  : "border-red-500 bg-red-500/10 text-red-500"
+                  ? "border-orange-500 bg-orange-500/10 text-orange-800 dark:text-orange-400"
+                  : "border-red-500 bg-red-500/10 text-red-800 dark:text-red-400"
             }`}
           >
             {averageSEODesktop.toFixed(1)}
@@ -275,10 +275,10 @@ function ListDomain({ list, domains, user }: Props) {
           <div
             className={`flex h-10 w-10 items-center justify-center rounded text-sm font-bold shadow-sm ${
               averageSEOMobile >= 90
-                ? "border-green-500 bg-green-500/10 text-green-500"
+                ? "border-green-500 bg-green-500/10 text-green-800 dark:text-green-400"
                 : averageSEOMobile >= 50
-                  ? "border-orange-500 bg-orange-500/10 text-orange-500"
-                  : "border-red-500 bg-red-500/10 text-red-500"
+                  ? "border-orange-500 bg-orange-500/10 text-orange-800 dark:text-orange-400"
+                  : "border-red-500 bg-red-500/10 text-red-800 dark:text-red-400"
             }`}
           >
             {averageSEOMobile.toFixed(1)}
@@ -293,7 +293,7 @@ function ListDomain({ list, domains, user }: Props) {
           {(list.speedFailedRegions ?? 0) > 0 && (
             <span
               title={`${list.speedFailedRegions} region(s) failed`}
-              className="rounded-full bg-red-500 px-2 py-0.5 text-xs font-bold text-white"
+              className="rounded-full bg-red-600 px-2 py-0.5 text-xs font-bold text-white"
             >
               {list.speedFailedRegions}
             </span>

@@ -66,7 +66,7 @@ function PartnerSummaryStats({ user }: Props) {
 
   if (!stats) {
     return (
-      <div className="w-full rounded-2xl border border-line bg-panel p-4 text-rose-400">
+      <div className="w-full rounded-2xl border border-line bg-panel p-4 text-rose-800 dark:text-rose-400">
         Error loading stats.
       </div>
     );
@@ -176,12 +176,12 @@ const StatCard: React.FC<StatCardProps> = ({
 
       <div className="mb-3">
         <div className="text-xs text-fg-subtle">Current Month</div>
-        <div className="flex items-baseline space-x-2">
+        <div className="flex flex-wrap items-baseline gap-x-2">
           <span className="text-2xl font-bold tracking-tight text-fg">
             {mainStatValue}
           </span>
           <span
-            className={`flex items-center text-sm font-medium ${isPositive ? "text-emerald-400" : "text-rose-400"}`}
+            className={`flex items-center text-sm font-medium ${isPositive ? "text-emerald-800 dark:text-emerald-400" : "text-rose-800 dark:text-rose-400"}`}
           >
             {isPositive ? (
               <MdArrowCircleUp className="mr-1 h-4 w-4" />

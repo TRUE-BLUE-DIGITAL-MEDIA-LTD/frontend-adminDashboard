@@ -1,6 +1,6 @@
 import { useState } from "react";
 import Countdown from "react-countdown";
-import Swal from "sweetalert2";
+import Swal from "../ui/swal";
 import { SmsBulkEmail } from "../../models";
 import EmailHtmlModal from "./EmailHtmlModal";
 
@@ -52,13 +52,13 @@ function ActiveEmail({ email, onCancel, onDone, onReorder }: Props) {
                 <button
                   onClick={() => onReorder(email.id)}
                   title="Re-open this address for another OTP (charged again)"
-                  className="flex h-8 w-20 items-center justify-center rounded-sm bg-blue-500/15 p-1 px-2 text-xs font-semibold text-blue-700 dark:text-blue-400 hover:bg-blue-500/20"
+                  className="flex h-10 w-20 items-center justify-center rounded-sm bg-blue-500/15 p-1 px-2 text-xs font-semibold text-blue-700 dark:text-blue-400 hover:bg-blue-500/20"
                 >
                   Reorder
                 </button>
                 <button
                   onClick={() => onDone(email.id)}
-                  className="flex h-8 w-20 items-center justify-center rounded-sm bg-green-600 p-1 px-2 text-xs font-semibold text-white hover:bg-green-700"
+                  className="flex h-10 w-20 items-center justify-center rounded-sm bg-green-600 p-1 px-2 text-xs font-semibold text-white hover:bg-green-700"
                 >
                   Done
                 </button>
@@ -67,7 +67,7 @@ function ActiveEmail({ email, onCancel, onDone, onReorder }: Props) {
               <button
                 onClick={() => onCancel(email.id)}
                 title="Cancel and refund"
-                className="flex h-8 w-20 items-center justify-center rounded-sm bg-red-300 p-1 px-2 text-xs text-red-700 dark:text-red-400"
+                className="flex h-10 w-20 items-center justify-center rounded-sm bg-red-300 p-1 px-2 text-xs text-red-700 dark:bg-red-500/20 dark:text-red-400"
               >
                 refund
               </button>
@@ -86,7 +86,7 @@ function ActiveEmail({ email, onCancel, onDone, onReorder }: Props) {
               {email.htmlMessage && (
                 <button
                   onClick={() => setShowEmail(true)}
-                  className="rounded border px-2 py-1 text-xs hover:bg-hover hover:text-fg"
+                  className="min-h-10 shrink-0 rounded border px-3 py-1 text-xs hover:bg-hover hover:text-fg"
                 >
                   View email
                 </button>

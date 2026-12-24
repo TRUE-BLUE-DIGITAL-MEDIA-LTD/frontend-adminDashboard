@@ -1,6 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useMemo } from "react";
-import Swal from "sweetalert2";
+import Swal from "../../ui/swal";
 import type { RotaShift } from "../../../models/rota.model";
 import { usePublishRotaShifts } from "../../../react-query/rota";
 import { rotaErrorMessage } from "../../../utils/rota/format";

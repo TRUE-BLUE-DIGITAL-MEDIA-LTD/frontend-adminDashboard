@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Countdown from "react-countdown";
 import { IoMdEye, IoMdEyeOff } from "react-icons/io";
-import Swal from "sweetalert2";
+import Swal from "../ui/swal";
 import { ErrorMessages, SmsPinverify, SMSPool } from "../../models";
 import {
   useGetCountrySMSPool,
@@ -23,7 +23,7 @@ function ActiceNumber({ smsPinverify, onCancel }: Props) {
   return (
     <div className=" w-full rounded-md bg-panel p-3 ring-1 ring-line-strong drop-shadow-xl">
       {triggerHide === false && (
-        <div className="flex justify-between border-b border-line-strong pb-2">
+        <div className="flex flex-wrap justify-between gap-2 border-b border-line-strong pb-2">
           <div className="flex items-center justify-start gap-2">
             <div className="relative h-5 w-7 overflow-hidden ">
               <Image
@@ -37,7 +37,7 @@ function ActiceNumber({ smsPinverify, onCancel }: Props) {
               {country?.countryCode} {smsPinverify.phoneNumber}
             </h3>
           </div>
-          <div className="flex items-center justify-start gap-2">
+          <div className="flex flex-wrap items-center justify-start gap-2">
             <h3 className="flex h-8 w-16 items-center justify-center rounded-sm bg-green-500/20 p-1 px-3 text-sm font-normal">
               <Countdown
                 date={new Date(smsPinverify.expireAt)}
@@ -54,10 +54,10 @@ function ActiceNumber({ smsPinverify, onCancel }: Props) {
               />
             </h3>
 
-            <div className="flex items-center justify-center gap-1">
+            <div className="flex flex-wrap items-center justify-center gap-1">
               <button
                 onClick={() => onCancel(smsPinverify.id)}
-                className="flex h-8 w-16 items-center justify-center rounded-sm bg-red-300 p-1 px-3 text-red-700 dark:text-red-400"
+                className="flex h-10 w-16 items-center justify-center rounded-sm bg-red-300 p-1 px-3 text-red-700 dark:bg-red-500/20 dark:text-red-400"
               >
                 refund
               </button>
@@ -76,7 +76,7 @@ function ActiceNumber({ smsPinverify, onCancel }: Props) {
         <div className="py-2">
           {smsPinverify.message ? (
             <ul className="max-h-40 overflow-auto">
-              <li className="flex w-full flex-col gap-1 py-2 ">
+              <li className="flex w-full flex-col gap-1 break-words py-2">
                 <span>SMS</span>
                 <span>Message: {smsPinverify.message}</span>
               </li>
@@ -89,10 +89,10 @@ function ActiceNumber({ smsPinverify, onCancel }: Props) {
           )}
         </div>
       )}
-      <div className="flex h-5 w-full justify-end ">
+      <div className="flex w-full justify-end">
         <button
           onClick={() => setTriggerHide((prev) => !prev)}
-          className="flex items-center justify-center gap-2 rounded-lg border p-1 px-2 hover:bg-hover hover:text-fg"
+          className="flex min-h-10 items-center justify-center gap-2 rounded-lg border p-1 px-3 hover:bg-hover hover:text-fg"
         >
           {triggerHide === false ? (
             <>

@@ -52,14 +52,14 @@ function ActiveNumber({ sms, onCancel, onDone, onResend }: Props) {
               <button
                 onClick={() => onResend(sms.id)}
                 title="Ask the provider to send another SMS to this number"
-                className="flex h-8 w-20 items-center justify-center rounded-sm bg-blue-500/15 p-1 px-2 text-xs font-semibold text-blue-700 dark:text-blue-400 hover:bg-blue-500/20"
+                className="flex h-10 w-20 items-center justify-center rounded-sm bg-blue-500/15 p-1 px-2 text-xs font-semibold text-blue-700 dark:text-blue-400 hover:bg-blue-500/20"
               >
                 Resend
               </button>
               <button
                 onClick={() => onDone(sms.id)}
                 title="Mark as done and move to history"
-                className="flex h-8 w-20 items-center justify-center rounded-sm bg-green-600 p-1 px-2 text-xs font-semibold text-white hover:bg-green-700"
+                className="flex h-10 w-20 items-center justify-center rounded-sm bg-green-600 p-1 px-2 text-xs font-semibold text-white hover:bg-green-700"
               >
                 Done
               </button>
@@ -69,7 +69,7 @@ function ActiveNumber({ sms, onCancel, onDone, onResend }: Props) {
               onClick={() => onCancel(sms.id)}
               disabled={holdLeft > 0}
               title={holdLeft > 0 ? `Cancel available in ${holdLeft}s` : "Cancel and refund"}
-              className="flex h-8 w-20 items-center justify-center rounded-sm bg-red-300 p-1 px-2 text-xs text-red-700 dark:text-red-400 disabled:bg-panel-raised disabled:text-fg-muted"
+              className="flex h-10 w-20 items-center justify-center rounded-sm bg-red-300 p-1 px-2 text-xs text-red-700 dark:bg-red-500/20 dark:text-red-400 disabled:bg-panel-raised disabled:text-fg-muted"
             >
               {holdLeft > 0 ? `wait ${holdLeft}s` : "refund"}
             </button>

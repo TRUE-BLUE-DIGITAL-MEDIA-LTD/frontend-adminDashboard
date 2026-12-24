@@ -1,3 +1,4 @@
+import type { JSX } from "react";
 import { LuArrowUp, LuSparkles, LuSquare, LuStickyNote } from "react-icons/lu";
 import { formatTokens } from "./chatState";
 import type { ChatModelOption, ChatThread, SendKind } from "./chatTypes";
@@ -75,14 +76,14 @@ export default function ChatComposer(props: Props) {
           }}
           className="block w-full resize-none rounded-t-2xl bg-transparent px-3 pt-3 text-sm text-fg placeholder:text-fg-subtle focus:outline-none disabled:cursor-not-allowed"
         />
-        <div className="flex items-center gap-1 px-2 pb-2">
+        <div className="flex flex-wrap items-center gap-1 px-2 pb-2">
           <div className="flex rounded-lg bg-panel-raised p-0.5">
             {kinds.map((k) => (
               <button
                 key={k.id}
                 type="button"
                 onClick={() => props.onKindChange(k.id)}
-                className={`flex items-center gap-1 whitespace-nowrap rounded-md px-2 py-1 text-xs ${kind === k.id ? "bg-panel font-medium text-fg shadow-sm" : "text-fg-muted hover:text-fg"}`}
+                className={`flex min-h-10 items-center gap-1 whitespace-nowrap rounded-md px-2 py-1 text-xs ${kind === k.id ? "bg-panel font-medium text-fg shadow-sm" : "text-fg-muted hover:text-fg"}`}
               >
                 {k.icon}
                 {k.label}
@@ -101,7 +102,7 @@ export default function ChatComposer(props: Props) {
                 aria-label="Model for this conversation"
                 value={props.selectedModel}
                 onChange={(e) => props.onModelChange(e.target.value)}
-                className="max-w-[9rem] cursor-pointer rounded-md bg-transparent px-1 py-1 text-xs text-fg-muted hover:bg-panel-raised focus:outline-none"
+                className="min-h-10 max-w-[9rem] cursor-pointer rounded-md bg-transparent px-1 py-1 text-xs text-fg-muted hover:bg-panel-raised focus:outline-none"
               >
                 {models.map((m) => (
                   <option key={m.id} value={m.id}>
@@ -116,7 +117,7 @@ export default function ChatComposer(props: Props) {
                 aria-label="Stop"
                 title="Stop"
                 onClick={props.onStop}
-                className="ml-1 flex h-8 w-8 items-center justify-center rounded-full border border-line text-fg hover:bg-panel-raised"
+                className="ml-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-line text-fg hover:bg-panel-raised"
               >
                 <LuSquare className="h-3 w-3 fill-current" />
               </button>
@@ -127,7 +128,7 @@ export default function ChatComposer(props: Props) {
                 title="Send"
                 onClick={props.onSubmit}
                 disabled={!canSend}
-                className="ml-1 flex h-8 w-8 items-center justify-center rounded-full bg-blue-600 text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-40"
+                className="ml-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-600 text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <LuArrowUp className="h-4 w-4" />
               </button>

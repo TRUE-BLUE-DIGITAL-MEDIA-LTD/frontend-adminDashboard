@@ -1,11 +1,11 @@
-import { Pagination } from "@mui/material";
+import { Pagination } from "../../ui/pagination";
 import { useQuery, UseQueryResult } from "@tanstack/react-query";
-import { Dropdown } from "primereact/dropdown";
+import { Dropdown } from "../../ui/dropdown";
 import React, { useEffect, useState } from "react";
 import { Form, Input, SearchField } from "react-aria-components";
 import { FcApproval } from "react-icons/fc";
 import { IoSearchCircleSharp } from "react-icons/io5";
-import Swal from "sweetalert2";
+import Swal from "../../ui/swal";
 import { countries } from "../../../data/country";
 import useClickOutside from "../../../hooks/useClickOutside";
 import {
@@ -30,24 +30,13 @@ import {
   CreateSimOnPartnerService,
   ResponseGetSimOnPartnersByPartnerIdService,
 } from "../../../services/simCard/simOnPartner";
-import { InputNumber } from "primereact/inputnumber";
-import { Nullable } from "primereact/ts-helpers";
+import { InputNumber } from "../../ui/inputNumber";
+import { Nullable } from "../../ui/types";
 import { ResponseGetSimCardByPageService } from "../../../services/simCard/simCard";
 import { IoMdPerson } from "react-icons/io";
+import { ModalOverlay } from "../../ui/modalOverlay";
 const availableSlot = ["available", "unavailable"];
 
-
-const paginationSx = {
-  "& .MuiPaginationItem-root": { color: "rgb(var(--fg))" },
-  "& .MuiPaginationItem-root.Mui-selected": {
-    backgroundColor: "#00ABE4",
-    color: "#ffffff",
-  },
-  "& .MuiPaginationItem-root:hover": {
-    backgroundColor: "var(--hover)",
-  },
-  "& .MuiPaginationItem-icon": { color: "rgb(var(--fg))" },
-};
 
 type AssignPhoneNumberProps = {
   selectPartner: Partner;
@@ -288,11 +277,14 @@ function AssignPhoneNumber({
     }
   };
 
+  const close = () => {
+    setTriggerAssignNumber(() => false);
+    document.body.style.overflow = "auto";
+  };
+
   return (
-    <div
-      className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-5 p-4 font-Poppins md:flex-row"
-    >
-      <div className="relative z-10 flex max-h-[90vh] w-full max-w-md flex-col overflow-hidden rounded-2xl border border-line bg-panel text-fg shadow-2xl md:h-[40rem] md:w-96">
+    <ModalOverlay onClose={close} label="Assign phone number" className="z-50 flex flex-col items-center justify-start gap-5 overflow-y-auto p-4 font-Poppins lg:flex-row lg:justify-center lg:overflow-visible">
+      <div className="relative z-10 flex max-h-[35dvh] w-full max-w-md shrink-0 flex-col overflow-hidden rounded-2xl border border-line bg-panel text-fg shadow-2xl lg:h-[40rem] lg:max-h-[90dvh] lg:w-96 lg:shrink">
         <header className="shrink-0 border-b border-line px-5 py-4">
           <h2 className="text-sm font-semibold text-fg">
             {`${selectPartner.name}'s numbers`}
@@ -314,7 +306,7 @@ function AssignPhoneNumber({
                     "($1) $2-$3",
                   )}
                 </span>
-                <span className="rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">
+                <span className="rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-800 dark:text-emerald-300">
                   OWN
                 </span>
               </li>
@@ -325,14 +317,14 @@ function AssignPhoneNumber({
           Total: {simCardOnPartners.data?.length ?? 0}
         </footer>
       </div>
-      <Form className="relative z-10 flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-line bg-panel text-fg shadow-2xl md:h-[40rem]">
+      <Form className="relative z-10 flex w-full max-w-4xl shrink-0 flex-col overflow-hidden rounded-2xl border border-line bg-panel text-fg shadow-2xl lg:h-[40rem] lg:max-h-[90dvh] lg:shrink">
         {phoneNumber.isFetching && (
           <div className="absolute right-14 top-4 z-20 text-xs text-fg-muted">
             Loading…
           </div>
         )}
 
-        <section className="flex h-full min-h-0 w-full flex-col">
+        <section className="flex w-full flex-col lg:h-full lg:min-h-0">
           <header className="flex shrink-0 flex-col gap-4 border-b border-line px-5 py-4">
             <div className="flex w-full flex-col items-start justify-between gap-3 md:flex-row md:items-center">
               <div>
@@ -345,17 +337,14 @@ function AssignPhoneNumber({
               <button
                 type="button"
                 onClick={() => setSelectBulkAssign((prev) => !prev)}
-                className="rounded-full border border-line bg-panel-raised px-4 py-2 text-sm font-semibold text-fg-muted transition hover:bg-hover"
+                className="min-h-10 rounded-full border border-line bg-panel-raised px-4 py-2 text-sm font-semibold text-fg-muted transition hover:bg-hover"
               >
                 {selectBulkAssign ? "Close bulk" : "Bulk assign"}
               </button>
               <button
                 type="button"
-                onClick={() => {
-                  setTriggerAssignNumber(() => false);
-                  document.body.style.overflow = "auto";
-                }}
-                className="rounded-lg px-2 py-1 text-fg-muted hover:bg-hover hover:text-fg"
+                onClick={close}
+                className="inline-flex min-h-10 min-w-10 shrink-0 items-center justify-center rounded-lg px-2 py-1 text-fg-muted hover:bg-hover hover:text-fg"
                 aria-label="Close"
               >
                 ✕
@@ -441,7 +430,7 @@ function AssignPhoneNumber({
               </div>
             )}
           </header>
-          <div className="min-h-0 w-full flex-1 space-y-2 overflow-auto px-4 py-3">
+          <div className="w-full space-y-2 px-4 py-3 lg:min-h-0 lg:flex-1 lg:overflow-auto">
             {phoneNumber.isLoading || simCardOnPartners.isLoading
               ? [...Array(5)].map((_, index) => (
                   <div
@@ -495,12 +484,12 @@ function AssignPhoneNumber({
                               })
                             }
                             type="button"
-                            className="group rounded-full border border-rose-500/40 bg-rose-500/20 px-3 py-1.5 text-xs font-semibold text-rose-300 transition hover:bg-rose-500/30"
+                            className="group min-h-10 rounded-full border border-rose-500/40 bg-rose-500/20 px-3 py-1.5 text-xs font-semibold text-rose-800 dark:text-rose-300 transition hover:bg-rose-500/30"
                           >
-                            <span className="block group-hover:hidden">
+                            <span className="block group-hover:hidden [@media(hover:none)]:hidden">
                               Assigned
                             </span>
-                            <span className="hidden group-hover:block">
+                            <span className="hidden group-hover:block [@media(hover:none)]:block">
                               Unassign
                             </span>
                           </button>
@@ -524,7 +513,7 @@ function AssignPhoneNumber({
                             }}
                             checked={sim.isChecking}
                             type="checkbox"
-                            className="h-4 w-4 accent-main-color"
+                            className="h-6 w-6 accent-main-color sm:h-4 sm:w-4"
                           />
                         )}
                       </div>
@@ -533,13 +522,12 @@ function AssignPhoneNumber({
                 })}
           </div>
           <div className="flex shrink-0 justify-center border-t border-line px-5 py-3">
-            <div className="rounded-full border border-line-strong bg-panel-raised px-3 py-2">
+            <div className="max-w-full rounded-3xl border border-line-strong bg-panel-raised px-1 py-1 sm:rounded-full sm:px-3 sm:py-2">
               <Pagination
                 page={page}
                 onChange={(e, page) => setPage(page)}
                 count={totalPages}
                 color="primary"
-                sx={paginationSx}
               />
             </div>
           </div>
@@ -547,13 +535,10 @@ function AssignPhoneNumber({
       </Form>
 
       <footer
-        onClick={() => {
-          setTriggerAssignNumber(() => false);
-          document.body.style.overflow = "auto";
-        }}
+        onClick={close}
         className="fixed inset-0 -z-10 bg-scrim"
       ></footer>
-    </div>
+    </ModalOverlay>
   );
 }
 
@@ -619,7 +604,7 @@ function BulkAssign({
   };
   return (
     <div className="flex flex-col items-center justify-center gap-2">
-      <div className="flex flex-wrap gap-3">
+      <div className="flex flex-wrap justify-center gap-3">
         <div className="flex flex-col">
           <label className="text-sm font-normal text-fg-muted">Select Device User</label>
           <Dropdown

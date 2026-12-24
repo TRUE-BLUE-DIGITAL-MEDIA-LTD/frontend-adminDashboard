@@ -58,15 +58,15 @@ function SeoPerformanceSection({
   onUpdateSeoScore,
 }: SeoPerformanceSectionProps) {
   return (
-    <section className="rounded-xl border bg-panel p-6 shadow-sm">
-      <div className="mb-6 flex items-center justify-between border-b pb-3">
+    <section className="rounded-xl border bg-panel p-4 shadow-sm sm:p-6">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b pb-3">
         <h2 className="flex items-center gap-2 text-xl font-semibold text-fg">
           <FaChartLine className="text-green-600" /> SEO Performance
         </h2>
         <button
           onClick={onUpdateSeoScore}
           disabled={isLoading}
-          className="flex items-center gap-2 rounded-lg bg-green-500/10 px-4 py-2 text-sm font-medium text-green-700 dark:text-green-400 transition hover:bg-green-500/15 active:scale-95 disabled:opacity-50"
+          className="flex min-h-10 items-center gap-2 rounded-lg bg-green-500/10 px-4 py-2 text-sm font-medium text-green-700 dark:text-green-400 transition hover:bg-green-500/15 active:scale-95 disabled:opacity-50"
         >
           {isLoading ? (
             <SpinLoading />

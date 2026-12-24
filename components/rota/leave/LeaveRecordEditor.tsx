@@ -103,7 +103,7 @@ export default function LeaveRecordEditor({ leave, onDone }: Props) {
             type="button"
             aria-pressed={values.paid === p}
             onClick={() => patch({ paid: p })}
-            className={`rounded-full border px-3 py-1.5 text-sm font-semibold transition ${
+            className={`min-h-10 rounded-full border px-3 py-1.5 text-sm font-semibold transition ${
               values.paid === p
                 ? "border-main-color bg-main-color/15 text-main-color"
                 : "border-line text-fg-muted hover:bg-hover hover:text-fg"

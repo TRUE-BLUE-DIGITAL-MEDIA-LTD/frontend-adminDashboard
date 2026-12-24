@@ -1,11 +1,11 @@
-import { Dropdown } from "primereact/dropdown";
+import { Dropdown } from "../ui/dropdown";
 import React, { useEffect, useState } from "react";
 import {
   MdKeyboardArrowDown,
   MdKeyboardArrowUp,
   MdRefresh,
 } from "react-icons/md";
-import Swal from "sweetalert2";
+import Swal from "../ui/swal";
 import {
   CheckProxyResponseData,
   CloudPhoneWithDetails,
@@ -18,6 +18,7 @@ import {
   useSetGps,
   useUpdateCloudPhone,
 } from "../../react-query/cloud-phone";
+import { ModalOverlay } from "../ui/modalOverlay";
 
 interface ChangeProxyModalProps {
   isOpen: boolean;
@@ -46,14 +47,14 @@ const SegmentedControl = ({
   onChange: (val: any) => void;
 }) => {
   return (
-    <div className="flex w-max rounded-full bg-panel-raised p-1">
+    <div className="flex w-max max-w-full flex-wrap rounded-3xl bg-panel-raised p-1">
       {options.map((opt) => (
         <button
           key={String(opt.value)}
           type="button"
           disabled={opt.disabled}
           onClick={() => onChange(opt.value)}
-          className={`flex items-center gap-2 rounded-full px-4 py-1.5 text-sm font-medium transition-all ${
+          className={`flex min-h-10 items-center gap-2 rounded-full px-3 py-1.5 text-sm sm:px-4 font-medium transition-all ${
             value === opt.value
               ? "bg-panel text-blue-600 shadow-sm ring-1 ring-line-strong"
               : "text-fg-muted hover:text-fg-muted disabled:cursor-not-allowed disabled:opacity-50"
@@ -174,13 +175,13 @@ const ChangeProxyModal: React.FC<ChangeProxyModalProps> = ({
   if (!isOpen || !data) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-surface bg-opacity-50 backdrop-blur-sm">
-      <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl bg-panel p-6 shadow-2xl">
+    <ModalOverlay onClose={onClose} closeOnEscape={!isUpdatePending && !isGpsPending} className="z-50 flex items-center justify-center overflow-y-auto bg-surface bg-opacity-50 p-3 backdrop-blur-sm">
+      <div className="max-h-[90dvh] w-full max-w-2xl overflow-y-auto rounded-xl bg-panel p-4 shadow-2xl sm:p-6">
         <div className="mb-6 flex items-center justify-between">
           <h2 className="text-xl font-bold text-fg">Edit proxy</h2>
           <button
             onClick={onClose}
-            className="text-fg-muted hover:text-fg-muted"
+            className="flex h-10 w-10 shrink-0 items-center justify-center text-fg-muted hover:text-fg-muted"
           >
             <svg
               className="h-6 w-6"
@@ -200,8 +201,8 @@ const ChangeProxyModal: React.FC<ChangeProxyModalProps> = ({
 
         <form onSubmit={handleSubmit} className="space-y-6">
           {/* Profile No */}
-          <div className="grid grid-cols-1 items-center gap-6 md:grid-cols-[120px_1fr]">
-            <label className="text-right text-sm font-medium text-fg-muted">
+          <div className="grid grid-cols-1 items-center gap-2 md:grid-cols-[120px_1fr] md:gap-6">
+            <label className="text-left text-sm font-medium text-fg-muted md:text-right">
               Profile no.
             </label>
             <div>
@@ -212,8 +213,8 @@ const ChangeProxyModal: React.FC<ChangeProxyModalProps> = ({
           </div>
 
           {/* Option */}
-          <div className="grid grid-cols-1 items-center gap-6 md:grid-cols-[120px_1fr]">
-            <label className="text-right text-sm font-medium text-fg-muted">
+          <div className="grid grid-cols-1 items-center gap-2 md:grid-cols-[120px_1fr] md:gap-6">
+            <label className="text-left text-sm font-medium text-fg-muted md:text-right">
               Option
             </label>
             <SegmentedControl
@@ -228,14 +229,14 @@ const ChangeProxyModal: React.FC<ChangeProxyModalProps> = ({
 
           {proxyMode === "saved" && (
             <>
-              <div className="grid grid-cols-1 items-center gap-6 md:grid-cols-[120px_1fr]">
-                <label className="text-right text-sm font-medium text-fg-muted">
+              <div className="grid grid-cols-1 items-center gap-2 md:grid-cols-[120px_1fr] md:gap-6">
+                <label className="text-left text-sm font-medium text-fg-muted md:text-right">
                   Proxy group
                 </label>
                 {/* Mock Group Dropdown as per image */}
                 <div className="w-full">
                   <select
-                    className="w-full rounded-full border border-line bg-panel px-4 py-2 text-sm text-fg-muted focus:border-blue-500 focus:outline-none"
+                    className="w-full rounded-full min-h-10 border border-line bg-panel px-4 py-2 text-sm text-fg-muted focus:border-blue-500 focus:outline-none"
                     disabled
                   >
                     <option>Ungrouped proxies</option>
@@ -243,12 +244,12 @@ const ChangeProxyModal: React.FC<ChangeProxyModalProps> = ({
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 items-start gap-6 md:grid-cols-[120px_1fr]">
-                <label className="mt-2 text-right text-sm font-medium text-fg-muted">
+              <div className="grid grid-cols-1 items-start gap-2 md:grid-cols-[120px_1fr] md:gap-6">
+                <label className="mt-2 text-left text-sm font-medium text-fg-muted md:text-right">
                   Select proxy
                 </label>
                 <div className="flex items-center gap-2">
-                  <div className="flex-1">
+                  <div className="min-w-0 flex-1">
                     {proxiesData?.data?.length ? (
                       <Dropdown
         panelClassName="oxy-overlay-panel"
@@ -316,14 +317,14 @@ const ChangeProxyModal: React.FC<ChangeProxyModalProps> = ({
 
           {proxyMode === "custom" && (
             <>
-              <div className="grid grid-cols-1 items-center gap-6 md:grid-cols-[120px_1fr]">
-                <label className="text-right text-sm font-medium text-fg-muted">
+              <div className="grid grid-cols-1 items-center gap-2 md:grid-cols-[120px_1fr] md:gap-6">
+                <label className="text-left text-sm font-medium text-fg-muted md:text-right">
                   Type <span className="text-red-500">*</span>
                 </label>
                 <select
                   value={customType}
                   onChange={(e) => setCustomType(Number(e.target.value))}
-                  className="block w-full rounded-full border border-line bg-panel px-4 py-2 text-sm focus:border-blue-500 focus:outline-none"
+                  className="block w-full rounded-full min-h-10 border border-line bg-panel px-4 py-2 text-sm focus:border-blue-500 focus:outline-none"
                 >
                   {PROXY_TYPES.map((t) => (
                     <option key={t.value} value={t.value}>
@@ -333,14 +334,14 @@ const ChangeProxyModal: React.FC<ChangeProxyModalProps> = ({
                 </select>
               </div>
 
-              <div className="grid grid-cols-1 items-center gap-6 md:grid-cols-[120px_1fr]">
-                <label className="text-right text-sm font-medium text-fg-muted">
+              <div className="grid grid-cols-1 items-center gap-2 md:grid-cols-[120px_1fr] md:gap-6">
+                <label className="text-left text-sm font-medium text-fg-muted md:text-right">
                   IP query channel
                 </label>
                 <select
                   value={ipQueryChannel}
                   onChange={(e) => setIpQueryChannel(e.target.value)}
-                  className="block w-full rounded-full border border-line bg-panel px-4 py-2 text-sm focus:border-blue-500 focus:outline-none"
+                  className="block w-full rounded-full min-h-10 border border-line bg-panel px-4 py-2 text-sm focus:border-blue-500 focus:outline-none"
                 >
                   {IP_QUERY_CHANNELS.map((t) => (
                     <option key={t.value} value={t.value}>
@@ -350,8 +351,8 @@ const ChangeProxyModal: React.FC<ChangeProxyModalProps> = ({
                 </select>
               </div>
 
-              <div className="grid grid-cols-1 items-center gap-6 md:grid-cols-[120px_1fr]">
-                <label className="text-right text-sm font-medium text-fg-muted">
+              <div className="grid grid-cols-1 items-center gap-2 md:grid-cols-[120px_1fr] md:gap-6">
+                <label className="text-left text-sm font-medium text-fg-muted md:text-right">
                   Server : Port
                 </label>
                 <div className="flex gap-2">
@@ -360,7 +361,7 @@ const ChangeProxyModal: React.FC<ChangeProxyModalProps> = ({
                     placeholder="Server IP/Host"
                     value={server}
                     onChange={(e) => setServer(e.target.value)}
-                    className="block w-full flex-grow rounded-full border border-line px-4 py-2 text-sm focus:border-blue-500 focus:outline-none"
+                    className="block w-full min-w-0 flex-grow rounded-full min-h-10 border border-line px-4 py-2 text-sm focus:border-blue-500 focus:outline-none"
                   />
                   <span className="flex items-center text-fg-muted">:</span>
                   <input
@@ -368,37 +369,37 @@ const ChangeProxyModal: React.FC<ChangeProxyModalProps> = ({
                     placeholder="Port"
                     value={port}
                     onChange={(e) => setPort(Number(e.target.value))}
-                    className="block w-24 rounded-full border border-line px-4 py-2 text-sm focus:border-blue-500 focus:outline-none"
+                    className="block w-20 shrink-0 rounded-full sm:w-24 min-h-10 border border-line px-4 py-2 text-sm focus:border-blue-500 focus:outline-none"
                   />
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 items-center gap-6 md:grid-cols-[120px_1fr]">
-                <label className="text-right text-sm font-medium text-fg-muted">
+              <div className="grid grid-cols-1 items-center gap-2 md:grid-cols-[120px_1fr] md:gap-6">
+                <label className="text-left text-sm font-medium text-fg-muted md:text-right">
                   Username
                 </label>
                 <input
                   type="text"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
-                  className="block w-full rounded-full border border-line px-4 py-2 text-sm focus:border-blue-500 focus:outline-none"
+                  className="block w-full rounded-full min-h-10 border border-line px-4 py-2 text-sm focus:border-blue-500 focus:outline-none"
                 />
               </div>
 
-              <div className="grid grid-cols-1 items-center gap-6 md:grid-cols-[120px_1fr]">
-                <label className="text-right text-sm font-medium text-fg-muted">
+              <div className="grid grid-cols-1 items-center gap-2 md:grid-cols-[120px_1fr] md:gap-6">
+                <label className="text-left text-sm font-medium text-fg-muted md:text-right">
                   Password
                 </label>
                 <input
                   type="text"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="block w-full rounded-full border border-line px-4 py-2 text-sm focus:border-blue-500 focus:outline-none"
+                  className="block w-full rounded-full min-h-10 border border-line px-4 py-2 text-sm focus:border-blue-500 focus:outline-none"
                 />
               </div>
 
-              <div className="grid grid-cols-1 items-center gap-6 md:grid-cols-[120px_1fr]">
-                <label className="text-right text-sm font-medium text-fg-muted">
+              <div className="grid grid-cols-1 items-center gap-2 md:grid-cols-[120px_1fr] md:gap-6">
+                <label className="text-left text-sm font-medium text-fg-muted md:text-right">
                   Change IP URL
                 </label>
                 <div className="relative w-full">
@@ -407,7 +408,7 @@ const ChangeProxyModal: React.FC<ChangeProxyModalProps> = ({
                     placeholder="Please enter the change IP URL (optional)"
                     value={changeIpUrl}
                     onChange={(e) => setChangeIpUrl(e.target.value)}
-                    className="block w-full rounded-full border border-line px-4 py-2 pr-10 text-sm focus:border-blue-500 focus:outline-none"
+                    className="block w-full rounded-full min-h-10 border border-line px-4 py-2 pr-10 text-sm focus:border-blue-500 focus:outline-none"
                   />
                   <MdRefresh className="absolute right-4 top-2.5 h-5 w-5 cursor-pointer text-fg-subtle" />
                 </div>
@@ -416,8 +417,8 @@ const ChangeProxyModal: React.FC<ChangeProxyModalProps> = ({
           )}
 
           {/* Geolocation */}
-          <div className="grid grid-cols-1 items-center gap-6 md:grid-cols-[120px_1fr]">
-            <label className="text-right text-sm font-medium text-fg-muted">
+          <div className="grid grid-cols-1 items-center gap-2 md:grid-cols-[120px_1fr] md:gap-6">
+            <label className="text-left text-sm font-medium text-fg-muted md:text-right">
               Geolocation
             </label>
             <SegmentedControl
@@ -432,9 +433,9 @@ const ChangeProxyModal: React.FC<ChangeProxyModalProps> = ({
 
           {/* Lat/Long Row - only if custom? or always show? Image shows it with Custom selected */}
           {geoMode === "custom" && (
-            <div className="grid grid-cols-1 items-center gap-6 md:grid-cols-[120px_1fr]">
-              <div /> {/* Spacer */}
-              <div className="flex gap-4">
+            <div className="grid grid-cols-1 items-center gap-2 md:grid-cols-[120px_1fr] md:gap-6">
+              <div className="hidden md:block" /> {/* Spacer */}
+              <div className="flex flex-wrap gap-4">
                 <div className="flex items-center gap-2">
                   <span className="text-red-500">*</span>
                   <span className="text-sm text-fg-muted">Latitude</span>
@@ -442,7 +443,7 @@ const ChangeProxyModal: React.FC<ChangeProxyModalProps> = ({
                     type="text"
                     value={latitude}
                     onChange={(e) => setLatitude(e.target.value)}
-                    className="w-32 rounded-full border border-line px-3 py-1 text-center text-sm focus:border-blue-500 focus:outline-none"
+                    className="min-h-10 w-32 rounded-full border border-line px-3 py-1 text-center text-sm focus:border-blue-500 focus:outline-none"
                   />
                 </div>
                 <div className="flex items-center gap-2">
@@ -452,7 +453,7 @@ const ChangeProxyModal: React.FC<ChangeProxyModalProps> = ({
                     type="text"
                     value={longitude}
                     onChange={(e) => setLongitude(e.target.value)}
-                    className="w-32 rounded-full border border-line px-3 py-1 text-center text-sm focus:border-blue-500 focus:outline-none"
+                    className="min-h-10 w-32 rounded-full border border-line px-3 py-1 text-center text-sm focus:border-blue-500 focus:outline-none"
                   />
                 </div>
               </div>
@@ -469,21 +470,21 @@ const ChangeProxyModal: React.FC<ChangeProxyModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-full bg-panel-raised px-6 py-2 text-sm font-medium text-fg-muted hover:bg-hover focus:outline-none"
+              className="rounded-full bg-panel-raised min-h-10 px-6 py-2 text-sm font-medium text-fg-muted hover:bg-hover focus:outline-none"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isUpdatePending || isGpsPending}
-              className="rounded-full bg-blue-600 px-6 py-2 text-sm font-medium text-white hover:bg-blue-700 focus:outline-none disabled:opacity-50"
+              className="rounded-full bg-blue-600 min-h-10 px-6 py-2 text-sm font-medium text-white hover:bg-blue-700 focus:outline-none disabled:opacity-50"
             >
               {isUpdatePending || isGpsPending ? "Saving..." : "OK"}
             </button>
           </div>
         </form>
       </div>
-    </div>
+    </ModalOverlay>
   );
 };
 

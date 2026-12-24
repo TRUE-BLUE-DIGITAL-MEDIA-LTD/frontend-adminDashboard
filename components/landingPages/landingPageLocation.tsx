@@ -41,7 +41,7 @@ function LandingPageLocation({
         {domain ? (
           <div className="truncate font-mono">
             <span className="text-fg-subtle">{domain.name}</span>
-            <span className="font-medium text-icon-color">
+            <span className="font-medium text-cyan-800 dark:text-icon-color">
               {landingPagePathLabel(route, routeWildcard)}
             </span>
           </div>
@@ -54,7 +54,7 @@ function LandingPageLocation({
       {domain && (
         <Link
           href={`/domain/${domain.id}`}
-          className="flex shrink-0 items-center gap-1 font-medium text-main-color hover:underline"
+          className="flex shrink-0 items-center gap-1 font-medium max-sm:min-h-10 text-main-color hover:underline"
         >
           Change on domain page <MdOpenInNew />
         </Link>

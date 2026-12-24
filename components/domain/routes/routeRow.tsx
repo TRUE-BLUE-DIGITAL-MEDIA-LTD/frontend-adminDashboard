@@ -32,9 +32,9 @@ const STATUS_CLASS: Record<RouteStatusKind, string> = {
 };
 
 const GHOST =
-  "flex items-center gap-1 rounded-full px-3 py-1.5 text-sm text-fg-muted transition hover:bg-hover hover:text-fg";
+  "flex min-h-10 items-center gap-1 rounded-full px-3 py-1.5 text-sm text-fg-muted transition hover:bg-hover hover:text-fg";
 const GHOST_DANGER =
-  "flex items-center gap-1 rounded-full px-3 py-1.5 text-sm text-fg-muted transition hover:bg-red-500/10 hover:text-red-600 dark:hover:text-red-400";
+  "flex min-h-10 items-center gap-1 rounded-full px-3 py-1.5 text-sm text-fg-muted transition hover:bg-red-500/10 hover:text-red-600 dark:hover:text-red-400";
 
 type RouteRowProps = {
   group: RouteGroup;
@@ -73,7 +73,7 @@ function RouteRow({
         onClick={onToggle}
         aria-expanded={open}
         aria-controls={bodyId}
-        className="flex w-full flex-wrap items-center gap-3 px-4 py-3.5 text-left transition hover:bg-hover"
+        className="flex w-full flex-wrap items-center gap-3 px-3 py-3.5 text-left sm:px-4 transition hover:bg-hover"
       >
         <MdChevronRight
           className={`shrink-0 text-lg text-fg-subtle transition-transform ${
@@ -82,7 +82,7 @@ function RouteRow({
         />
         <span className="max-w-full truncate rounded-lg border border-line-strong bg-surface px-2.5 py-1 font-mono text-sm">
           <span className="text-fg-subtle">{domainName}</span>
-          <span data-testid="route-path" className="font-medium text-icon-color">
+          <span data-testid="route-path" className="font-medium text-cyan-800 dark:text-icon-color">
             {shownPath}
           </span>
         </span>
@@ -94,7 +94,7 @@ function RouteRow({
         <MdArrowForward className="shrink-0 text-fg-subtle" />
         <span
           data-testid="route-targets"
-          className={`min-w-0 flex-1 truncate text-sm ${
+          className={`min-w-[8rem] flex-1 truncate text-sm sm:min-w-0 ${
             group.landingPages.length === 0 ? "text-fg-muted" : "text-fg"
           }`}
         >
@@ -109,7 +109,7 @@ function RouteRow({
       </button>
 
       {open && (
-        <div id={bodyId} className="border-t bg-panel p-4">
+        <div id={bodyId} className="border-t bg-panel p-3 sm:p-4">
           {group.landingPages.length > 0 && (
             <div className="mb-3 flex h-2 overflow-hidden rounded-full bg-surface">
               {group.landingPages.map((landingPage, index) => (
@@ -147,7 +147,7 @@ function RouteRow({
                       ROUTE_SPLIT_COLORS[index % ROUTE_SPLIT_COLORS.length],
                   }}
                 />
-                <span className="flex min-w-0 flex-1 items-center gap-2">
+                <span className="flex min-w-[70%] flex-1 items-center gap-2 sm:min-w-0">
                   <span className="truncate font-medium text-blue-600 dark:text-blue-400">
                     {landingPage.name || "Untitled"}
                   </span>
@@ -177,7 +177,7 @@ function RouteRow({
                         e.target.value === "" ? NaN : Number(e.target.value),
                       )
                     }
-                    className="w-16 border-0 bg-transparent px-2 py-1.5 text-right text-fg outline-none"
+                    className="min-h-10 w-16 border-0 bg-transparent px-2 py-1.5 text-right text-fg outline-none"
                   />
                   <span className="pr-2.5 text-fg-subtle">%</span>
                 </label>
@@ -203,7 +203,7 @@ function RouteRow({
             <button
               type="button"
               onClick={onAddLandingPage}
-              className="flex items-center gap-1 rounded-full border border-line-strong px-3.5 py-1.5 text-sm font-medium text-fg transition hover:bg-hover"
+              className="flex min-h-10 items-center gap-1 rounded-full border border-line-strong px-3.5 py-1.5 text-sm font-medium text-fg transition hover:bg-hover"
             >
               <MdAdd />
               {group.landingPages.length === 0
@@ -212,7 +212,7 @@ function RouteRow({
             </button>
             <span className="flex flex-wrap items-center gap-1">
               {!group.isHome && (
-                <label className="flex items-center gap-2 pr-2 text-sm text-fg-muted">
+                <label className="flex max-w-full items-center gap-2 pr-2 text-sm text-fg-muted">
                   Match
                   <select
                     aria-label={`Match type for ${group.path}`}
@@ -220,7 +220,7 @@ function RouteRow({
                     onChange={(e) =>
                       onWildcardChange(e.target.value === "wildcard")
                     }
-                    className="rounded-lg border border-line-strong bg-surface px-2 py-1.5 text-fg outline-none focus:border-main-color"
+                    className="min-h-10 min-w-0 max-w-full rounded-lg border border-line-strong bg-surface px-2 py-1.5 text-fg outline-none focus:border-main-color"
                   >
                     <option value="exact">Exact path</option>
                     <option value="wildcard">Path and everything under it</option>

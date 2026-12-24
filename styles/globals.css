@@ -85,7 +85,7 @@
 
 @layer components {
   .main-button {
-    @apply flex items-center justify-center gap-2 rounded-xl bg-green-400 p-3 ring-black 
+    @apply flex items-center justify-center gap-2 rounded-xl bg-green-400 p-3 text-green-950 ring-black 
     transition duration-100 hover:bg-green-500 active:scale-105 active:ring-2 active:drop-shadow-sm;
   }
 }
@@ -126,29 +126,6 @@ input[type="number"] {
   page-break-before: always;
 }
 
-/* primereact/inputnumber */
-
-.p-inputnumber {
-  width: 100%;
-}
-
-.p-inputnumber-input {
-  width: 100%;
-}
-
-.p-inputtext {
-  font-family: "Anuphan", sans-serif;
-  padding: 0.5rem;
-}
-.p-calendar-w-btn {
-  outline: none;
-}
-.p-datepicker {
-  padding: 0.5rem;
-  padding-left: 1rem;
-  padding-right: 1rem;
-}
-
 .gradient-gold {
   background: linear-gradient(135deg, #ffd700 0%, #ffa500 100%);
 }
@@ -159,112 +136,3 @@ input[type="number"] {
   background: linear-gradient(135deg, #cd7f32 0%, #b8860b 100%);
 }
 
-/* Prime overlay panels (dropdown / multiselect / datepicker) — follow the theme.
-   Add panelClassName="oxy-overlay-panel" to every Prime overlay component. */
-.oxy-overlay-panel.p-dropdown-panel,
-.oxy-overlay-panel.p-multiselect-panel,
-.oxy-overlay-panel.p-datepicker {
-  background: rgb(var(--panel)) !important;
-  color: rgb(var(--fg)) !important;
-  border: 1px solid var(--line) !important;
-}
-
-.oxy-overlay-panel .p-dropdown-header,
-.oxy-overlay-panel .p-multiselect-header {
-  background: rgb(var(--panel)) !important;
-  border-color: var(--line) !important;
-  color: rgb(var(--fg)) !important;
-}
-
-.oxy-overlay-panel .p-dropdown-filter,
-.oxy-overlay-panel .p-multiselect-filter,
-.oxy-overlay-panel .p-inputtext {
-  background: rgb(var(--surface)) !important;
-  color: rgb(var(--fg)) !important;
-  border: 1px solid var(--line) !important;
-}
-
-.oxy-overlay-panel .p-dropdown-filter::placeholder,
-.oxy-overlay-panel .p-multiselect-filter::placeholder {
-  color: rgb(var(--fg-subtle)) !important;
-}
-
-.oxy-overlay-panel .p-dropdown-items .p-dropdown-item,
-.oxy-overlay-panel .p-multiselect-items .p-multiselect-item {
-  color: rgb(var(--fg)) !important;
-  background: transparent !important;
-}
-
-.oxy-overlay-panel .p-dropdown-item:not(.p-highlight):not(.p-disabled):hover,
-.oxy-overlay-panel .p-dropdown-item.p-focus,
-.oxy-overlay-panel .p-multiselect-item:not(.p-highlight):not(.p-disabled):hover,
-.oxy-overlay-panel .p-multiselect-item.p-focus {
-  background: var(--hover) !important;
-  color: rgb(var(--fg)) !important;
-}
-
-.oxy-overlay-panel .p-dropdown-item.p-highlight,
-.oxy-overlay-panel .p-multiselect-item.p-highlight {
-  background: #00abe4 !important;
-  color: #ffffff !important;
-}
-
-.oxy-overlay-panel .p-dropdown-empty-message,
-.oxy-overlay-panel .p-multiselect-empty-message {
-  color: rgb(var(--fg-muted)) !important;
-}
-
-.oxy-overlay-panel .p-datepicker-header,
-.oxy-overlay-panel .p-datepicker-calendar td > span {
-  background: transparent !important;
-  color: rgb(var(--fg)) !important;
-}
-
-.oxy-overlay-panel .p-datepicker-calendar td > span.p-highlight {
-  background: #00abe4 !important;
-  color: #ffffff !important;
-}
-
-/* Prime input bodies without their own bg-* class — follow the theme.
-   `html` prefix: the Prime theme CSS loads after this file. */
-html .p-dropdown:not([class*="bg-"]),
-html .p-multiselect:not([class*="bg-"]),
-html .p-inputtext:not([class*="bg-"]) {
-  background: rgb(var(--panel-raised));
-  color: rgb(var(--fg));
-  border-color: var(--line-strong);
-}
-html .p-dropdown .p-dropdown-label,
-html .p-multiselect .p-multiselect-label {
-  background: transparent;
-  color: inherit;
-}
-html .p-dropdown .p-placeholder,
-html .p-multiselect .p-placeholder {
-  color: rgb(var(--fg-subtle));
-}
-html .p-dropdown-trigger,
-html .p-multiselect-trigger {
-  color: rgb(var(--fg-muted));
-}
-
-/* SweetAlert2 — follow the theme */
-.swal2-popup {
-  background: rgb(var(--panel)) !important;
-  color: rgb(var(--fg)) !important;
-  border: 1px solid var(--line);
-}
-.swal2-title,
-.swal2-html-container {
-  color: rgb(var(--fg)) !important;
-}
-.swal2-input,
-.swal2-textarea,
-.swal2-select {
-  background: rgb(var(--panel-raised)) !important;
-  color: rgb(var(--fg)) !important;
-  border-color: var(--line-strong) !important;
-}
-.swal2-container.swal2-backdrop-show {
-  background: var(--scrim) !important;
-}

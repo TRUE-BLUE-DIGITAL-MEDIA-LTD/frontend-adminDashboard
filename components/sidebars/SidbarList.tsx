@@ -23,7 +23,7 @@ function SidbarList({ isSelect, list, badge }: Props) {
     >
       <Link
         style={{ pointerEvents: list?.childs ? "none" : "auto" }}
-        className={`relative z-20 flex w-full items-center justify-start gap-2 rounded-r-md border-l-2 px-2.5 py-1.5 text-xs transition ${
+        className={`relative z-20 flex w-full items-center justify-start gap-2 rounded-r-md border-l-2 px-2.5 py-1.5 text-xs transition max-lg:min-h-10 ${
           isSelect
             ? "border-main-color bg-main-color/10 text-main-color"
             : "border-transparent text-fg-muted hover:border-line-strong hover:bg-hover hover:text-main-color"
@@ -37,7 +37,7 @@ function SidbarList({ isSelect, list, badge }: Props) {
             <span
               data-sidebar-badge
               aria-label={`${badge} pending leave ${badge === 1 ? "request" : "requests"}`}
-              className="ml-auto rounded-full bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-amber-500"
+              className="ml-auto rounded-full bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-amber-800 dark:text-amber-500"
             >
               {badge}
             </span>
@@ -52,7 +52,7 @@ function SidbarList({ isSelect, list, badge }: Props) {
       </Link>
       {list.childs && (
         <ul
-          className={`ml-3 flex max-h-56 flex-col gap-0.5 overflow-auto border-l-2 border-main-color/60 bg-surface transition duration-100 lg:max-h-48 ${trigger ? " visible translate-y-0 " : " invisible -translate-y-14"}`}
+          className={`ml-3 flex max-h-72 flex-col gap-0.5 overflow-auto border-l-2 border-main-color/60 bg-surface transition duration-100 lg:max-h-48 ${trigger ? " visible translate-y-0 " : " invisible -translate-y-14"}`}
         >
           {list.childs
             .filter((menu) => {
@@ -153,7 +153,7 @@ function SidbarList({ isSelect, list, badge }: Props) {
                   className="text-xs text-fg-muted transition duration-150 hover:text-main-color active:scale-105"
                 >
                   <Link
-                    className="flex w-full items-center justify-start gap-2 rounded-r-md border-l-2 border-transparent px-2.5 py-1.5 text-xs text-fg-muted transition hover:border-main-color/50 hover:bg-main-color/5 hover:text-main-color"
+                    className="flex w-full items-center justify-start gap-2 rounded-r-md border-l-2 border-transparent px-2.5 py-1.5 max-lg:min-h-10 text-xs text-fg-muted transition hover:border-main-color/50 hover:bg-main-color/5 hover:text-main-color"
                     href={
                       child.title === "Website Builder"
                         ? child.url

@@ -1,5 +1,5 @@
 import { useMemo, useState, type FormEvent, type ReactNode } from "react";
-import Swal from "sweetalert2";
+import Swal from "../../ui/swal";
 import PopupLayout from "../../../layouts/PopupLayout";
 import type { RotaJobRole, RotaLocation, RotaLevel, StaffListItem } from "../../../models";
 import { useCreateRotaStaff, useUpdateRotaStaff } from "../../../react-query/rota";
@@ -88,7 +88,7 @@ function CheckList({
       {items.map((it) => (
         <label
           key={it.id}
-          className={`inline-flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-1.5 text-sm ${
+          className={`inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border px-3 py-1.5 text-sm ${
             selected.includes(it.id)
               ? "border-main-color bg-main-color/10 text-fg"
               : "border-line text-fg-muted"
@@ -331,7 +331,7 @@ export default function StaffForm({ mode, item, isAdmin, locations, jobRoles, on
                   <div className="flex items-center gap-2">
                     <input
                       aria-label={`Override year ${i + 1}`}
-                      className={`${fieldClass} w-28`}
+                      className={`${fieldClass} w-28 max-sm:!w-24`}
                       placeholder="Year"
                       value={row.year}
                       disabled={!adminFields}
@@ -345,7 +345,7 @@ export default function StaffForm({ mode, item, isAdmin, locations, jobRoles, on
                     />
                     <input
                       aria-label={`Override days ${i + 1}`}
-                      className={`${fieldClass} w-28`}
+                      className={`${fieldClass} w-28 max-sm:!w-24`}
                       placeholder="Days"
                       inputMode="decimal"
                       value={row.days}

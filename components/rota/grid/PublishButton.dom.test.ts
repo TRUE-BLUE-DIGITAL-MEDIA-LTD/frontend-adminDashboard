@@ -18,7 +18,7 @@ vi.mock("../../../react-query/rota", () => ({
 vi.mock("@tanstack/react-query", () => ({
   useQueryClient: () => ({ getQueryData: () => mocks.cache.current }),
 }));
-vi.mock("sweetalert2", () => ({ default: { fire: mocks.fire } }));
+vi.mock("../../ui/swal", () => ({ default: { fire: mocks.fire } }));
 
 import PublishButton from "./PublishButton";
 

@@ -12,7 +12,7 @@ import Image from "next/image";
 import { countries } from "../../data/country";
 import { services } from "../../data/services";
 import { ErrorMessages } from "../../models";
-import Swal from "sweetalert2";
+import Swal from "../ui/swal";
 
 function ShowActiveNumber() {
   const activeNumber = useQuery({
@@ -30,6 +30,7 @@ function ShowActiveNumber() {
       "</strong> <div>to confirm deleting</div>";
     const { value } = await Swal.fire({
       title: "Delete Number",
+      icon: "warning",
       input: "text",
       footer: "Please type this <strong>delete</strong> to confirm deleting",
       html: content,
@@ -82,7 +83,7 @@ function ShowActiveNumber() {
     <section className="flex  flex-col items-start  justify-start gap-5 ">
       <h1 className="text-lg font-semibold">My numbers</h1>
       {activeNumber.data?.response === "ERROR_NO_OPERATIONS" && (
-        <div className="flex  w-96 flex-col items-center justify-center gap-5 rounded-md bg-panel p-5 ring-1 ring-line-strong drop-shadow-xl">
+        <div className="flex w-full max-w-96 flex-col items-center justify-center gap-5 rounded-md bg-panel p-5 text-center ring-1 ring-line-strong drop-shadow-xl">
           <RiErrorWarningLine className="text-5xl" />
           <h3 className="text-xl">No operations.</h3>
           <span className="text-sm">
@@ -90,7 +91,7 @@ function ShowActiveNumber() {
           </span>
         </div>
       )}
-      <ul className=" grid w-full grid-cols-3 gap-5">
+      <ul className="grid w-full grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
         {activeNumber.data?.data.map((number, index) => {
           const currentTime = Date.now() + number.time * 1000;
 
@@ -99,7 +100,7 @@ function ShowActiveNumber() {
               className=" w-full rounded-md bg-panel p-3 ring-1 ring-line-strong drop-shadow-xl"
               key={index}
             >
-              <div className="flex justify-between border-b border-line-strong pb-2">
+              <div className="flex flex-wrap justify-between gap-2 border-b border-line-strong pb-2">
                 <div className="flex items-center justify-start gap-2">
                   <div className="relative h-5 w-7 overflow-hidden ">
                     <Image
@@ -136,7 +137,7 @@ function ShowActiveNumber() {
                   </h3>
                   <button
                     onClick={() => handleDeleteNumber(number.tzid)}
-                    className=" flex items-center justify-center rounded-sm bg-red-300 p-1 px-3 text-red-700 dark:text-red-400"
+                    className="flex h-10 w-10 items-center justify-center rounded-sm bg-red-300 p-1 px-3 text-red-700 dark:bg-red-500/20 dark:text-red-400"
                   >
                     <GiCancel />
                   </button>
@@ -168,7 +169,7 @@ function ShowActiveNumber() {
                     {number.msg.map((msg, index) => {
                       return (
                         <li
-                          className="flex w-full flex-col gap-1 py-2 "
+                          className="flex w-full flex-col gap-1 break-words py-2"
                           key={index}
                         >
                           <span>Message: {msg.msg}</span>

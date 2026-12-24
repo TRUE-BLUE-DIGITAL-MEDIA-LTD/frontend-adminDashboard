@@ -5,23 +5,10 @@ import {
   EditAccountService,
   ResponseGetAllAccountByPageService,
 } from "../../../services/admin/account";
-import Swal from "sweetalert2";
-import { MenuItem, TextField } from "@mui/material";
+import Swal from "../../ui/swal";
+import { MenuItem, TextField } from "../../ui/textField";
 import { editAccountListsRole } from "../../../data/accoutListsRoles";
-
-const darkFieldSx = {
-  "& .MuiInputLabel-root": { color: "rgb(var(--fg-muted))" },
-  "& .MuiInputLabel-root.Mui-focused": { color: "#00ABE4" },
-  "& .MuiOutlinedInput-root": {
-    color: "rgb(var(--fg))",
-    backgroundColor: "rgb(var(--surface) / 0.4)",
-    "& fieldset": { borderColor: "var(--line)" },
-    "&:hover fieldset": { borderColor: "var(--line-strong)" },
-    "&.Mui-focused fieldset": { borderColor: "#00ABE4" },
-  },
-  "& .MuiFormHelperText-root": { color: "rgb(var(--fg-muted))" },
-  "& .MuiSvgIcon-root": { color: "rgb(var(--fg-muted))" },
-};
+import { ModalOverlay } from "../../ui/modalOverlay";
 
 interface EditAccount {
   setTriggerEditAccount: React.Dispatch<React.SetStateAction<boolean>>;
@@ -91,30 +78,32 @@ function EditAccount({
       Swal.fire("error!", err.message?.toString(), "error");
     }
   };
+  const close = () => {
+    document.body.style.overflow = "auto";
+    setTriggerEditAccount(() => false);
+  };
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <ModalOverlay onClose={close} className="z-50 flex items-center justify-center p-4">
       <form
-        className="relative z-10 flex max-h-[90vh] w-full max-w-md flex-col overflow-hidden rounded-2xl border border-line bg-panel text-fg shadow-2xl"
+        className="relative z-10 flex max-h-[90dvh] w-full max-w-md flex-col overflow-hidden rounded-2xl border border-line bg-panel text-fg shadow-2xl"
         onSubmit={handleSubmit}
       >
-        <header className="flex shrink-0 items-center justify-between border-b border-line px-6 py-4">
+        <header className="flex shrink-0 items-center justify-between border-b border-line px-4 sm:px-6 py-4">
           <div>
             <h2 className="text-lg font-semibold text-fg">Edit account</h2>
             <p className="text-xs text-fg-subtle">Update profile and role</p>
           </div>
           <button
             type="button"
-            onClick={() => {
-              document.body.style.overflow = "auto";
-              setTriggerEditAccount(() => false);
-            }}
-            className="rounded-lg px-2 py-1 text-fg-muted hover:bg-hover hover:text-fg"
+            onClick={close}
+            className="inline-flex min-h-10 min-w-10 shrink-0 items-center justify-center rounded-lg px-2 py-1 text-fg-muted hover:bg-hover hover:text-fg"
             aria-label="Close"
           >
             ✕
           </button>
         </header>
-        <div className="flex flex-col gap-4 overflow-y-auto px-6 py-5">
+        <div className="flex flex-col gap-4 overflow-y-auto px-4 sm:px-6 py-5">
           <TextField
             name="email"
             type="email"
@@ -125,7 +114,7 @@ function EditAccount({
             onChange={handleChange}
             error={Boolean(errors.email)}
             helperText={errors.email}
-            sx={darkFieldSx}
+            className="[&>div]:bg-surface/40"
           />
           <TextField
             type="text"
@@ -137,7 +126,7 @@ function EditAccount({
             onChange={handleChange}
             error={Boolean(errors.name)}
             helperText={errors.name}
-            sx={darkFieldSx}
+            className="[&>div]:bg-surface/40"
           />
           <TextField
             select
@@ -153,18 +142,7 @@ function EditAccount({
                 ? "Staff only see Rota and their account settings. Also add this person in Rota → Staff, or they won't have access."
                 : undefined)
             }
-            sx={darkFieldSx}
-            SelectProps={{
-              MenuProps: {
-                PaperProps: {
-                  sx: {
-                    bgcolor: "rgb(var(--panel))",
-                    color: "rgb(var(--fg))",
-                    border: "1px solid var(--line)",
-                  },
-                },
-              },
-            }}
+            className="[&>div]:bg-surface/40"
           >
             {editAccountListsRole.map((option) => (
               <MenuItem key={option.value} value={option.value}>
@@ -173,33 +151,27 @@ function EditAccount({
             ))}
           </TextField>
         </div>
-        <div className="flex shrink-0 items-center justify-end gap-3 border-t border-line px-6 py-4">
+        <div className="flex shrink-0 items-center justify-end gap-3 border-t border-line px-4 sm:px-6 py-4">
           <button
             type="button"
-            onClick={() => {
-              document.body.style.overflow = "auto";
-              setTriggerEditAccount(() => false);
-            }}
-            className="rounded-full px-4 py-2 text-sm font-medium text-fg-muted transition hover:bg-hover hover:text-fg"
+            onClick={close}
+            className="min-h-10 rounded-full px-4 py-2 text-sm font-medium text-fg-muted transition hover:bg-hover hover:text-fg"
           >
             Cancel
           </button>
           <button
             type="submit"
-            className="rounded-full bg-fg px-5 py-2 text-sm font-semibold text-surface transition hover:bg-main-color hover:text-white"
+            className="min-h-10 rounded-full bg-fg px-5 py-2 text-sm font-semibold text-surface transition hover:bg-main-color hover:text-white"
           >
             Save
           </button>
         </div>
       </form>
       <footer
-        onClick={() => {
-          document.body.style.overflow = "auto";
-          setTriggerEditAccount(() => false);
-        }}
+        onClick={close}
         className="fixed inset-0 -z-10 bg-scrim"
       ></footer>
-    </div>
+    </ModalOverlay>
   );
 }
 

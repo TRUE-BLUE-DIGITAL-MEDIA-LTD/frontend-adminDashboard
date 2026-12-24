@@ -1,5 +1,5 @@
 import moment from "moment";
-import { Nullable } from "primereact/ts-helpers";
+import { Nullable } from "../ui/types";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { IoMdClose } from "react-icons/io";
@@ -84,7 +84,7 @@ function AiAnalysisPanel({
     <div className="w-full rounded-2xl border border-line border-l-violet-500/40 bg-panel p-4 md:p-5">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <h2 className="flex flex-wrap items-center gap-2 text-lg font-semibold text-fg">
-          <BsStars className="text-violet-400" />
+          <BsStars className="text-violet-800 dark:text-violet-400" />
           AI Analysis
           <span className="text-sm font-normal text-fg-subtle">
             {analyzedRange.start} → {analyzedRange.end}
@@ -97,7 +97,7 @@ function AiAnalysisPanel({
                 key={lang}
                 onClick={() => handleLanguageChange(lang)}
                 disabled={showLoading}
-                className={`px-3 py-1.5 font-semibold uppercase transition ${
+                className={`min-h-10 min-w-10 px-3 py-1.5 font-semibold uppercase transition ${
                   language === lang
                     ? "bg-panel-raised text-fg"
                     : "text-fg-muted hover:text-fg"
@@ -110,13 +110,13 @@ function AiAnalysisPanel({
           <button
             onClick={handleReanalyze}
             disabled={showLoading}
-            className="rounded-full border border-line-strong px-3 py-1.5 text-sm font-medium text-fg transition hover:bg-hover disabled:opacity-50"
+            className="min-h-10 rounded-full border border-line-strong px-3 py-1.5 text-sm font-medium text-fg transition hover:bg-hover disabled:opacity-50"
           >
             Re-analyze
           </button>
           <button
             onClick={onClose}
-            className="rounded-lg p-1.5 text-fg-muted transition hover:bg-hover hover:text-fg"
+            className="flex h-10 w-10 items-center justify-center rounded-lg text-fg-muted transition hover:bg-hover hover:text-fg"
           >
             <IoMdClose size={20} />
           </button>
@@ -133,7 +133,7 @@ function AiAnalysisPanel({
       )}
 
       {!showLoading && analysis.isError && (
-        <h3 className="mt-4 font-semibold text-rose-400">
+        <h3 className="mt-4 font-semibold text-rose-800 dark:text-rose-400">
           {analysis.error?.message ?? "Analysis failed. Please try again."}
         </h3>
       )}
@@ -143,7 +143,7 @@ function AiAnalysisPanel({
       )}
 
       {!showLoading && data && !data.noData && (
-        <div className="mt-4 flex flex-col gap-4">
+        <div className="mt-4 flex flex-col gap-4 [overflow-wrap:anywhere]">
           {data.headline && (
             <p className="text-base font-semibold text-fg">{data.headline}</p>
           )}

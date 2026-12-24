@@ -27,7 +27,7 @@ export default function ThemeToggle({ compact = false }: { compact?: boolean }) 
             aria-label={label}
             aria-pressed={active}
             onClick={() => setPref(value)}
-            className={`flex flex-1 items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium transition ${
+            className={`flex min-h-10 min-w-10 flex-1 items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium transition ${
               active ? "bg-main-color text-white" : "text-fg-muted hover:bg-hover hover:text-fg"
             }`}
           >

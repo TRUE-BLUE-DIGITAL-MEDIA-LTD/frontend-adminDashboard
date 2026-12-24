@@ -24,7 +24,7 @@ vi.mock("../../../utils/rota/geolocation", async (importOriginal) => {
 vi.mock("../../../layouts/PopupLayout", () => ({
   default: ({ children }: { children: React.ReactNode }) => React.createElement("div", null, children),
 }));
-vi.mock("sweetalert2", () => ({ default: { fire: vi.fn() } }));
+vi.mock("../../ui/swal", () => ({ default: { fire: vi.fn() } }));
 
 import LocationList from "./LocationList";
 

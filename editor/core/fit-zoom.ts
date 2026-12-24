@@ -6,7 +6,8 @@
  * canvas (OxyEditor renders them absolute + z-index), so the frame owns the
  * full editor width; only when the *viewport itself* is narrower than the
  * device frame (e.g. a 1024px screen in 1200px desktop mode) is the frame
- * scaled down via `Canvas.setZoom` instead of clipping.
+ * scaled down via `Canvas.setZoom` instead of clipping, and shifted back to
+ * the centre via `Canvas.setCoords`.
  */
 import type { Editor } from "grapesjs";
 
@@ -24,6 +25,22 @@ export function computeFitZoom(
   if (!Number.isFinite(deviceWidth) || deviceWidth <= 0) return 100;
   const zoom = ((containerWidth - gutter) / deviceWidth) * 100;
   return Math.min(100, Math.max(MIN_ZOOM, zoom));
+}
+
+/**
+ * Horizontal canvas offset (screen px) that centres the scaled frame.
+ *
+ * GrapesJS centres the frame with `margin: auto`, which stops working once the
+ * frame is wider than the canvas: the browser pins it to the left edge. The
+ * canvas then scales around its own centre, leaving the frame too far right.
+ */
+export function computeCenterOffset(
+  containerWidth: number,
+  deviceWidth: number,
+  zoom: number,
+): number {
+  if (!(deviceWidth > containerWidth)) return 0;
+  return ((containerWidth - deviceWidth) / 2) * (zoom / 100);
 }
 
 /** GrapesJS device widths are CSS strings ("1200px") or "" for fluid. */
@@ -44,13 +61,16 @@ export function attachFitZoom(grapes: Editor, container: HTMLElement): () => voi
     if (deviceWidth === null) {
       // Fluid device (defensive — all shipped devices now have widths).
       grapes.Canvas.setZoom(100);
+      grapes.Canvas.setCoords(0);
       return;
     }
     // Gutter 0: panels float above the canvas, so the frame may use the
     // whole container — zoom engages only when the container itself is
     // narrower than the device frame.
-    grapes.Canvas.setZoom(
-      computeFitZoom(container.clientWidth, deviceWidth, 0),
+    const zoom = computeFitZoom(container.clientWidth, deviceWidth, 0);
+    grapes.Canvas.setZoom(zoom);
+    grapes.Canvas.setCoords(
+      computeCenterOffset(container.clientWidth, deviceWidth, zoom),
     );
   };
 

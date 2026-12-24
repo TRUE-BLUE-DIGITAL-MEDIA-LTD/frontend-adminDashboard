@@ -67,7 +67,7 @@ export async function performShiftDrop(deps: DropDeps, ctx: DropContext, drop: S
   if (queryClient.getQueryData<RotaShift[]>(key)) {
     await queryClient.cancelQueries({ queryKey: key });
     optimistic = !!queryClient.getQueryData<RotaShift[]>(key);
-    queryClient.setQueryData<RotaShift[]>(key, (old) => (old ? applyMove(old, shift.id, patch) : old));
+    queryClient.setQueryData<RotaShift[]>(key, (old: RotaShift[] | undefined) => (old ? applyMove(old, shift.id, patch) : old));
   }
   try {
     const res = await update({ id: shift.id, body: patch });
@@ -75,7 +75,7 @@ export async function performShiftDrop(deps: DropDeps, ctx: DropContext, drop: S
   } catch (err) {
     if (optimistic) {
       const original = { id: shift.id, staffId: shift.staffId, startAt: shift.startAt, endAt: shift.endAt };
-      queryClient.setQueryData<RotaShift[]>(key, (old) => (old ? revertMove(old, original) : old));
+      queryClient.setQueryData<RotaShift[]>(key, (old: RotaShift[] | undefined) => (old ? revertMove(old, original) : old));
     }
     toastError(rotaErrorMessage(err));
   } finally {

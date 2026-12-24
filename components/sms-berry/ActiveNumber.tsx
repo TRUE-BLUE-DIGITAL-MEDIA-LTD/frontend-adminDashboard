@@ -36,7 +36,7 @@ function ActiveNumber({ smsBerry }: Props) {
               {country?.countryCode} {smsBerry.phoneNumber}
             </h3>
           </div>
-          <div className="flex w-full items-center justify-end gap-2">
+          <div className="flex w-full flex-wrap items-center justify-end gap-2">
             <h3 className="flex h-8 w-16 items-center justify-center rounded-sm bg-green-500/20 p-1 px-3 text-sm font-normal">
               <Countdown
                 date={new Date(smsBerry.expireAt)}
@@ -68,7 +68,7 @@ function ActiveNumber({ smsBerry }: Props) {
             <ul className="flex max-h-40 flex-col overflow-auto">
               {smsBerry.messages.map((sms) => {
                 return (
-                  <li key={sms.id} className="flex w-full flex-col gap-1 py-2 ">
+                  <li key={sms.id} className="flex w-full flex-col gap-1 break-words py-2">
                     <span>Message: {sms.text}</span>
                   </li>
                 );
@@ -82,10 +82,10 @@ function ActiveNumber({ smsBerry }: Props) {
           )}
         </div>
       )}
-      <div className="flex h-5 w-full justify-end ">
+      <div className="flex w-full justify-end">
         <button
           onClick={() => setTriggerHide((prev) => !prev)}
-          className="flex items-center justify-center gap-2 rounded-lg border p-1 px-2 hover:bg-hover hover:text-fg"
+          className="flex min-h-10 items-center justify-center gap-2 rounded-lg border p-1 px-3 hover:bg-hover hover:text-fg"
         >
           {triggerHide === false ? (
             <>

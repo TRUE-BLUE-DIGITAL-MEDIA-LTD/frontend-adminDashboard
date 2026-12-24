@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import Swal from "sweetalert2";
+import Swal from "../../ui/swal";
 import PopupLayout from "../../../layouts/PopupLayout";
 import type {
   AddAttendanceBody,

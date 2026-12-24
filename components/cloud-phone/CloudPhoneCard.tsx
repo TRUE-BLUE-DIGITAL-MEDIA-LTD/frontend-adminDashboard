@@ -38,11 +38,11 @@ const CloudPhoneCard: React.FC<CloudPhoneCardProps> = ({
   const proxy = details?.proxy;
   const countryInfo = countries.find((a) => a.country === data.countryName);
   return (
-    <div className="flex h-full flex-col justify-between rounded-lg border border-line bg-panel p-6 shadow-md dark:border-line-strong">
+    <div className="flex h-full flex-col justify-between rounded-lg border border-line bg-panel p-4 shadow-md sm:p-6 dark:border-line-strong">
       <div>
-        <div className="mb-4 flex items-start justify-between">
+        <div className="mb-4 flex items-start justify-between gap-2">
           <h3
-            className="truncate text-lg font-bold text-fg"
+            className="min-w-0 truncate text-lg font-bold text-fg"
             title={data.serialName}
           >
             {data.serialName}
@@ -71,7 +71,7 @@ const CloudPhoneCard: React.FC<CloudPhoneCardProps> = ({
               <span className="block font-medium text-fg-muted dark:text-fg-subtle">
                 Device Info
               </span>
-              <div className="ml-2 text-xs">
+              <div className="ml-2 break-all text-xs">
                 <p>
                   {equipment?.deviceBrand} {equipment?.deviceModel}
                 </p>
@@ -134,7 +134,7 @@ const CloudPhoneCard: React.FC<CloudPhoneCardProps> = ({
           <button
             onClick={() => onStop(data.id)}
             disabled={isStopping}
-            className={`rounded-full p-2 text-red-500 transition-colors hover:bg-red-500/10 dark:text-red-400 dark:hover:bg-red-900/30 ${isStopping ? "cursor-not-allowed opacity-50" : ""}`}
+            className={`flex h-10 w-10 items-center justify-center rounded-full text-red-500 transition-colors hover:bg-red-500/10 dark:text-red-400 dark:hover:bg-red-900/30 ${isStopping ? "cursor-not-allowed opacity-50" : ""}`}
             title="Stop"
           >
             <FaStop className={isStopping ? "animate-pulse" : ""} />
@@ -143,7 +143,7 @@ const CloudPhoneCard: React.FC<CloudPhoneCardProps> = ({
           <button
             onClick={() => onStart(data.id)}
             disabled={isStarting}
-            className={`rounded-full p-2 text-green-600 transition-colors hover:bg-green-500/10 dark:text-green-400 dark:hover:bg-green-900/30 ${isStarting ? "cursor-not-allowed opacity-50" : ""}`}
+            className={`flex h-10 w-10 items-center justify-center rounded-full text-green-600 transition-colors hover:bg-green-500/10 dark:text-green-400 dark:hover:bg-green-900/30 ${isStarting ? "cursor-not-allowed opacity-50" : ""}`}
             title="Start"
           >
             <FaPlay className={isStarting ? "animate-pulse" : ""} />
@@ -151,14 +151,14 @@ const CloudPhoneCard: React.FC<CloudPhoneCardProps> = ({
         )}
         <button
           onClick={() => onGps(data)}
-          className="rounded-full p-2 text-blue-500 transition-colors hover:bg-blue-500/10 dark:text-blue-400 dark:hover:bg-blue-900/30"
+          className="flex h-10 w-10 items-center justify-center rounded-full text-blue-500 transition-colors hover:bg-blue-500/10 dark:text-blue-400 dark:hover:bg-blue-900/30"
           title="GPS"
         >
           <FaMapMarkerAlt />
         </button>
         <button
           onClick={() => onUpdate(data)}
-          className="rounded-full p-2 text-yellow-500 transition-colors hover:bg-yellow-500/10 dark:text-yellow-400 dark:hover:bg-yellow-900/30"
+          className="flex h-10 w-10 items-center justify-center rounded-full text-yellow-500 transition-colors hover:bg-yellow-500/10 dark:text-yellow-400 dark:hover:bg-yellow-900/30"
           title="Edit"
         >
           <FaEdit />
@@ -166,7 +166,7 @@ const CloudPhoneCard: React.FC<CloudPhoneCardProps> = ({
         <button
           onClick={() => onDelete(data.id)}
           disabled={isDeleting}
-          className={`rounded-full p-2 text-fg-muted transition-colors hover:bg-hover dark:text-fg-subtle ${isDeleting ? "cursor-not-allowed opacity-50" : ""}`}
+          className={`flex h-10 w-10 items-center justify-center rounded-full text-fg-muted transition-colors hover:bg-hover dark:text-fg-subtle ${isDeleting ? "cursor-not-allowed opacity-50" : ""}`}
           title="Delete"
         >
           <FaTrash />

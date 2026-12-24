@@ -1,13 +1,13 @@
 import React, { useEffect, useState } from "react";
 import { useGetSummaryTransacntionOxypoint } from "../../react-query";
 import { Partner, User } from "../../models";
-import { Nullable } from "primereact/ts-helpers";
+import { Nullable } from "../ui/types";
 import { useQuery } from "@tanstack/react-query";
 import { GetAllAccountByPageService } from "../../services/admin/account";
 import Image from "next/image";
-import { MultiSelect } from "primereact/multiselect";
-import { Calendar } from "primereact/calendar";
-import { Button } from "primereact/button";
+import { MultiSelect } from "../ui/multiSelect";
+import { Calendar } from "../ui/calendar";
+import { Button } from "../ui/button";
 import * as XLSX from "xlsx-js-style";
 
 type Props = {
@@ -303,7 +303,7 @@ function SummaryTransaction({ user }: Props) {
   const grandAvgRate =
     grandTotalMessages === 0 ? 0 : grandTotalUsage / grandTotalMessages;
   return (
-    <div className="mt-10 rounded-xl bg-panel p-6 shadow-md ">
+    <div className="mt-10 rounded-xl bg-panel p-4 shadow-md sm:p-6">
       <div className="mb-4 flex items-center justify-between">
         <h2 className="text-xl font-semibold text-fg">
           Summary Transactions
@@ -311,7 +311,7 @@ function SummaryTransaction({ user }: Props) {
       </div>
       <header className="flex flex-wrap gap-3">
         {user.role === "admin" && (
-          <div className={`flex flex-col`}>
+          <div className={`flex w-full flex-col sm:w-auto`}>
             <label className="text-xs ">Select User</label>
             <MultiSelect
         panelClassName="oxy-overlay-panel"
@@ -347,11 +347,11 @@ function SummaryTransaction({ user }: Props) {
                   </div>
                 </section>
               )}
-              className={`h-10 w-60 rounded  border border-line-strong text-fg `}
+              className={`h-10 w-full rounded border border-line-strong text-fg sm:w-60`}
             />
           </div>
         )}
-        <div className="flex flex-col">
+        <div className="flex w-full flex-col sm:w-auto">
           <label htmlFor="time-period" className=" text-xs ">
             Time Period
           </label>
@@ -363,7 +363,7 @@ function SummaryTransaction({ user }: Props) {
               setTimePeriod(newTimePeriod);
               hanldeDateChanging(newTimePeriod);
             }}
-            className="h-10 w-32 rounded  border border-line-strong text-fg "
+            className="h-10 w-full rounded border border-line-strong text-fg sm:w-32"
           >
             {timePeriods.map((time) => (
               <option key={time} value={time}>
@@ -372,11 +372,11 @@ function SummaryTransaction({ user }: Props) {
             ))}
           </select>
         </div>
-        <label className="flex flex-col">
+        <label className="flex w-full flex-col sm:w-auto">
           <span className="text-xs">Pick Time Start</span>
           <Calendar
         panelClassName="oxy-overlay-panel"
-            className="h-10 w-48 rounded  border border-line-strong text-fg "
+            className="h-10 w-full rounded border border-line-strong text-fg sm:w-48"
             value={dateStart?.delay}
             showTime
             hourFormat="24"
@@ -393,11 +393,11 @@ function SummaryTransaction({ user }: Props) {
             disabled={timePeriod !== "Custom Range"}
           />
         </label>
-        <label className="flex flex-col">
+        <label className="flex w-full flex-col sm:w-auto">
           <span className="text-xs">Pick Time End</span>
           <Calendar
         panelClassName="oxy-overlay-panel"
-            className="h-10 w-48 rounded  border border-line-strong text-fg "
+            className="h-10 w-full rounded border border-line-strong text-fg sm:w-48"
             value={dateEnd?.delay}
             showTime
             hourFormat="24"
@@ -414,7 +414,7 @@ function SummaryTransaction({ user }: Props) {
             disabled={timePeriod !== "Custom Range"}
           />
         </label>
-        <div className="flex flex-col justify-end">
+        <div className="flex w-full flex-col justify-end sm:w-auto">
           <Button
             label="Download Excel"
             className="h-10 border-green-600 bg-green-600 px-2 text-white hover:bg-green-700"
@@ -428,7 +428,7 @@ function SummaryTransaction({ user }: Props) {
           {/* --- Table Header --- */}
           <thead className="sticky  top-0 z-10 border-b border-line bg-panel-raised text-xs uppercase text-fg-muted">
             <tr className="">
-              <th scope="col" className="px-6 py-3">
+              <th scope="col" className="px-3 py-3 sm:px-6">
                 Partner Name
               </th>
               <th scope="col" className="px-6 py-3">
@@ -477,14 +477,14 @@ function SummaryTransaction({ user }: Props) {
                       className="group border-b border-line align-top hover:bg-hover"
                     >
                       {/* 1. User Info */}
-                      <td className="sticky left-0 bg-panel px-6 py-4 group-hover:bg-panel-raised">
-                        <div className="flex w-40 items-center gap-3">
+                      <td className="sticky left-0 bg-panel px-3 py-4 group-hover:bg-panel-raised sm:px-6">
+                        <div className="flex w-28 items-center gap-3 sm:w-40">
                           <img
                             src={user.image || "/default-avatar.png"}
                             alt={user.name || "avatar"}
-                            className="h-10 w-10 rounded-full object-cover"
+                            className="hidden h-10 w-10 shrink-0 rounded-full object-cover sm:block"
                           />
-                          <div>
+                          <div className="min-w-0 [overflow-wrap:anywhere]">
                             <div className="font-semibold text-fg">
                               {user.name}
                             </div>

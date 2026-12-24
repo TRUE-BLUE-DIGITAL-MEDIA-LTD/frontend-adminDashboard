@@ -8,7 +8,7 @@ export const services = [
     title: "VKontakte",
     slug: "vkcom",
     code: "opt69",
-    icon: "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f3/VK_Compact_Logo_%282021-present%29.svg/640px-VK_Compact_Logo_%282021-present%29.svg.png",
+    icon: "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f3/VK_Compact_Logo_%282021-present%29.svg/500px-VK_Compact_Logo_%282021-present%29.svg.png",
   },
   {
     title: "Facebook",
@@ -20,7 +20,7 @@ export const services = [
   {
     title: "Mailru",
     slug: "mailru",
-    icon: "https://upload.wikimedia.org/wikipedia/commons/thumb/0/01/Mail.Ru_Logo_2018.svg/1200px-Mail.Ru_Logo_2018.svg.png",
+    icon: "https://upload.wikimedia.org/wikipedia/commons/thumb/0/01/Mail.Ru_Logo_2018.svg/500px-Mail.Ru_Logo_2018.svg.png",
   },
   {
     title: "Odklru",
@@ -30,7 +30,7 @@ export const services = [
   {
     title: "Google (Youtube)",
     slug: "google",
-    icon: "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2f/Google_2015_logo.svg/800px-Google_2015_logo.svg.png",
+    icon: "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2f/Google_2015_logo.svg/500px-Google_2015_logo.svg.png",
     code: "opt1",
     sms_bower: "go",
   },
@@ -43,38 +43,38 @@ export const services = [
   {
     title: "WhatsApp",
     slug: "whatsapp",
-    icon: "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6b/WhatsApp.svg/1200px-WhatsApp.svg.png",
+    icon: "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6b/WhatsApp.svg/500px-WhatsApp.svg.png",
     code: "opt20",
   },
   {
     title: "Telegram",
     slug: "telegram",
     code: "opt29",
-    icon: "https://upload.wikimedia.org/wikipedia/commons/thumb/8/82/Telegram_logo.svg/2048px-Telegram_logo.svg.png",
+    icon: "https://upload.wikimedia.org/wikipedia/commons/thumb/8/82/Telegram_logo.svg/500px-Telegram_logo.svg.png",
   },
   {
     title: "Instagram",
     slug: "instagram",
     code: "opt16",
-    icon: "https://upload.wikimedia.org/wikipedia/commons/thumb/9/95/Instagram_logo_2022.svg/1200px-Instagram_logo_2022.svg.png",
+    icon: "https://upload.wikimedia.org/wikipedia/commons/thumb/9/95/Instagram_logo_2022.svg/500px-Instagram_logo_2022.svg.png",
   },
   {
     title: "Seam",
     slug: "steam",
     code: "opt58",
-    icon: "https://upload.wikimedia.org/wikipedia/commons/thumb/8/83/Steam_icon_logo.svg/800px-Steam_icon_logo.svg.png",
+    icon: "https://upload.wikimedia.org/wikipedia/commons/thumb/8/83/Steam_icon_logo.svg/500px-Steam_icon_logo.svg.png",
   },
   {
     title: "Uber",
     slug: "uber",
     code: "opt72",
-    icon: "https://upload.wikimedia.org/wikipedia/commons/thumb/5/58/Uber_logo_2018.svg/1200px-Uber_logo_2018.svg.png",
+    icon: "https://upload.wikimedia.org/wikipedia/commons/thumb/5/58/Uber_logo_2018.svg/500px-Uber_logo_2018.svg.png",
   },
   {
     title: "LINE",
     slug: "linemessenger",
     code: "opt37",
-    icon: "https://upload.wikimedia.org/wikipedia/commons/thumb/4/41/LINE_logo.svg/1200px-LINE_logo.svg.png",
+    icon: "https://upload.wikimedia.org/wikipedia/commons/thumb/4/41/LINE_logo.svg/500px-LINE_logo.svg.png",
   },
   {
     title: "Twitter",

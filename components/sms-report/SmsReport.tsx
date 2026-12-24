@@ -231,8 +231,8 @@ function SmsReport() {
   }, [bucketDetails, resolved]);
 
   return (
-    <div className="rounded-lg bg-panel p-4 shadow">
-      <div className="mb-6 flex items-center justify-between">
+    <div className="min-w-0 rounded-lg bg-panel p-3 shadow sm:p-4">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-lg font-semibold text-fg">Reports Analysis</h2>
 
         <div className="flex items-center gap-2">
@@ -240,7 +240,7 @@ function SmsReport() {
             Select Period:
           </label>
           <select
-            className="rounded border border-line px-3 py-1.5 text-sm focus:border-blue-500 focus:outline-none"
+            className="min-h-10 rounded border border-line px-3 py-1.5 text-sm focus:border-blue-500 focus:outline-none"
             value={selectedRange}
             onChange={(e) => setSelectedRange(e.target.value as TimeRange)}
           >
@@ -253,7 +253,7 @@ function SmsReport() {
         </div>
       </div>
 
-      <div className="h-96 w-full">
+      <div className="h-72 w-full min-w-0 sm:h-96">
         {isLoading ? (
           <div className="flex h-full items-center justify-center">
             <p className="text-fg-muted">Loading data...</p>
@@ -273,16 +273,16 @@ function SmsReport() {
           <table className="min-w-full divide-y divide-line border">
             <thead className="bg-panel-raised">
               <tr>
-                <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-fg-muted">
+                <th className="px-3 py-3 text-left sm:px-6 text-xs font-medium uppercase tracking-wider text-fg-muted">
                   Type
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-fg-muted">
+                <th className="px-3 py-3 text-left sm:px-6 text-xs font-medium uppercase tracking-wider text-fg-muted">
                   SMS ID
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-fg-muted">
+                <th className="px-3 py-3 text-left sm:px-6 text-xs font-medium uppercase tracking-wider text-fg-muted">
                   Issue
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-fg-muted">
+                <th className="px-3 py-3 text-left sm:px-6 text-xs font-medium uppercase tracking-wider text-fg-muted">
                   Created At
                 </th>
               </tr>
@@ -303,16 +303,16 @@ function SmsReport() {
               ) : (
                 tableData?.data?.map((row) => (
                   <tr key={row.id}>
-                    <td className="whitespace-nowrap px-6 py-4 text-sm text-fg">
+                    <td className="whitespace-nowrap px-3 py-4 sm:px-6 text-sm text-fg">
                       {row.type}
                     </td>
-                    <td className="whitespace-nowrap px-6 py-4 text-sm text-fg-muted">
+                    <td className="whitespace-nowrap px-3 py-4 sm:px-6 text-sm text-fg-muted">
                       {row.sms_id}
                     </td>
-                    <td className="whitespace-nowrap px-6 py-4 text-sm text-fg-muted">
+                    <td className="min-w-48 break-words px-3 py-4 text-sm text-fg-muted sm:px-6">
                       {row.issue || "-"}
                     </td>
-                    <td className="whitespace-nowrap px-6 py-4 text-sm text-fg-muted">
+                    <td className="whitespace-nowrap px-3 py-4 sm:px-6 text-sm text-fg-muted">
                       {moment(row.createAt).format("YYYY-MM-DD HH:mm:ss")}
                     </td>
                   </tr>
@@ -329,14 +329,14 @@ function SmsReport() {
               <button
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
                 disabled={!tableData.meta.prev}
-                className="relative inline-flex items-center rounded-md border border-line bg-panel px-4 py-2 text-sm font-medium text-fg-muted hover:bg-hover disabled:opacity-50"
+                className="relative inline-flex min-h-10 items-center rounded-md border border-line bg-panel px-4 py-2 text-sm font-medium text-fg-muted hover:bg-hover disabled:opacity-50"
               >
                 Previous
               </button>
               <button
                 onClick={() => setPage((p) => p + 1)}
                 disabled={!tableData.meta.next}
-                className="relative ml-3 inline-flex items-center rounded-md border border-line bg-panel px-4 py-2 text-sm font-medium text-fg-muted hover:bg-hover disabled:opacity-50"
+                className="relative ml-3 inline-flex min-h-10 items-center rounded-md border border-line bg-panel px-4 py-2 text-sm font-medium text-fg-muted hover:bg-hover disabled:opacity-50"
               >
                 Next
               </button>
@@ -360,7 +360,7 @@ function SmsReport() {
                   <button
                     onClick={() => setPage((p) => Math.max(1, p - 1))}
                     disabled={!tableData.meta.prev}
-                    className="relative inline-flex items-center rounded-l-md px-2 py-2 text-fg-subtle ring-1 ring-inset ring-line-strong hover:bg-hover focus:z-20 focus:outline-offset-0 disabled:opacity-50"
+                    className="relative inline-flex min-h-10 items-center rounded-l-md px-3 py-2 text-fg-subtle ring-1 ring-inset ring-line-strong hover:bg-hover focus:z-20 focus:outline-offset-0 disabled:opacity-50"
                   >
                     <span className="sr-only">Previous</span>
                     Previous
@@ -368,7 +368,7 @@ function SmsReport() {
                   <button
                     onClick={() => setPage((p) => p + 1)}
                     disabled={!tableData.meta.next}
-                    className="relative inline-flex items-center rounded-r-md px-2 py-2 text-fg-subtle ring-1 ring-inset ring-line-strong hover:bg-hover focus:z-20 focus:outline-offset-0 disabled:opacity-50"
+                    className="relative inline-flex min-h-10 items-center rounded-r-md px-3 py-2 text-fg-subtle ring-1 ring-inset ring-line-strong hover:bg-hover focus:z-20 focus:outline-offset-0 disabled:opacity-50"
                   >
                     <span className="sr-only">Next</span>
                     Next

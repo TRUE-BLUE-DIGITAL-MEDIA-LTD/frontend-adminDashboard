@@ -1,4 +1,4 @@
-import { Dialog } from "@mui/material";
+import { Dialog } from "../../ui/dialog";
 import React, { useState } from "react";
 import { MdSearch } from "react-icons/md";
 import {
@@ -121,7 +121,7 @@ function RouteDialogBody({
   };
 
   return (
-    <div className="bg-panel p-6 font-Poppins text-sm text-fg">
+    <div className="bg-panel p-4 font-Poppins sm:p-6 text-sm text-fg">
       <h3 className="text-xl font-semibold text-fg">
         {isAddRoute ? "Add route" : "Add landing page"}
       </h3>
@@ -150,7 +150,7 @@ function RouteDialogBody({
                 setPath(e.target.value);
                 setError("");
               }}
-              className="min-w-0 flex-1 border-0 bg-transparent px-2.5 py-2 text-fg outline-none"
+              className="min-h-10 min-w-0 flex-1 border-0 bg-transparent px-2.5 py-2 text-fg outline-none"
             />
           </div>
 
@@ -163,7 +163,7 @@ function RouteDialogBody({
                 role="radio"
                 aria-checked={wildcard === option.wildcard}
                 onClick={() => setWildcard(option.wildcard)}
-                className={`flex-1 rounded-lg border px-3 py-2.5 text-left transition ${
+                className={`min-w-0 flex-1 rounded-lg border px-3 py-2.5 text-left transition ${
                   wildcard === option.wildcard
                     ? "border-main-color bg-main-color/10"
                     : "border-line-strong bg-surface hover:bg-hover"
@@ -199,7 +199,7 @@ function RouteDialogBody({
             setSearch(e.target.value);
             onSearchUnassigned(e.target.value);
           }}
-          className="min-w-0 flex-1 border-0 bg-transparent py-2 text-fg outline-none"
+          className="min-h-10 min-w-0 flex-1 border-0 bg-transparent py-2 text-fg outline-none"
         />
       </div>
       <ul
@@ -218,11 +218,11 @@ function RouteDialogBody({
                 setSelectedId(option.id);
                 setError("");
               }}
-              className={`flex w-full items-center justify-between gap-3 px-3 py-2 text-left transition ${
+              className={`flex min-h-10 w-full items-center justify-between gap-3 px-3 py-2 text-left transition ${
                 selectedId === option.id ? "bg-main-color/10" : "hover:bg-hover"
               }`}
             >
-              <span className="truncate">{option.name}</span>
+              <span className="min-w-0 truncate">{option.name}</span>
               <span className="shrink-0 rounded-md border px-1.5 text-[11px] text-fg-subtle">
                 {option.badge}
               </span>
@@ -248,14 +248,14 @@ function RouteDialogBody({
         <button
           type="button"
           onClick={onClose}
-          className="rounded-full border border-line-strong px-4 py-1.5 font-medium text-fg transition hover:bg-hover"
+          className="min-h-10 rounded-full border border-line-strong px-4 py-1.5 font-medium text-fg transition hover:bg-hover"
         >
           Cancel
         </button>
         <button
           type="button"
           onClick={handleSubmit}
-          className="rounded-full border border-fg bg-fg px-4 py-1.5 font-medium text-surface transition hover:border-main-color hover:bg-main-color hover:text-white"
+          className="min-h-10 rounded-full border border-fg bg-fg px-4 py-1.5 font-medium text-surface transition hover:border-main-color hover:bg-main-color hover:text-white"
         >
           {isAddRoute ? "Add route" : "Add landing page"}
         </button>

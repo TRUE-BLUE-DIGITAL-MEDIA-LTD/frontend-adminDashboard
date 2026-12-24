@@ -1,0 +1,388 @@
+"use client";
+
+import withAuth from "../../components/auth/withAuth";
+import { Checkbox } from "../../components/ui/misc";
+import { MenuItem, Select } from "../../components/ui/textField";
+import { Pagination } from "../../components/ui/pagination";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import Link from "next/link";
+import { useState } from "react";
+import { Input, SearchField } from "react-aria-components";
+import { FiExternalLink, FiRefreshCw, FiSearch, FiTool } from "react-icons/fi";
+import moment from "moment";
+import DashboardLayout from "../../layouts/dashboardLayout";
+import { LinkAuditStatus, User } from "../../models";
+import {
+  FixDomainAuditService,
+  ListLinkAuditService,
+  RescanLinkAuditService,
+} from "../../services/admin/link-audit";
+import {
+  BulkFixOutcome,
+  buildBulkSummary,
+  selectableDomainIds,
+} from "../../components/link-audit/bulkFix";
+
+const STATUS_OPTIONS: { label: string; value: string }[] = [
+  { label: "All statuses", value: "" },
+  { label: "Mismatch", value: "MISMATCH" },
+  { label: "OK", value: "OK" },
+  { label: "No smartlink", value: "NO_SMARTLINK" },
+  { label: "Unassigned", value: "UNASSIGNED" },
+  { label: "Error", value: "ERROR" },
+];
+
+const statusPillClass: Record<LinkAuditStatus, string> = {
+  OK: "border-emerald-500/30 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300",
+  MISMATCH: "border-rose-500/30 bg-rose-500/10 text-rose-800 dark:text-rose-300",
+  ERROR: "border-rose-500/40 bg-rose-500/15 text-rose-800 dark:text-rose-200",
+  NO_SMARTLINK: "border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-300",
+  UNASSIGNED: "border-line bg-panel-raised text-fg-muted",
+};
+
+const statusDotClass: Record<LinkAuditStatus, string> = {
+  OK: "bg-emerald-400",
+  MISMATCH: "bg-rose-400",
+  ERROR: "bg-rose-300",
+  NO_SMARTLINK: "bg-amber-400",
+  UNASSIGNED: "bg-fg-subtle",
+};
+
+function Index({ user }: { user: User }) {
+  const queryClient = useQueryClient();
+  const [status, setStatus] = useState<string>("MISMATCH");
+  const [search, setSearch] = useState<string>("");
+  const [page, setPage] = useState<number>(1);
+
+  const canRescan = user.role === "admin" || user.role === "manager";
+
+  const audit = useQuery({
+    queryKey: ["link-audit", status, search, page],
+    queryFn: () =>
+      ListLinkAuditService({
+        status: status || undefined,
+        search: search || undefined,
+        page,
+      }),
+  });
+
+  const rescan = useMutation({
+    mutationFn: RescanLinkAuditService,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["link-audit"] });
+    },
+  });
+
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [bulkProgress, setBulkProgress] = useState<{
+    done: number;
+    total: number;
+  } | null>(null);
+  const [bulkSummary, setBulkSummary] = useState<string | null>(null);
+
+  const results = audit.data?.results ?? [];
+  const selectableIds = selectableDomainIds(results);
+  const allSelected =
+    selectableIds.length > 0 &&
+    selectableIds.every((id) => selected.has(id));
+  const someSelected = selectableIds.some((id) => selected.has(id));
+  const bulkRunning = bulkProgress !== null;
+
+  const clearSelection = () => setSelected(new Set());
+
+  const toggleRow = (domainId: string) => {
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (next.has(domainId)) next.delete(domainId);
+      else next.add(domainId);
+      return next;
+    });
+  };
+
+  const toggleSelectAll = () => {
+    setSelected(allSelected ? new Set() : new Set(selectableIds));
+  };
+
+  const runBulkFix = async () => {
+    const ids = selectableIds.filter((id) => selected.has(id));
+    setBulkSummary(null);
+    setBulkProgress({ done: 0, total: ids.length });
+    const outcomes: BulkFixOutcome[] = [];
+    for (let i = 0; i < ids.length; i++) {
+      const name =
+        results.find((r) => r.domainId === ids[i])?.domainName ?? ids[i];
+      try {
+        const res = await FixDomainAuditService(ids[i]);
+        outcomes.push({
+          domainName: name,
+          fixedPages: res.fixed,
+          failed: res.failed > 0,
+        });
+      } catch {
+        outcomes.push({ domainName: name, fixedPages: 0, failed: true });
+      }
+      setBulkProgress({ done: i + 1, total: ids.length });
+    }
+    setBulkProgress(null);
+    setSelected(new Set());
+    setBulkSummary(buildBulkSummary(outcomes));
+    queryClient.invalidateQueries({ queryKey: ["link-audit"] });
+  };
+
+  return (
+    <DashboardLayout user={user}>
+      <main className="flex min-h-screen w-full flex-col items-center bg-surface p-3 font-Poppins text-fg sm:p-5">
+        <section className="w-full max-w-7xl overflow-hidden rounded-2xl border border-line bg-panel text-fg">
+          {/* Toolbar */}
+          <header className="flex flex-col gap-4 border-b border-line px-4 py-4 sm:px-5 sm:py-5 md:flex-row md:items-end md:justify-between">
+            <div className="flex flex-col gap-1">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-main-color">
+                Control Center
+              </p>
+              <h1 className="text-2xl font-semibold tracking-tight text-fg">
+                Link Audit
+              </h1>
+              <p className="text-sm text-fg-subtle">
+                Scan domain smartlinks, catch mismatches, and fix in bulk.
+              </p>
+            </div>
+
+            <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+              {canRescan && selected.size > 0 && (
+                <button
+                  type="button"
+                  disabled={bulkRunning}
+                  onClick={runBulkFix}
+                  className="inline-flex items-center justify-center gap-2 min-h-10 rounded-full border border-rose-500/40 bg-rose-500/15 px-4 py-2 text-sm font-semibold text-rose-800 dark:text-rose-200 transition hover:bg-rose-500/25 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  <FiTool className="text-base" />
+                  {bulkProgress
+                    ? `Fixing ${bulkProgress.done}/${bulkProgress.total}…`
+                    : `Fix selected (${selected.size})`}
+                </button>
+              )}
+              {canRescan && (
+                <button
+                  type="button"
+                  disabled={rescan.isPending}
+                  onClick={() => rescan.mutate()}
+                  className="inline-flex items-center justify-center gap-2 min-h-10 rounded-full border border-fg bg-fg px-4 py-2 text-sm font-semibold text-surface transition hover:border-main-color hover:bg-main-color hover:text-white active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  <FiRefreshCw
+                    className={`text-base ${rescan.isPending ? "animate-spin" : ""}`}
+                  />
+                  {rescan.isPending
+                    ? "Scanning…"
+                    : user.role === "admin"
+                      ? "Re-scan all domains"
+                      : "Re-scan my domains"}
+                </button>
+              )}
+            </div>
+          </header>
+
+          {/* Filters */}
+          <div className="flex flex-col gap-3 border-b border-line px-4 py-3 sm:flex-row sm:flex-wrap sm:items-center sm:px-5">
+            <Select
+              size="small"
+              value={status}
+              onChange={(e) => {
+                setStatus(e.target.value);
+                setPage(1);
+                clearSelection();
+              }}
+              className="min-w-[160px] [&>div]:rounded-full [&>div]:border-line [&>div]:bg-surface/40 [&_select]:rounded-full"
+            >
+              {STATUS_OPTIONS.map((o) => (
+                <MenuItem key={o.value} value={o.value}>
+                  {o.label}
+                </MenuItem>
+              ))}
+            </Select>
+
+            <SearchField
+              aria-label="Search domain"
+              onSubmit={(value) => {
+                setSearch(value);
+                setPage(1);
+                clearSelection();
+              }}
+              className="flex min-h-10 min-w-0 items-center gap-2 rounded-full sm:flex-1 border border-line bg-surface/40 px-3 py-1.5 text-fg sm:max-w-xs"
+            >
+              <FiSearch className="shrink-0 text-fg-subtle" size={16} />
+              <Input
+                placeholder="Search domain..."
+                className="w-full bg-transparent py-0.5 text-sm text-fg outline-none placeholder:text-fg-subtle"
+              />
+            </SearchField>
+          </div>
+
+          {bulkSummary && (
+            <div className="mx-4 mt-3 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-sm text-emerald-800 dark:text-emerald-200 sm:mx-5">
+              {bulkSummary}
+            </div>
+          )}
+
+          <div className="relative overflow-x-auto">
+            <table className="w-full min-w-[720px] md:min-w-[860px] table-fixed text-left text-sm">
+              <thead className="sticky top-0 z-20 border-b border-line bg-panel/95 backdrop-blur">
+                <tr className="text-[11px] font-semibold uppercase tracking-wider text-fg-subtle">
+                  <th className="w-12 px-3 py-3 sm:px-5">
+                    <Checkbox
+                      size="small"
+                      disabled={selectableIds.length === 0 || bulkRunning}
+                      checked={allSelected}
+                      indeterminate={someSelected && !allSelected}
+                      onChange={toggleSelectAll}
+                      inputProps={{
+                        "aria-label": "Select all mismatched domains",
+                      }}
+                    />
+                  </th>
+                  <th className="px-3 py-3 font-semibold">Domain</th>
+                  <th className="px-3 py-3 font-semibold">Partner</th>
+                  <th className="w-40 px-3 py-3 font-semibold">Status</th>
+                  <th className="w-28 px-3 py-3 text-right font-semibold">
+                    Mismatches
+                  </th>
+                  <th className="hidden px-3 py-3 font-semibold md:table-cell">
+                    Last scanned
+                  </th>
+                  <th className="w-20 px-3 py-3 text-right font-semibold sm:px-5">
+                    <span className="sr-only">Open</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {audit.isLoading &&
+                  Array.from({ length: 8 }).map((_, i) => (
+                    <tr
+                      key={i}
+                      className="animate-pulse border-b border-line"
+                    >
+                      <td className="px-3 py-4 sm:px-5">
+                        <div className="h-4 w-4 rounded bg-panel-raised" />
+                      </td>
+                      <td className="px-3 py-4">
+                        <div className="space-y-2">
+                          <div className="h-3 w-36 rounded bg-panel-raised" />
+                          <div className="h-2.5 w-24 rounded bg-panel-raised" />
+                        </div>
+                      </td>
+                      <td className="px-3 py-4">
+                        <div className="h-5 w-20 rounded-full bg-panel-raised" />
+                      </td>
+                      <td className="px-3 py-4">
+                        <div className="h-5 w-24 rounded-full bg-panel-raised" />
+                      </td>
+                      <td className="px-3 py-4">
+                        <div className="ml-auto h-3 w-8 rounded bg-panel-raised" />
+                      </td>
+                      <td className="hidden px-3 py-4 md:table-cell">
+                        <div className="h-3 w-28 rounded bg-panel-raised" />
+                      </td>
+                      <td className="px-3 py-4 sm:px-5">
+                        <div className="ml-auto h-8 w-8 rounded-lg bg-panel-raised" />
+                      </td>
+                    </tr>
+                  ))}
+
+                {!audit.isLoading && (audit.data?.results.length ?? 0) === 0 && (
+                  <tr>
+                    <td
+                      colSpan={7}
+                      className="px-5 py-16 text-center text-sm text-fg-subtle"
+                    >
+                      No domains match this filter.
+                    </td>
+                  </tr>
+                )}
+
+                {results.map((row) => (
+                  <tr
+                    key={row.domainId}
+                    className="border-b border-line transition hover:bg-hover"
+                  >
+                    <td className="px-3 py-3 sm:px-5">
+                      <Checkbox
+                        size="small"
+                        disabled={row.status !== "MISMATCH" || bulkRunning}
+                        checked={selected.has(row.domainId)}
+                        onChange={() => toggleRow(row.domainId)}
+                        inputProps={{
+                          "aria-label": `Select ${row.domainName}`,
+                        }}
+                      />
+                    </td>
+                    <td className="px-3 py-3.5">
+                      <p className="truncate font-medium text-fg">
+                        {row.domainName}
+                      </p>
+                    </td>
+                    <td className="px-3 py-3.5">
+                      <span
+                        title={row.partnerName ?? undefined}
+                        className="inline-block max-w-full truncate align-middle rounded-full border border-line bg-panel-raised px-2.5 py-0.5 text-[11px] font-medium text-fg-muted"
+                      >
+                        {row.partnerName ?? "—"}
+                      </span>
+                    </td>
+                    <td className="px-3 py-3.5">
+                      <span
+                        className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold tracking-wide ${statusPillClass[row.status]}`}
+                      >
+                        <span
+                          className={`h-1.5 w-1.5 shrink-0 rounded-full ${statusDotClass[row.status]}`}
+                        />
+                        {row.status}
+                      </span>
+                    </td>
+                    <td className="px-3 py-3.5 text-right tabular-nums text-fg-muted">
+                      {row.mismatchCount}
+                    </td>
+                    <td className="hidden px-3 py-3.5 text-xs text-fg-subtle md:table-cell">
+                      {row.scannedAt
+                        ? moment(row.scannedAt).format("YYYY-MM-DD HH:mm")
+                        : "—"}
+                    </td>
+                    <td className="px-3 py-3.5 text-right sm:px-5">
+                      <Link
+                        target="_blank"
+                        href={`/domain?domainId=${row.domainId}&domainName=${encodeURIComponent(
+                          row.domainName,
+                        )}`}
+                        className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-main-color transition hover:bg-main-color/10"
+                        title="Open domain"
+                      >
+                        <FiExternalLink className="text-base" />
+                        <span className="sr-only">Open</span>
+                      </Link>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          {(audit.data?.totalPages ?? 1) > 1 && (
+            <div className="flex justify-center border-t border-line px-3 py-4 sm:px-5">
+              <div className="max-w-full rounded-3xl border border-line-strong bg-panel-raised px-2 py-2 sm:px-3">
+                <Pagination
+                  count={audit.data?.totalPages ?? 1}
+                  page={page}
+                  onChange={(_, p) => {
+                    setPage(p);
+                    clearSelection();
+                  }}
+                  color="primary"
+                />
+              </div>
+            </div>
+          )}
+        </section>
+      </main>
+    </DashboardLayout>
+  );
+}
+
+export default withAuth(Index);

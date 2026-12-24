@@ -34,6 +34,7 @@ import type {
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { TranslationsPanel } from "./TranslationsPanel";
 import { QuizPanel } from "./QuizPanel";
+import { useEditorPanels } from "./useEditorPanels";
 import {
   replaceOwnText,
   restoreOwnText,
@@ -149,9 +150,10 @@ export const OxyEditor = forwardRef<OxyEditorRef, OxyEditorProps>(
     // Local toggle state for the three side panels. The `showXxxPanel` props
     // gate whether the panel is mounted at all; the toggles below control
     // visibility for mounted panels at runtime via the chrome toolbar.
-    const [blocksOpen, setBlocksOpen] = useState<boolean>(true);
-    const [layersOpen, setLayersOpen] = useState<boolean>(true);
-    const [propertiesOpen, setPropertiesOpen] = useState<boolean>(true);
+    const { open: openPanels, toggle: togglePanel } = useEditorPanels();
+    const blocksOpen = openPanels.blocks;
+    const layersOpen = openPanels.layers;
+    const propertiesOpen = openPanels.properties;
 
     // Preview overlay: when active, renders `instance.exportHtml()` into an
     // iframe so the author can see the live page exactly as end-users will.
@@ -514,7 +516,7 @@ export const OxyEditor = forwardRef<OxyEditorRef, OxyEditorProps>(
                 {showBlocksPanel && (
                   <button
                     type="button"
-                    onClick={() => setBlocksOpen((v) => !v)}
+                    onClick={() => togglePanel("blocks")}
                     className={
                       "oxy-device-toolbar__btn" +
                       (blocksOpen ? " oxy-device-toolbar__btn--active" : "")
@@ -528,7 +530,7 @@ export const OxyEditor = forwardRef<OxyEditorRef, OxyEditorProps>(
                 {showLayersPanel && (
                   <button
                     type="button"
-                    onClick={() => setLayersOpen((v) => !v)}
+                    onClick={() => togglePanel("layers")}
                     className={
                       "oxy-device-toolbar__btn" +
                       (layersOpen ? " oxy-device-toolbar__btn--active" : "")
@@ -542,7 +544,7 @@ export const OxyEditor = forwardRef<OxyEditorRef, OxyEditorProps>(
                 {showPropertiesPanel && (
                   <button
                     type="button"
-                    onClick={() => setPropertiesOpen((v) => !v)}
+                    onClick={() => togglePanel("properties")}
                     className={
                       "oxy-device-toolbar__btn" +
                       (propertiesOpen ? " oxy-device-toolbar__btn--active" : "")
@@ -642,6 +644,7 @@ export const OxyEditor = forwardRef<OxyEditorRef, OxyEditorProps>(
                   bottom: 0,
                   left: 0,
                   width: blocksPanelWidth ?? "280px",
+                  maxWidth: "100%",
                   zIndex: 10,
                   overflow: "auto",
                   display: blocksOpen ? "block" : "none",
@@ -661,6 +664,7 @@ export const OxyEditor = forwardRef<OxyEditorRef, OxyEditorProps>(
                       ? blocksPanelWidth ?? "280px"
                       : 0,
                   width: layersPanelWidth ?? "260px",
+                  maxWidth: "100%",
                   zIndex: 10,
                   overflow: "auto",
                   display: layersOpen ? "flex" : "none",
@@ -684,6 +688,7 @@ export const OxyEditor = forwardRef<OxyEditorRef, OxyEditorProps>(
                   bottom: 0,
                   right: 0,
                   width: propertiesPanelWidth ?? "300px",
+                  maxWidth: "100%",
                   zIndex: 10,
                   overflow: "auto",
                   display: propertiesOpen ? "flex" : "none",

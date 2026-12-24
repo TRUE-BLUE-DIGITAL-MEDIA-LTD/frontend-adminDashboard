@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 // The /rota/attendance page: toolbar defaults, day stepper, states, and which editor mode a row
-// opens. Lives here (not under pages/) because Next would treat a file in pages/ as a route.
+// opens. The guard is a pass-through here; its rules are tested in
+// components/auth/withAuth.dom.test.ts.
 import React from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -32,9 +33,7 @@ vi.mock("../../../react-query/rota", () => ({
   useUpdateAttendance: () => ({ mutateAsync: async () => ({}) }),
   useDeleteAttendance: () => ({ mutateAsync: async () => ({}) }),
 }));
-vi.mock("../../../utils/rota/serverGuard", () => ({
-  getRotaServerSideProps: () => async () => ({ props: {} }),
-}));
+vi.mock("../../auth/withAuth", () => ({ default: (Page: unknown) => Page }));
 vi.mock("../../../layouts/dashboardLayout", () => ({
   default: ({ children }: { children: React.ReactNode }) => React.createElement("div", null, children),
 }));
@@ -52,7 +51,10 @@ vi.mock("./AttendanceEditor", async (importOriginal) => {
   };
 });
 
-import AttendancePage from "../../../pages/rota/attendance";
+import GuardedPage from "../../../app/rota/attendance/page";
+
+// The mocked guard returns the page itself, which takes the props the guard normally supplies.
+const AttendancePage = GuardedPage as React.ComponentType<any>;
 
 const loc = (id: string, name: string, timezone: string): RotaLocation => ({
   id, name, timezone, isArchived: false, createAt: "", updateAt: "",
@@ -117,7 +119,7 @@ afterEach(() => {
 
 const render = (serverMe: RotaMe | null = null) =>
   act(() => {
-    root.render(React.createElement(AttendancePage, { user: { role: "user" } as any, me: serverMe }));
+    root.render(React.createElement(AttendancePage, { user: { role: "user" }, me: serverMe }));
   });
 const lastInput = () => state.dayInputs[state.dayInputs.length - 1];
 const lastEditor = () => state.editor[state.editor.length - 1];

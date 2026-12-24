@@ -1,6 +1,6 @@
 import { useEffect, RefObject } from "react";
 
-function useClickOutside(ref: RefObject<HTMLElement>, callback: () => void) {
+function useClickOutside(ref: RefObject<HTMLElement | null>, callback: () => void) {
   useEffect(() => {
     // Handler to detect click outside the referenced element
     const handleClickOutside = (event: MouseEvent) => {

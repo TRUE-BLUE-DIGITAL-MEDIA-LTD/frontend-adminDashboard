@@ -1,10 +1,10 @@
 import { UseQueryResult } from "@tanstack/react-query";
 import { useState } from "react";
-import Swal from "sweetalert2";
+import Swal from "../ui/swal";
 import { ErrorMessages } from "../../models";
 import { useCreateSmsBerry } from "../../react-query/sms-berry";
 import { ResponseGetActiveSmsBerryNumbersService } from "../../services/sms-berry";
-import { Dropdown, DropdownChangeEvent } from "primereact/dropdown";
+import { Dropdown, DropdownChangeEvent } from "../ui/dropdown";
 import { Service, services } from "../../data/services";
 
 type Props = {

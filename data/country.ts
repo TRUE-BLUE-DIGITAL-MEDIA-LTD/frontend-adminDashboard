@@ -261,13 +261,13 @@ export const countries = [
     countryCode: "+242",
   },
   {
-    flag: "https://upload.wikimedia.org/wikipedia/commons/thumb/5/59/Flag_of_Lebanon.svg/800px-Flag_of_Lebanon.svg.png",
+    flag: "https://upload.wikimedia.org/wikipedia/commons/thumb/5/59/Flag_of_Lebanon.svg/500px-Flag_of_Lebanon.svg.png",
     country: "Lebanon",
     code: "lb",
     countryCode: "+961",
   },
   {
-    flag: "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d0/Flag_of_Mozambique.svg/1200px-Flag_of_Mozambique.svg.png",
+    flag: "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d0/Flag_of_Mozambique.svg/500px-Flag_of_Mozambique.svg.png",
     country: "Mozambique",
     code: "mz",
     countryCode: "+258",

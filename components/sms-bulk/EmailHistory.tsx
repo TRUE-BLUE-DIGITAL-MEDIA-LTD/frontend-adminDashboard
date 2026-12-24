@@ -19,14 +19,14 @@ function EmailHistory({ onReorder }: Props) {
       <header className="flex flex-col items-center">
         <h1 className="text-xl font-semibold text-fg">Email History</h1>
       </header>
-      <div className="mt-1 overflow-auto lg:w-10/12 xl:w-10/12 2xl:w-7/12">
+      <div className="mt-1 w-full overflow-auto px-4 sm:px-0 lg:w-10/12 xl:w-10/12 2xl:w-7/12">
         <table className="w-max min-w-full border">
           <thead>
             <tr className="bg-panel-raised">
-              <th>Date</th>
-              <th>Email</th>
-              <th>Site</th>
-              <th>OTP</th>
+              <th className="px-2">Date</th>
+              <th className="px-2">Email</th>
+              <th className="px-2">Site</th>
+              <th className="px-2">OTP</th>
             </tr>
           </thead>
           <tbody>
@@ -54,7 +54,7 @@ function EmailHistory({ onReorder }: Props) {
                         {email.htmlMessage && (
                           <button
                             onClick={() => setViewHtml(email.htmlMessage as string)}
-                            className="rounded border px-2 text-xs hover:bg-hover hover:text-fg"
+                            className="min-h-10 rounded border px-3 text-xs hover:bg-hover hover:text-fg"
                           >
                             view
                           </button>
@@ -62,7 +62,7 @@ function EmailHistory({ onReorder }: Props) {
                         <button
                           onClick={() => onReorder(email.id)}
                           title="Re-open this address for another OTP (charged again)"
-                          className="rounded bg-blue-500/15 px-2 text-xs font-semibold text-blue-700 dark:text-blue-400 hover:bg-blue-500/20"
+                          className="min-h-10 rounded bg-blue-500/15 px-3 text-xs font-semibold text-blue-700 dark:text-blue-400 hover:bg-blue-500/20"
                         >
                           Reorder
                         </button>
@@ -79,13 +79,13 @@ function EmailHistory({ onReorder }: Props) {
       </div>
       {totalPage > 1 && (
         <div className="flex items-center gap-3">
-          <button disabled={page <= 1} onClick={() => setPage((p) => p - 1)} className="rounded border px-3 py-1 disabled:opacity-40">
+          <button disabled={page <= 1} onClick={() => setPage((p) => p - 1)} className="min-h-10 rounded border px-3 py-1 disabled:opacity-40">
             Prev
           </button>
           <span className="text-sm">
             {page} / {totalPage}
           </span>
-          <button disabled={page >= totalPage} onClick={() => setPage((p) => p + 1)} className="rounded border px-3 py-1 disabled:opacity-40">
+          <button disabled={page >= totalPage} onClick={() => setPage((p) => p + 1)} className="min-h-10 rounded border px-3 py-1 disabled:opacity-40">
             Next
           </button>
         </div>

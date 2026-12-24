@@ -2,7 +2,7 @@ import { UseQueryResult } from "@tanstack/react-query";
 import React, { useState } from "react";
 import { FaUserPlus } from "react-icons/fa6";
 import { DeletePartnerService } from "../../../services/admin/partner";
-import { Pagination } from "@mui/material";
+import { Pagination } from "../../ui/pagination";
 import { BiSolidMessageSquareEdit } from "react-icons/bi";
 import { MdCategory, MdDelete, MdLanguage, MdPhone, MdSettings } from "react-icons/md";
 import { Input, SearchField } from "react-aria-components";
@@ -11,7 +11,7 @@ import CreatePartner from "./createPartner";
 import { ResponseGetAllAccountByPageService } from "../../../services/admin/account";
 import UpdatePartner from "./updatePartner";
 import { ErrorMessages, Partner, User } from "../../../models";
-import Swal from "sweetalert2";
+import Swal from "../../ui/swal";
 import AssignDomain from "./assignDomain";
 import AssignPhoneNumber from "./assignPhoneNumber";
 import AssignCategory from "./assignCategory";
@@ -19,18 +19,6 @@ import { useGetPartners } from "../../../react-query";
 import UpdatePermissionPartner from "./updatePermissionPartner";
 import PopupLayout from "../../../layouts/PopupLayout";
 
-
-const paginationSx = {
-  "& .MuiPaginationItem-root": { color: "rgb(var(--fg))" },
-  "& .MuiPaginationItem-root.Mui-selected": {
-    backgroundColor: "#00ABE4",
-    color: "#ffffff",
-  },
-  "& .MuiPaginationItem-root:hover": {
-    backgroundColor: "var(--hover)",
-  },
-  "& .MuiPaginationItem-icon": { color: "rgb(var(--fg))" },
-};
 
 type PartnerProps = {
   accounts: UseQueryResult<ResponseGetAllAccountByPageService, Error>;
@@ -66,7 +54,8 @@ function PartnerTable({ accounts, user }: PartnerProps) {
       "delete" +
       "</strong> <div>to confirm deleting</div>";
     const { value } = await Swal.fire({
-      title: "Delete Domain",
+      title: "Delete Partner",
+      icon: "warning",
       input: "text",
       footer: "Please type this 'delete' to confirm deleting",
       html: content,
@@ -178,7 +167,7 @@ function PartnerTable({ accounts, user }: PartnerProps) {
             onChange={(e) => {
               setSearchField(() => e);
             }}
-            className="relative flex w-56 flex-col 2xl:w-72"
+            className="relative flex w-full flex-col sm:w-56 2xl:w-72"
           >
             <Input
               placeholder="Search name or manager"
@@ -192,7 +181,7 @@ function PartnerTable({ accounts, user }: PartnerProps) {
                 document.body.style.overflow = "hidden";
                 setTriggerCreateParter(() => true);
               }}
-              className="inline-flex items-center gap-2 rounded-full border border-fg bg-fg px-4 py-2 text-sm font-semibold text-surface transition hover:border-main-color hover:bg-main-color hover:text-white active:scale-95"
+              className="inline-flex items-center min-h-10 gap-2 rounded-full border border-fg bg-fg px-4 py-2 text-sm font-semibold text-surface transition hover:border-main-color hover:bg-main-color hover:text-white active:scale-95"
             >
               <FaUserPlus />
               Create Partner
@@ -202,12 +191,12 @@ function PartnerTable({ accounts, user }: PartnerProps) {
       </header>
 
       <div className="max-h-96 overflow-auto">
-        <table className="w-full min-w-[800px] table-fixed text-left text-sm">
+        <table className="w-full min-w-[840px] table-fixed text-left text-sm">
           <thead className="sticky top-0 z-20 border-b border-line bg-panel/95 backdrop-blur">
             <tr className="text-[11px] font-semibold uppercase tracking-wider text-fg-subtle">
               <th className="px-5 py-3">Partner</th>
               <th className="px-3 py-3">Manager</th>
-              <th className="w-56 px-5 py-3 text-right">Actions</th>
+              <th className="w-[19rem] px-5 py-3 text-right">Actions</th>
             </tr>
           </thead>
           <tbody>
@@ -262,7 +251,7 @@ function PartnerTable({ accounts, user }: PartnerProps) {
                               setTriggerAssignNumber(() => true);
                               document.body.style.overflow = "hidden";
                             }}
-                            className="rounded-lg p-2 text-emerald-300 transition hover:bg-emerald-500/10"
+                            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-emerald-800 dark:text-emerald-300 transition hover:bg-emerald-500/10"
                           >
                             <MdPhone className="text-base" />
                           </button>
@@ -273,7 +262,7 @@ function PartnerTable({ accounts, user }: PartnerProps) {
                               setTriggerAssignDomain(() => true);
                               document.body.style.overflow = "hidden";
                             }}
-                            className="rounded-lg p-2 text-emerald-300 transition hover:bg-emerald-500/10"
+                            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-emerald-800 dark:text-emerald-300 transition hover:bg-emerald-500/10"
                           >
                             <MdLanguage className="text-base" />
                           </button>
@@ -284,7 +273,7 @@ function PartnerTable({ accounts, user }: PartnerProps) {
                               setTriggerAssignCategory(() => true);
                               document.body.style.overflow = "hidden";
                             }}
-                            className="rounded-lg p-2 text-emerald-300 transition hover:bg-emerald-500/10"
+                            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-emerald-800 dark:text-emerald-300 transition hover:bg-emerald-500/10"
                           >
                             <MdCategory className="text-base" />
                           </button>
@@ -295,7 +284,7 @@ function PartnerTable({ accounts, user }: PartnerProps) {
                               document.body.style.overflow = "hidden";
                               setTriggerUpdatePermission(() => true);
                             }}
-                            className="rounded-lg p-2 text-fg-muted transition hover:bg-hover"
+                            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-fg-muted transition hover:bg-hover"
                           >
                             <MdSettings className="text-base" />
                           </button>
@@ -307,7 +296,7 @@ function PartnerTable({ accounts, user }: PartnerProps) {
                                 document.body.style.overflow = "hidden";
                                 setTriggerUpdatePartner(() => true);
                               }}
-                              className="rounded-lg p-2 text-main-color transition hover:bg-main-color/10 hover:text-fg"
+                              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-main-color transition hover:bg-main-color/10 hover:text-fg"
                             >
                               <BiSolidMessageSquareEdit className="text-base" />
                             </button>
@@ -321,7 +310,7 @@ function PartnerTable({ accounts, user }: PartnerProps) {
                                   name: partner.name,
                                 })
                               }
-                              className="rounded-lg p-2 text-rose-400 transition hover:bg-rose-500/10 hover:text-rose-300"
+                              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-rose-800 dark:text-rose-400 transition hover:bg-rose-500/10 hover:text-rose-900 dark:hover:text-rose-300"
                             >
                               <MdDelete className="text-base" />
                             </button>
@@ -335,12 +324,11 @@ function PartnerTable({ accounts, user }: PartnerProps) {
         </table>
       </div>
       <div className="flex justify-center border-t border-line px-5 py-4">
-        <div className="rounded-full border border-line-strong bg-panel-raised px-3 py-2">
+        <div className="max-w-full rounded-3xl border border-line-strong bg-panel-raised px-1 py-1 sm:rounded-full sm:px-3 sm:py-2">
           <Pagination
             onChange={(e, page) => setPage(page)}
             count={partners?.data?.meta.total || 1}
             color="primary"
-            sx={paginationSx}
           />
         </div>
       </div>

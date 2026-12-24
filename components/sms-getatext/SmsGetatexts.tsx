@@ -1,5 +1,5 @@
 import { RiErrorWarningLine } from "react-icons/ri";
-import Swal from "sweetalert2";
+import Swal from "../ui/swal";
 import {
   ErrorMessages,
   Partner,
@@ -67,7 +67,7 @@ function SmsGetatexts({ user }: Props) {
 
   return (
     <>
-      <header className="mt-10 flex w-full flex-col items-center justify-center border-b pb-5">
+      <header className="mt-10 flex w-full flex-col items-center justify-center border-b px-4 pb-5 text-center">
         {(user.role === "manager" ||
           user.role === "admin" ||
           user.partner?.isAllowManageSmsGetatextAccount === true) && (
@@ -92,17 +92,17 @@ function SmsGetatexts({ user }: Props) {
             )}
           </div>
         )}
-        <h1 className="text-4xl font-semibold text-fg">OxyGT</h1>
+        <h1 className="text-3xl font-semibold text-fg sm:text-4xl">OxyGT</h1>
         <span className="text-sm text-fg-muted">
           OxyGT provides real US Non-VoIP phone numbers for SMS verification.
         </span>
       </header>
       <main className="mt-5 flex w-full flex-col items-center gap-5 pb-20">
-        <section className="flex w-10/12  flex-col items-start  justify-start gap-5 ">
+        <section className="flex w-full flex-col items-start justify-start gap-5 px-4 sm:w-10/12 sm:px-0">
           <h1 className="text-lg font-semibold">My numbers</h1>
           {!activeNumbers.data ||
             (activeNumbers.data.length === 0 && (
-              <div className="flex  w-96 flex-col items-center justify-center gap-5 rounded-md bg-panel p-5 ring-1 ring-line-strong drop-shadow-xl">
+              <div className="flex w-full max-w-96 flex-col items-center justify-center gap-5 rounded-md bg-panel p-5 text-center ring-1 ring-line-strong drop-shadow-xl">
                 <RiErrorWarningLine className="text-5xl" />
                 <h3 className="text-xl">No operations.</h3>
                 <span className="text-sm">

@@ -65,9 +65,9 @@ function SmsReceive() {
   });
 
   return (
-    <div className="= min-h-screen pt-20 font-Poppins">
+    <div className="min-h-screen pt-20 font-Poppins">
       <header className="flex w-full flex-col justify-start p-5">
-        <h1 className="text-center text-3xl font-bold ">Receive SMS</h1>
+        <h1 className="text-center text-2xl font-bold sm:text-3xl">Receive SMS</h1>
         {balance.data && (
           <h2 className="mt-2 flex h-6 items-center justify-center text-center text-xl font-bold ">
             {balance.isFetching ? (
@@ -90,7 +90,7 @@ function SmsReceive() {
         <ShowActiveNumber />
       </header>
 
-      <main className="flex items-start justify-center gap-2 p-5 ">
+      <main className="flex flex-col items-center gap-2 p-3 sm:p-5 lg:flex-row lg:items-start lg:justify-center">
         <SelectCountry tariffs={tariffs} query={query} setQuery={setQuery} />
         <SelectService
           tariffs={tariffs}

@@ -1,5 +1,5 @@
-import { Calendar } from "primereact/calendar";
-import { Toast } from "primereact/toast";
+import { Calendar } from "../../ui/calendar";
+import { Toast } from "../../ui/toast";
 import React, { useEffect, useRef, useState } from "react";
 import {
   Button,
@@ -19,7 +19,7 @@ import {
   UpdateDeductionService,
   UpdatePayslipService,
 } from "../../../services/admin/payslip";
-import Swal from "sweetalert2";
+import Swal from "../../ui/swal";
 import { MdDelete } from "react-icons/md";
 import { IoAddCircle } from "react-icons/io5";
 import { v4 as uuidv4 } from "uuid";
@@ -29,6 +29,7 @@ import {
 } from "../../../services/cloud-storage";
 import TextEditor from "../../common/TextEditor";
 import Image from "next/image";
+import { ModalOverlay } from "../../ui/modalOverlay";
 
 type UpdatePayslipProps = {
   selectPayslip: Payslip & { deductions: Deduction[] | [] };
@@ -41,7 +42,7 @@ type UpdatePayslipProps = {
       | undefined
     >
   >;
-  toast: React.RefObject<Toast>;
+  toast: React.RefObject<Toast | null>;
   setTriggerUpdatePayslip: React.Dispatch<React.SetStateAction<boolean>>;
 };
 function UpdatePayslip({
@@ -279,14 +280,16 @@ function UpdatePayslip({
       }
     }
   };
+  const close = () => setTriggerUpdatePayslip(() => false);
+
   return (
-    <div className=" fixed bottom-0 left-0 right-0 top-0 z-50 flex h-screen w-screen items-center justify-center">
+    <ModalOverlay onClose={close} label="Update payslip" className="z-50 flex items-center justify-center p-4">
       <Form
         onSubmit={handleUpdatePaySlip}
-        className="mt-5 flex  w-8/12 flex-col  items-center gap-5 rounded-lg bg-panel-raised p-5 ring-1 ring-line-strong"
+        className="flex max-h-[calc(100dvh-2rem)] w-full flex-col items-center gap-5 overflow-y-auto rounded-lg bg-panel-raised p-3 sm:p-5 lg:mt-5 lg:w-8/12 ring-1 ring-line-strong"
       >
-        <div className="max-h-96 w-full overflow-y-auto">
-          <div className="grid w-max max-w-full grid-cols-1 items-center justify-center gap-2 md:grid-cols-4">
+        <div className="max-h-[60dvh] min-h-0 w-full shrink-0 overflow-y-auto sm:max-h-96">
+          <div className="grid w-full grid-cols-1 items-center justify-center gap-2 md:grid-cols-4">
             <TextField
               className="flex flex-col"
               aria-label="Name / Description"
@@ -428,7 +431,7 @@ function UpdatePayslip({
               return (
                 <div
                   key={index}
-                  className="grid w-full grid-cols-3 gap-5 border-b-2  border-line pb-2"
+                  className="grid w-full grid-cols-2 gap-2 border-b-2 border-line pb-2 sm:grid-cols-3 sm:gap-5"
                 >
                   <TextField
                     isRequired
@@ -512,13 +515,13 @@ function UpdatePayslip({
                     />
                     <FieldError className="text-xs text-red-700 dark:text-red-400" />
                   </TextField>
-                  <div className="flex  items-end justify-start gap-3 ">
+                  <div className="col-span-2 flex flex-wrap items-end justify-start gap-3 sm:col-span-1">
                     {payslipData.deductions?.length === index + 1 && (
                       <button
                         onClick={handleAddMoreDeduction}
                         type="button"
                         className=" flex h-12 w-28 items-center justify-center gap-2
-             rounded-lg bg-green-300 text-xl text-green-600 ring-line-strong transition duration-100
+             rounded-lg bg-green-300 text-xl text-green-950 ring-line-strong transition duration-100
               hover:bg-green-400 focus:drop-shadow-lg active:scale-105
          active:ring-2"
                       >
@@ -546,7 +549,7 @@ function UpdatePayslip({
                         }}
                         type="button"
                         className=" flex h-12 w-28 items-center justify-center gap-2
-             rounded-lg bg-red-300 text-xl text-red-600 ring-line-strong transition duration-100
+             rounded-lg bg-red-300 text-xl text-red-950 ring-line-strong transition duration-100
               hover:bg-red-400 focus:drop-shadow-lg active:scale-105
          active:ring-2"
                       >
@@ -563,7 +566,7 @@ function UpdatePayslip({
                 type="button"
                 onClick={handleAddMoreDeduction}
                 className=" flex h-12 w-28 items-center justify-center gap-2
-                         rounded-lg bg-green-300 text-xl text-green-600 ring-line-strong transition duration-100
+                         rounded-lg bg-green-300 text-xl text-green-950 ring-line-strong transition duration-100
                           hover:bg-green-400 focus:drop-shadow-lg active:scale-105
                      active:ring-2"
               >
@@ -572,14 +575,14 @@ function UpdatePayslip({
               </button>
             )}
           </div>
-          <div className="my-5 flex items-end gap-5">
-            <label className="flex w-max flex-col items-start justify-center gap-2">
+          <div className="my-5 flex flex-wrap items-end gap-5">
+            <label className="flex w-max max-w-full flex-col items-start justify-center gap-2">
               <span>Upload Logo</span>
               <input
                 onChange={handleUploadLogo}
                 type="file"
                 accept="image/png, image/gif, image/jpeg"
-                className=""
+                className="max-w-full"
               />
             </label>
             {loadingLogo && <div>Loading...</div>}
@@ -636,18 +639,18 @@ hover:bg-panel-raised active:scale-105 active:ring-2"
             Loading...
           </div>
         ) : (
-          <div className="flex justify-center gap-5">
+          <div className="flex flex-wrap justify-center gap-5">
             <Button
               type="submit"
               className="rounded-lg bg-blue-400 px-10 py-2 font-bold text-black ring-line-strong transition duration-150
-hover:bg-blue-600 active:scale-105 active:ring-2"
+hover:bg-blue-500 active:scale-105 active:ring-2"
             >
               Update
             </Button>
             <Button
               onPress={() => setSelectPayslip(undefined)}
               className="rounded-lg bg-red-400 px-10 py-2 font-bold text-black ring-line-strong transition duration-150
-hover:bg-red-600 active:scale-105 active:ring-2"
+hover:bg-red-500 active:scale-105 active:ring-2"
             >
               Cancel
             </Button>
@@ -655,10 +658,10 @@ hover:bg-red-600 active:scale-105 active:ring-2"
         )}
       </Form>
       <footer
-        onClick={() => setTriggerUpdatePayslip(() => false)}
-        className="fixed bottom-0 left-0 right-0 top-0 -z-10  h-screen w-screen bg-scrim"
+        onClick={close}
+        className="fixed bottom-0 left-0 right-0 top-0 -z-10  bg-scrim"
       ></footer>
-    </div>
+    </ModalOverlay>
   );
 }
 

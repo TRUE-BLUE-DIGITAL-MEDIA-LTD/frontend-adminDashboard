@@ -5,6 +5,7 @@ import {
   UpdateProxyDto,
 } from "../../models/cloud-phone.model";
 import { useCreateProxy, useUpdateProxy } from "../../react-query/cloud-phone";
+import { ModalOverlay } from "../ui/modalOverlay";
 
 interface CreateUpdateProxyModalProps {
   isOpen: boolean;
@@ -87,8 +88,8 @@ const CreateUpdateProxyModal: React.FC<CreateUpdateProxyModalProps> = ({
   const isPending = isCreating || isUpdating;
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-surface bg-opacity-50">
-      <div className="w-full max-w-md rounded-lg bg-panel p-6 shadow-lg">
+    <ModalOverlay onClose={onClose} closeOnEscape={!isPending} className="z-[60] flex items-center justify-center bg-surface bg-opacity-50 p-3">
+      <div className="max-h-full w-full max-w-md overflow-y-auto rounded-lg bg-panel p-4 shadow-lg sm:p-6">
         <h2 className="mb-4 text-xl font-bold text-fg">
           {proxyToEdit ? "Update Proxy" : "Create Proxy"}
         </h2>
@@ -100,7 +101,7 @@ const CreateUpdateProxyModal: React.FC<CreateUpdateProxyModalProps> = ({
             <select
               value={scheme}
               onChange={(e) => setScheme(e.target.value)}
-              className="mt-1 block w-full rounded-md border border-line px-3 py-2 text-sm focus:border-blue-500 focus:outline-none dark:border-line-strong"
+              className="mt-1 block min-h-10 w-full rounded-md border border-line px-3 py-2 text-sm focus:border-blue-500 focus:outline-none dark:border-line-strong"
             >
               <option value="socks5">socks5</option>
               <option value="http">http</option>
@@ -118,7 +119,7 @@ const CreateUpdateProxyModal: React.FC<CreateUpdateProxyModalProps> = ({
               value={server}
               onChange={(e) => setServer(e.target.value)}
               placeholder="127.0.0.1"
-              className="mt-1 block w-full rounded-md border border-line px-3 py-2 text-sm focus:border-blue-500 focus:outline-none dark:border-line-strong"
+              className="mt-1 block min-h-10 w-full rounded-md border border-line px-3 py-2 text-sm focus:border-blue-500 focus:outline-none dark:border-line-strong"
             />
           </div>
 
@@ -132,7 +133,7 @@ const CreateUpdateProxyModal: React.FC<CreateUpdateProxyModalProps> = ({
               value={port}
               onChange={(e) => setPort(Number(e.target.value))}
               placeholder="8080"
-              className="mt-1 block w-full rounded-md border border-line px-3 py-2 text-sm focus:border-blue-500 focus:outline-none dark:border-line-strong"
+              className="mt-1 block min-h-10 w-full rounded-md border border-line px-3 py-2 text-sm focus:border-blue-500 focus:outline-none dark:border-line-strong"
             />
           </div>
 
@@ -144,7 +145,7 @@ const CreateUpdateProxyModal: React.FC<CreateUpdateProxyModalProps> = ({
               type="text"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
-              className="mt-1 block w-full rounded-md border border-line px-3 py-2 text-sm focus:border-blue-500 focus:outline-none dark:border-line-strong"
+              className="mt-1 block min-h-10 w-full rounded-md border border-line px-3 py-2 text-sm focus:border-blue-500 focus:outline-none dark:border-line-strong"
             />
           </div>
 
@@ -156,7 +157,7 @@ const CreateUpdateProxyModal: React.FC<CreateUpdateProxyModalProps> = ({
               type="text"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="mt-1 block w-full rounded-md border border-line px-3 py-2 text-sm focus:border-blue-500 focus:outline-none dark:border-line-strong"
+              className="mt-1 block min-h-10 w-full rounded-md border border-line px-3 py-2 text-sm focus:border-blue-500 focus:outline-none dark:border-line-strong"
             />
           </div>
 
@@ -165,21 +166,21 @@ const CreateUpdateProxyModal: React.FC<CreateUpdateProxyModalProps> = ({
               type="button"
               onClick={onClose}
               disabled={isPending}
-              className="rounded-md bg-panel-raised px-4 py-2 text-sm font-medium text-fg-muted hover:bg-hover focus:outline-none dark:text-fg-subtle"
+              className="rounded-md bg-panel-raised min-h-10 px-4 py-2 text-sm font-medium text-fg-muted hover:bg-hover focus:outline-none dark:text-fg-subtle"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isPending}
-              className="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 focus:outline-none disabled:opacity-50"
+              className="rounded-md bg-blue-600 min-h-10 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 focus:outline-none disabled:opacity-50"
             >
               {isPending ? "Saving..." : proxyToEdit ? "Update" : "Create"}
             </button>
           </div>
         </form>
       </div>
-    </div>
+    </ModalOverlay>
   );
 };
 

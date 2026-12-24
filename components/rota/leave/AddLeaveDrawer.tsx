@@ -183,7 +183,7 @@ export default function AddLeaveDrawer({ staff, locations, onClose }: Props) {
             {result.created} leave {result.created === 1 ? "record" : "records"} added.
           </p>
           <div role="alert" className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3">
-            <p className="font-semibold text-amber-500">
+            <p className="font-semibold text-amber-800 dark:text-amber-500">
               {result.skipped.length} {result.skipped.length === 1 ? "person was" : "people were"} skipped
             </p>
             <ul className="mt-1 space-y-1 text-fg-muted">
@@ -216,7 +216,7 @@ export default function AddLeaveDrawer({ staff, locations, onClose }: Props) {
 
   return (
     <PopupLayout title="Add leave" maxWidthClassName="max-w-4xl" onClose={onClose}>
-      <form onSubmit={onSubmit} noValidate className="grid gap-5 md:grid-cols-[1fr_16rem]">
+      <form onSubmit={onSubmit} noValidate className="grid grid-cols-1 gap-5 md:grid-cols-[1fr_16rem]">
         <div className="flex min-w-0 flex-col gap-5">
           <div className="flex flex-col gap-1.5">
             <span className={labelClass}>Employees</span>
@@ -226,7 +226,7 @@ export default function AddLeaveDrawer({ staff, locations, onClose }: Props) {
                 return (
                   <label
                     key={s.id}
-                    className={`inline-flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-1.5 text-sm ${
+                    className={`inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border px-3 py-1.5 text-sm ${
                       on ? "border-main-color bg-main-color/10 text-fg" : "border-line text-fg-muted hover:bg-hover"
                     }`}
                   >
@@ -327,24 +327,24 @@ export default function AddLeaveDrawer({ staff, locations, onClose }: Props) {
             />
           )}
           {current?.firstError && (
-            <p role="alert" className="text-sm text-amber-500">
+            <p role="alert" className="text-sm text-amber-800 dark:text-amber-500">
               {current.firstError}
             </p>
           )}
           {gate.needsAcknowledge && current && (
             <div role="alert" className="flex flex-col gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-sm">
               {failed.length > 0 && (
-                <p className="text-amber-500">
+                <p className="text-amber-800 dark:text-amber-500">
                   Clashes could not be checked for {failed.length} {failed.length === 1 ? "person" : "people"}:{" "}
                   {failed.map((id) => nameOf.get(id) ?? id).join(", ")}. Their shifts can only be kept.
                 </p>
               )}
               {overCap && (
-                <p className="text-amber-500">
+                <p className="text-amber-800 dark:text-amber-500">
                   Only the first {PREVIEW_MAX} of {selectedCount} selected were checked. Shifts can only be kept.
                 </p>
               )}
-              <label className="inline-flex cursor-pointer items-center gap-2 text-fg">
+              <label className="inline-flex min-h-10 cursor-pointer items-center gap-2 text-fg">
                 <input
                   id="leave-ack"
                   type="checkbox"

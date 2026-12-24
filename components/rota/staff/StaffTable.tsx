@@ -1,5 +1,5 @@
 import { Fragment, useMemo } from "react";
-import Swal from "sweetalert2";
+import Swal from "../../ui/swal";
 import type {
   ReducedStaffListItem,
   RotaJobRole,
@@ -64,7 +64,7 @@ function StateCell({ item }: { item: StaffListItem }) {
       Signed in
     </span>
   ) : (
-    <span className={`${badge} border-amber-500/30 bg-amber-500/10 text-amber-500`}>
+    <span className={`${badge} border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-500`}>
       Not signed in yet
     </span>
   );

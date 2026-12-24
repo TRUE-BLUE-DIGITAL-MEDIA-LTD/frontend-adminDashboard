@@ -11,7 +11,7 @@ const services = vi.hoisted(() => ({
 }));
 const swal = vi.hoisted(() => ({ fire: vi.fn() }));
 vi.mock("../../../services/admin/landingPage", () => services);
-vi.mock("sweetalert2", () => ({ default: swal }));
+vi.mock("../../ui/swal", () => ({ default: swal }));
 
 import { placeLandingPage, setLandingPagePercent } from "./routeModel";
 import {

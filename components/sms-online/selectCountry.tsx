@@ -30,8 +30,7 @@ type SelectCountryProps = {
 function SelectCountry({ tariffs, query, setQuery }: SelectCountryProps) {
   return (
     <section
-      className="w-max rounded-lg border border-line  bg-panel 
- p-5 drop-shadow-xl"
+      className="relative w-full max-w-[26.625rem] rounded-lg border border-line bg-panel p-3 drop-shadow-xl sm:p-5 lg:max-w-[22.625rem]"
     >
       {tariffs.isLoading && (
         <div
@@ -59,7 +58,7 @@ function SelectCountry({ tariffs, query, setQuery }: SelectCountryProps) {
         />
         <IoSearchCircleSharp className="text-super-main-color absolute bottom-0 left-2 top-0 m-auto text-3xl" />
       </SearchField>
-      <ul className=" flex h-96 w-80 flex-col gap-2 overflow-auto">
+      <ul className="flex h-96 w-full flex-col gap-2 overflow-auto">
         {tariffs.data &&
           Object.entries(
             tariffs.data.pages[tariffs.data.pages.length - 1].countries,

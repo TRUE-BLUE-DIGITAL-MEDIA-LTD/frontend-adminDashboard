@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const { act } = React as unknown as { act: (cb: () => unknown) => void };
 
 vi.mock("../../../services/admin/account", () => ({ EditAccountService: vi.fn() }));
-vi.mock("sweetalert2", () => ({ default: { fire: vi.fn() } }));
+vi.mock("../../ui/swal", () => ({ default: { fire: vi.fn() } }));
 
 import { accountListsRole } from "../../../data/accoutListsRoles";
 import EditAccount from "./editAccount";
@@ -34,21 +34,19 @@ const render = (role: string) =>
       } as never),
     );
   });
-const select = () => host.querySelector('[role="combobox"]')!;
+const select = () => host.querySelector<HTMLSelectElement>('select[name="role"]')!;
 
 describe("EditAccount role", () => {
   it("offers staff", () => {
     render("partner");
-    act(() => {
-      select().dispatchEvent(new MouseEvent("mousedown", { bubbles: true, button: 0 }));
-    });
-    const options = [...document.body.querySelectorAll('[role="option"]')].map((o) => o.textContent);
+    const options = [...select().options].map((o) => o.textContent);
     expect(options).toEqual(["admin", "manager", "partner", "staff"]);
   });
 
   it("shows the role and the Rota note for a staff account", () => {
     render("staff");
-    expect(select().textContent).toBe("staff");
+    expect(select().value).toBe("staff");
+    expect(select().selectedOptions[0].textContent).toBe("staff");
     expect(host.textContent).toContain("Also add this person in Rota");
   });
 

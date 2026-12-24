@@ -55,7 +55,7 @@ export default function PendingRequests({ items, isLoading, error, onRetry, onDe
                 <p className="text-sm text-fg-muted">
                   {formatLeaveRange(l)} · {formatDays(l.totalDays)} {l.totalDays === 1 ? "day" : "days"}
                 </p>
-                {l.message && <p className="mt-0.5 truncate text-xs text-fg-subtle">“{l.message}”</p>}
+                {l.message && <p className="mt-0.5 break-words text-xs text-fg-subtle">“{l.message}”</p>}
               </div>
               <div className="flex flex-wrap items-center gap-3">
                 <span className="text-sm text-fg-muted">
@@ -65,7 +65,7 @@ export default function PendingRequests({ items, isLoading, error, onRetry, onDe
                   </span>
                 </span>
                 {exceedsRemaining(l, year) && (
-                  <span className="inline-flex rounded-full border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-xs font-semibold text-amber-500">
+                  <span className="inline-flex rounded-full border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-xs font-semibold text-amber-800 dark:text-amber-500">
                     Exceeds remaining
                   </span>
                 )}

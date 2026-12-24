@@ -20,7 +20,7 @@ export default function WorkingDaysPicker({ value, onToggle, disabled }: Props) 
             aria-pressed={on}
             disabled={disabled}
             onClick={() => onToggle(i)}
-            className={`h-9 w-11 rounded-lg border text-xs font-semibold transition disabled:cursor-not-allowed disabled:opacity-60 ${
+            className={`h-10 w-11 rounded-lg border text-xs font-semibold transition disabled:cursor-not-allowed disabled:opacity-60 ${
               on
                 ? "border-main-color bg-main-color/15 text-main-color"
                 : "border-line text-fg-subtle hover:bg-hover"

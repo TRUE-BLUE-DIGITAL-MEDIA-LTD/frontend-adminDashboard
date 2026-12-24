@@ -1,5 +1,5 @@
 import { Fragment, useState } from "react";
-import Swal from "sweetalert2";
+import Swal from "../../ui/swal";
 import PopupLayout from "../../../layouts/PopupLayout";
 import type { LeaveStatus, RotaLeave } from "../../../models";
 import { useCancelLeave, useLeaveRecords } from "../../../react-query/rota";
@@ -15,7 +15,7 @@ type Props = {
 };
 
 const STATUS_TONE: Record<LeaveStatus, string> = {
-  requested: "border-amber-500/30 bg-amber-500/10 text-amber-500",
+  requested: "border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-500",
   approved: "border-emerald-500/30 bg-emerald-500/10 text-emerald-500",
   denied: "border-rose-500/30 bg-rose-500/10 text-rose-500",
   cancelled: "border-line text-fg-subtle",
@@ -87,8 +87,8 @@ export default function StaffLeaveList({ staff, year, onClose }: Props) {
                     <p className="text-fg-muted">
                       {formatLeaveRange(l)} · {formatDays(l.totalDays)} {l.totalDays === 1 ? "day" : "days"}
                     </p>
-                    {l.message && <p className="truncate text-xs text-fg-subtle">“{l.message}”</p>}
-                    {l.managerMessage && <p className="truncate text-xs text-fg-subtle">Manager: “{l.managerMessage}”</p>}
+                    {l.message && <p className="break-words text-xs text-fg-subtle">“{l.message}”</p>}
+                    {l.managerMessage && <p className="break-words text-xs text-fg-subtle">Manager: “{l.managerMessage}”</p>}
                   </div>
                   {open && (
                     <div className="flex shrink-0 gap-2">

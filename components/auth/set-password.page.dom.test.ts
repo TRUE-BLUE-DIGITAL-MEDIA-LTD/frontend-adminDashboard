@@ -9,12 +9,13 @@ const asyncAct = act as unknown as (cb: () => Promise<void>) => Promise<void>;
 const mocks = vi.hoisted(() => ({
   accept: vi.fn(async (_d: unknown) => ({ ok: true })),
   replace: vi.fn(),
-  router: { isReady: true, query: {} as Record<string, unknown> },
+  search: "",
 }));
 
-vi.mock("next/router", () => ({
-  useRouter: () => ({ ...mocks.router, replace: mocks.replace }),
+vi.mock("next/navigation", () => ({
+  useSearchParams: () => new URLSearchParams(mocks.search),
 }));
+vi.mock("./withAuth", () => ({ withSuspense: (Page: unknown) => Page }));
 vi.mock("../../react-query/rota", () => ({
   useAcceptStaffInvite: () => ({ mutateAsync: mocks.accept, isPending: false }),
 }));
@@ -24,7 +25,7 @@ vi.mock("next/link", async () => {
 });
 vi.mock("../common/ThemeToggle", () => ({ default: () => null }));
 
-import SetPassword from "../../pages/auth/set-password";
+import SetPassword from "../../app/auth/set-password/page";
 import { SET_PASSWORD_TOKEN_KEY } from "./setPasswordToken";
 
 let container: HTMLDivElement;
@@ -35,12 +36,14 @@ beforeEach(() => {
   document.body.appendChild(container);
   root = createRoot(container);
   mocks.accept.mockClear();
-  mocks.replace.mockClear();
+  mocks.search = "";
+  vi.spyOn(window.history, "replaceState").mockImplementation((...args) => mocks.replace(...args));
   sessionStorage.clear();
 });
 afterEach(() => {
   act(() => root.unmount());
   container.remove();
+  vi.restoreAllMocks();
 });
 const render = () => act(() => root.render(React.createElement(SetPassword)));
 const q = (s: string) => document.body.querySelector(s) as HTMLInputElement | null;
@@ -53,15 +56,8 @@ function setValue(el: HTMLInputElement, v: string) {
 }
 
 describe("set-password page", () => {
-  it("renders nothing while the router is not ready", () => {
-    mocks.router = { isReady: false, query: {} };
-    render();
-    expect(q("form")).toBeNull();
-    expect(container.textContent).toBe("");
-  });
-
   it("shows the incomplete-link message without a token", () => {
-    mocks.router = { isReady: true, query: {} };
+    mocks.search = "";
     render();
     expect(document.body.textContent).toContain(
       "This link is incomplete. Open the link from your invite email again.",
@@ -70,13 +66,13 @@ describe("set-password page", () => {
     expect(mocks.replace).not.toHaveBeenCalled();
   });
 
-  it("uses the first token of an array, strips the URL once, and still submits", async () => {
-    mocks.router = { isReady: true, query: { token: ["a", "b"] } };
+  it("uses the first of repeated tokens, strips the URL once, and still submits", async () => {
+    mocks.search = "token=a&token=b";
     render();
     expect(mocks.replace).toHaveBeenCalledTimes(1);
-    expect(mocks.replace).toHaveBeenCalledWith("/auth/set-password", undefined, { shallow: true });
-    // the router drops the token after replace; the form must keep working
-    mocks.router = { isReady: true, query: {} };
+    expect(mocks.replace).toHaveBeenCalledWith(null, "", "/auth/set-password");
+    // useSearchParams drops the token after replaceState; the form must keep working
+    mocks.search = "";
     render();
     setValue(q("#new-password")!, "password1");
     setValue(q("#confirm-password")!, "password1");
@@ -88,24 +84,22 @@ describe("set-password page", () => {
   });
 
   it("shows the form on first load with a dummy token and strips the query", () => {
-    mocks.router = { isReady: true, query: { token: "dummy-invite" } };
+    mocks.search = "token=dummy-invite";
     render();
     expect(q("form")).not.toBeNull();
     expect(document.body.textContent).not.toContain("This link is incomplete");
     expect(sessionStorage.getItem(SET_PASSWORD_TOKEN_KEY)).toBe("dummy-invite");
-    expect(mocks.replace).toHaveBeenCalledWith("/auth/set-password", undefined, {
-      shallow: true,
-    });
+    expect(mocks.replace).toHaveBeenCalledWith(null, "", "/auth/set-password");
   });
 
   it("keeps the token after a remount that matches a reload of the stripped URL", () => {
-    mocks.router = { isReady: true, query: { token: "dummy-invite" } };
+    mocks.search = "token=dummy-invite";
     render();
     expect(q("form")).not.toBeNull();
 
     act(() => root.unmount());
     root = createRoot(container);
-    mocks.router = { isReady: true, query: {} };
+    mocks.search = "";
     mocks.replace.mockClear();
     render();
 
@@ -115,7 +109,7 @@ describe("set-password page", () => {
   });
 
   it("shows the incomplete-link message after a successful set and remount", async () => {
-    mocks.router = { isReady: true, query: { token: "dummy-invite" } };
+    mocks.search = "token=dummy-invite";
     render();
     setValue(q("#new-password")!, "password1");
     setValue(q("#confirm-password")!, "password1");
@@ -126,7 +120,7 @@ describe("set-password page", () => {
 
     act(() => root.unmount());
     root = createRoot(container);
-    mocks.router = { isReady: true, query: {} };
+    mocks.search = "";
     render();
     expect(document.body.textContent).toContain(
       "This link is incomplete. Open the link from your invite email again.",

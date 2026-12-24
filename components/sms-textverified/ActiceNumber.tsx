@@ -16,8 +16,8 @@ function ActiceNumber({ smsTextverified, sms, onOpen }: Props) {
   return (
     <div className=" w-full rounded-md bg-panel p-3 ring-1 ring-line-strong drop-shadow-xl">
       {triggerHide === false && (
-        <div className="flex justify-between border-b border-line-strong pb-2">
-          <div className="flex items-center justify-start gap-2">
+        <div className="flex flex-wrap justify-between gap-2 border-b border-line-strong pb-2">
+          <div className="flex flex-wrap items-center justify-start gap-2">
             <div className="relative h-5 w-7 overflow-hidden ">
               <Image
                 src={`/image/flags/1x1/${smsTextverified.country}.svg`}
@@ -30,16 +30,16 @@ function ActiceNumber({ smsTextverified, sms, onOpen }: Props) {
               {smsTextverified.phoneNumber}
             </h3>
 
-            <div className="flex items-center justify-center gap-1">
+            <div className="flex flex-wrap items-center justify-center gap-1">
               <button
                 onClick={() => onOpen(smsTextverified)}
-                className="flex h-8 w-16 items-center justify-center rounded-sm  bg-green-300 p-1 px-3 text-green-700 dark:text-green-400 hover:scale-105 active:scale-110"
+                className="flex h-10 w-16 items-center justify-center rounded-sm  bg-green-300 p-1 px-3 text-green-700 dark:bg-green-500/20 dark:text-green-400 hover:scale-105 active:scale-110"
               >
                 open
               </button>
             </div>
           </div>
-          <div className="flex items-center justify-start gap-2">
+          <div className="flex flex-wrap items-center justify-start gap-2">
             <h3 className="rounded-sm bg-green-500/20 p-1 px-3 text-sm font-normal">
               <Countdown
                 date={new Date(smsTextverified.expireAt)}
@@ -88,7 +88,7 @@ function ActiceNumber({ smsTextverified, sms, onOpen }: Props) {
             <ul className="flex max-h-40 flex-col overflow-auto">
               {sms.map((s) => {
                 return (
-                  <li key={s.id} className="flex w-full flex-col gap-1 py-2 ">
+                  <li key={s.id} className="flex w-full flex-col gap-1 break-words py-2">
                     <span>{s.parsedCode}</span>
                     <span>Message: {s.smsContent}</span>
                   </li>
@@ -103,10 +103,10 @@ function ActiceNumber({ smsTextverified, sms, onOpen }: Props) {
           )}
         </div>
       )}
-      <div className="flex h-5 w-full justify-end ">
+      <div className="flex w-full justify-end">
         <button
           onClick={() => setTriggerHide((prev) => !prev)}
-          className="flex items-center justify-center gap-2 rounded-lg border p-1 px-2 hover:bg-hover hover:text-fg"
+          className="flex min-h-10 items-center justify-center gap-2 rounded-lg border p-1 px-3 hover:bg-hover hover:text-fg"
         >
           {triggerHide === false ? (
             <>

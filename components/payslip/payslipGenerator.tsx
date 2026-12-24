@@ -9,8 +9,8 @@ import {
   TextArea,
   TextField,
 } from "react-aria-components";
-import { Calendar } from "primereact/calendar";
-import { Nullable } from "primereact/ts-helpers";
+import { Calendar } from "../ui/calendar";
+import { Nullable } from "../ui/types";
 import { useQuery } from "@tanstack/react-query";
 import {
   CreatePaySlipService,
@@ -18,8 +18,8 @@ import {
   GetAllPayslipByMonthsService,
 } from "../../services/admin/payslip";
 import moment from "moment";
-import Swal from "sweetalert2";
-import { Toast } from "primereact/toast";
+import Swal from "../ui/swal";
+import { Toast } from "../ui/toast";
 import CreatePayslip from "../forms/payslips/createPayslip";
 import { MdDelete, MdModeEdit, MdOutlineSummarize } from "react-icons/md";
 import { Deduction, Payslip } from "../../models";
@@ -81,6 +81,7 @@ function PayslipGenerator() {
       "</strong> <div>to confirm deleting</div>";
     const { value } = await Swal.fire({
       title: "Delete Payslip",
+      icon: "warning",
       input: "text",
       footer: "This action is irreversible.",
       html: content,
@@ -143,13 +144,13 @@ function PayslipGenerator() {
   return (
     <div className="flex w-full flex-col items-center ">
       <Toast ref={toast} />
-      <header className="mt-28 flex flex-col items-center justify-center py-5">
-        <h1 className="font-Poppins text-4xl font-semibold md:text-7xl">
-          <span className="text-icon-color">Pay</span>
+      <header className="mt-6 flex flex-col items-center justify-center px-3 py-5 text-center md:mt-28">
+        <h1 className="font-Poppins text-3xl font-semibold sm:text-4xl md:text-7xl">
+          <span className="text-cyan-800 dark:text-icon-color">Pay</span>
           <span>slip Generator</span>
         </h1>
       </header>
-      <main className="flex w-11/12 flex-col items-center justify-start gap-5 py-10  ">
+      <main className="flex w-full flex-col items-center justify-start gap-5 px-3 py-10 sm:w-11/12 sm:px-0">
         <TextField className="flex flex-col items-start justify-center gap-2">
           <Label className="">Pick Record Date</Label>
           <Calendar
@@ -192,14 +193,14 @@ function PayslipGenerator() {
           />
         )}
 
-        <div className="w-full rounded-lg bg-panel-raised p-5 ring-1 ring-line-strong">
+        <div className="w-full min-w-0 rounded-lg bg-panel-raised p-3 ring-1 ring-line-strong sm:p-5">
           <Form>
-            <div className="flex w-full justify-center gap-5 border-b-2">
+            <div className="flex w-full flex-col justify-center border-b-2 sm:flex-row sm:flex-wrap sm:gap-5">
               <Button
                 onPress={() => {
                   setTriggerDuplicatePayslip(true);
                 }}
-                className="my-5 flex w-max items-center justify-center gap-2 rounded-lg bg-green-400 px-10 py-2 font-bold text-black ring-line-strong transition duration-150
+                className="my-2 flex min-h-10 w-full items-center justify-center gap-2 rounded-lg bg-green-400 px-4 sm:my-5 sm:w-max sm:px-10 py-2 font-bold text-black ring-line-strong transition duration-150
 hover:bg-green-600 active:scale-105 active:ring-2"
               >
                 <IoDuplicateSharp />
@@ -207,7 +208,7 @@ hover:bg-green-600 active:scale-105 active:ring-2"
               </Button>
               <Button
                 onPress={() => setTriggerCreatePayslip(true)}
-                className="my-5 flex w-max items-center justify-center gap-2 rounded-lg bg-green-400 px-10 py-2 font-bold text-black ring-line-strong transition duration-150
+                className="my-2 flex min-h-10 w-full items-center justify-center gap-2 rounded-lg bg-green-400 px-4 sm:my-5 sm:w-max sm:px-10 py-2 font-bold text-black ring-line-strong transition duration-150
 hover:bg-green-600 active:scale-105 active:ring-2"
               >
                 <IoCreateSharp />
@@ -216,10 +217,10 @@ hover:bg-green-600 active:scale-105 active:ring-2"
             </div>
             {!overallData?.companySocialSecurity ||
             !overallData?.consultingFee ? (
-              <div className="flex w-full gap-5">
+              <div className="flex w-full flex-col sm:flex-row sm:flex-wrap sm:gap-5">
                 <Button
                   type="submit"
-                  className="my-5 flex w-max items-center justify-center gap-2 rounded-lg bg-panel-raised px-10 py-2 font-bold text-fg ring-line-strong transition duration-150
+                  className="my-2 flex min-h-10 w-full items-center justify-center gap-2 rounded-lg bg-panel-raised px-4 sm:my-5 sm:w-max sm:px-10 py-2 font-bold text-fg ring-line-strong transition duration-150
 hover:bg-green-600 active:scale-105 active:ring-2"
                 >
                   <FaPrint />
@@ -228,7 +229,7 @@ hover:bg-green-600 active:scale-105 active:ring-2"
 
                 <Button
                   type="submit"
-                  className="my-5 flex w-max items-center justify-center gap-2 rounded-lg bg-panel-raised px-10 py-2 font-bold text-fg ring-line-strong transition duration-150
+                  className="my-2 flex min-h-10 w-full items-center justify-center gap-2 rounded-lg bg-panel-raised px-4 sm:my-5 sm:w-max sm:px-10 py-2 font-bold text-fg ring-line-strong transition duration-150
 hover:bg-green-600 active:scale-105 active:ring-2"
                 >
                   <SiMicrosoftexcel />
@@ -236,11 +237,11 @@ hover:bg-green-600 active:scale-105 active:ring-2"
                 </Button>
               </div>
             ) : (
-              <div className="flex w-full gap-5">
+              <div className="flex w-full flex-col sm:flex-row sm:flex-wrap sm:gap-5">
                 <Link
                   role="button"
                   href={`/payslip/${moment(recordDate).toISOString()}?consultingFee=${overallData?.consultingFee && parseInt(overallData?.consultingFee.replace(/,/g, ""), 10)}&companySocialSecurity=${overallData?.companySocialSecurity && parseInt(overallData?.companySocialSecurity.replace(/,/g, ""), 10)}`}
-                  className="my-5 flex w-max items-center justify-center gap-2 rounded-lg bg-green-400 px-10 py-2 font-bold text-black ring-line-strong transition duration-150
+                  className="my-2 flex min-h-10 w-full items-center justify-center gap-2 rounded-lg bg-green-400 px-4 sm:my-5 sm:w-max sm:px-10 py-2 font-bold text-black ring-line-strong transition duration-150
 hover:bg-green-600 active:scale-105 active:ring-2"
                 >
                   <FaPrint />
@@ -257,7 +258,7 @@ hover:bg-green-600 active:scale-105 active:ring-2"
                 ) : (
                   <Button
                     onPress={handleDownloadExcelPayslip}
-                    className="my-5 flex w-max items-center justify-center gap-2 rounded-lg bg-green-400 px-10 py-2 font-bold text-black ring-line-strong transition duration-150
+                    className="my-2 flex min-h-10 w-full items-center justify-center gap-2 rounded-lg bg-green-400 px-4 sm:my-5 sm:w-max sm:px-10 py-2 font-bold text-black ring-line-strong transition duration-150
 hover:bg-green-600 active:scale-105 active:ring-2"
                   >
                     <SiMicrosoftexcel />
@@ -267,10 +268,10 @@ hover:bg-green-600 active:scale-105 active:ring-2"
               </div>
             )}
 
-            <div className="flex w-full  gap-5">
+            <div className="flex w-full flex-col gap-3 sm:flex-row sm:gap-5">
               <TextField
                 isRequired
-                className="flex flex-col"
+                className="flex min-w-0 flex-col"
                 aria-label="consultingFee"
               >
                 <Label>ค่าปรึกษาบัญชี</Label>
@@ -287,7 +288,7 @@ hover:bg-green-600 active:scale-105 active:ring-2"
               </TextField>
               <TextField
                 isRequired
-                className="flex flex-col"
+                className="flex min-w-0 flex-col"
                 aria-label="companySocialSecurity"
               >
                 <Label>ค่าประกันสังคมจากบริษัท</Label>
@@ -411,7 +412,7 @@ hover:bg-green-600 active:scale-105 active:ring-2"
                                   setSelectPayslip(payslip);
                                   setTriggerUpdatePayslip(true);
                                 }}
-                                className="flex items-center justify-center rounded-full bg-green-700 
+                                className="flex h-10 w-10 items-center justify-center rounded-full bg-green-700 
                               p-2 text-xl text-white transition duration-100 hover:bg-green-800 active:scale-105"
                               >
                                 <MdModeEdit />
@@ -423,7 +424,7 @@ hover:bg-green-600 active:scale-105 active:ring-2"
                                     name: payslip.name,
                                   })
                                 }
-                                className="flex items-center justify-center rounded-full bg-red-700 
+                                className="flex h-10 w-10 items-center justify-center rounded-full bg-red-700 
                               p-2 text-xl text-white transition duration-100 hover:bg-red-800 active:scale-105"
                               >
                                 <MdDelete />
@@ -437,12 +438,12 @@ hover:bg-green-600 active:scale-105 active:ring-2"
             </table>
           </div>
         </div>
-        <div className="w-full rounded-lg bg-panel-raised p-5 ring-1 ring-line-strong">
+        <div className="w-full min-w-0 rounded-lg bg-panel-raised p-3 ring-1 ring-line-strong sm:p-5">
           <h2 className="flex items-center justify-start gap-2 text-xl font-semibold text-fg">
             <MdOutlineSummarize />
             Summary
           </h2>
-          <ul className="mt-5 grid w-full grid-cols-4 gap-5">
+          <ul className="mt-5 grid w-full grid-cols-2 gap-3 [overflow-wrap:anywhere] sm:grid-cols-4 sm:gap-5">
             <li className="flex flex-col">
               <span>Total Salary</span>
               <span className="font-semibold">

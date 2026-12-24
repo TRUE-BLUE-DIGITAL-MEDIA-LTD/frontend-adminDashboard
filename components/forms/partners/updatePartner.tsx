@@ -1,6 +1,6 @@
-import { MenuItem, TextField as TextFieldMUI } from "@mui/material";
+import { MenuItem, TextField as TextFieldMUI } from "../../ui/textField";
 import { UseQueryResult } from "@tanstack/react-query";
-import { InputNumber } from "primereact/inputnumber";
+import { InputNumber } from "../../ui/inputNumber";
 import React, { useState } from "react";
 import {
   Button,
@@ -10,25 +10,12 @@ import {
   Label,
   TextField,
 } from "react-aria-components";
-import Swal from "sweetalert2";
+import Swal from "../../ui/swal";
 import { ErrorMessages, Pagination, Partner, User } from "../../../models";
 import { useTopupWithOutOxypoint } from "../../../react-query";
 import { ResponseGetAllAccountByPageService } from "../../../services/admin/account";
 import { UpdatePartnerService } from "../../../services/admin/partner";
-
-const darkFieldSx = {
-  "& .MuiInputLabel-root": { color: "rgb(var(--fg-muted))" },
-  "& .MuiInputLabel-root.Mui-focused": { color: "#00ABE4" },
-  "& .MuiOutlinedInput-root": {
-    color: "rgb(var(--fg))",
-    backgroundColor: "rgb(var(--surface) / 0.4)",
-    "& fieldset": { borderColor: "var(--line)" },
-    "&:hover fieldset": { borderColor: "var(--line-strong)" },
-    "&.Mui-focused fieldset": { borderColor: "#00ABE4" },
-  },
-  "& .MuiFormHelperText-root": { color: "rgb(var(--fg-muted))" },
-  "& .MuiSvgIcon-root": { color: "rgb(var(--fg-muted))" },
-};
+import { ModalOverlay } from "../../ui/modalOverlay";
 
 type UpdatePartnerProps = {
   accounts: UseQueryResult<ResponseGetAllAccountByPageService, Error>;
@@ -138,13 +125,18 @@ function UpdatePartner({
       setTopup(0);
     }
   };
+  const close = () => {
+    document.body.style.overflow = "auto";
+    setTriggerUpdatePartner(() => false);
+  };
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 font-Poppins">
+    <ModalOverlay onClose={close} className="z-50 flex items-center justify-center p-4 font-Poppins">
       <Form
         onSubmit={handleSummitUpdatePartner}
-        className="relative z-10 flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-line bg-panel text-fg shadow-2xl"
+        className="relative z-10 flex max-h-[90dvh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-line bg-panel text-fg shadow-2xl"
       >
-        <header className="flex shrink-0 items-center justify-between border-b border-line px-6 py-4">
+        <header className="flex shrink-0 items-center justify-between border-b border-line px-4 sm:px-6 py-4">
           <div>
             <h2 className="text-lg font-semibold text-fg">Update partner</h2>
             <p className="text-xs text-fg-subtle">
@@ -153,17 +145,14 @@ function UpdatePartner({
           </div>
           <button
             type="button"
-            onClick={() => {
-              document.body.style.overflow = "auto";
-              setTriggerUpdatePartner(() => false);
-            }}
-            className="rounded-lg px-2 py-1 text-fg-muted hover:bg-hover hover:text-fg"
+            onClick={close}
+            className="inline-flex min-h-10 min-w-10 shrink-0 items-center justify-center rounded-lg px-2 py-1 text-fg-muted hover:bg-hover hover:text-fg"
             aria-label="Close"
           >
             ✕
           </button>
         </header>
-        <div className="grid grid-cols-1 gap-4 overflow-y-auto px-6 py-5 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 overflow-y-auto px-4 sm:px-6 py-5 md:grid-cols-2">
           <TextField className="flex flex-col gap-1.5" isRequired>
             <Label className="text-xs font-medium text-fg-muted">
               Partner ID
@@ -199,20 +188,8 @@ function UpdatePartner({
             <TextFieldMUI
               required
               select
-              className="w-full"
+              className="w-full [&>div]:bg-surface/40"
               value={updatePartnerData?.managerId ?? ""}
-              sx={darkFieldSx}
-              SelectProps={{
-                MenuProps: {
-                  PaperProps: {
-                    sx: {
-                      bgcolor: "rgb(var(--panel))",
-                      color: "rgb(var(--fg))",
-                      border: "1px solid var(--line)",
-                    },
-                  },
-                },
-              }}
             >
               {accounts.data?.accounts.map((account) => {
                 return (
@@ -289,33 +266,30 @@ function UpdatePartner({
             <FieldError className="text-xs text-red-600" />
           </TextField>
         </div>
-        <div className="flex shrink-0 items-center justify-end gap-3 border-t border-line px-6 py-4">
+        <div className="flex shrink-0 items-center justify-end gap-3 border-t border-line px-4 sm:px-6 py-4">
           <Button
             type="button"
             onPress={() => {
               document.body.style.overflow = "auto";
               setTriggerUpdatePartner(() => false);
             }}
-            className="rounded-full px-4 py-2 text-sm font-medium text-fg-muted transition hover:bg-hover hover:text-fg"
+            className="min-h-10 rounded-full px-4 py-2 text-sm font-medium text-fg-muted transition hover:bg-hover hover:text-fg"
           >
             Cancel
           </Button>
           <Button
             type="submit"
-            className="rounded-full bg-fg px-5 py-2 text-sm font-semibold text-surface transition hover:bg-main-color hover:text-white"
+            className="min-h-10 rounded-full bg-fg px-5 py-2 text-sm font-semibold text-surface transition hover:bg-main-color hover:text-white"
           >
             Update
           </Button>
         </div>
       </Form>
       <footer
-        onClick={() => {
-          document.body.style.overflow = "auto";
-          setTriggerUpdatePartner(() => false);
-        }}
+        onClick={close}
         className="fixed inset-0 -z-10 bg-scrim"
       ></footer>
-    </div>
+    </ModalOverlay>
   );
 }
 

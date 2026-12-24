@@ -7,9 +7,9 @@ import {
 import { crSignificance, Significance } from "./significance";
 
 const BADGE_STYLES: Record<Significance, string> = {
-  significant: "border-rose-500/30 bg-rose-500/10 text-rose-300",
+  significant: "border-rose-500/30 bg-rose-500/10 text-rose-800 dark:text-rose-300",
   "not-significant": "border-line bg-panel-raised text-fg-muted",
-  insufficient: "border-amber-500/30 bg-amber-500/10 text-amber-300",
+  insufficient: "border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-300",
 };
 const BADGE_LABELS: Record<Significance, string> = {
   significant: "significant",
@@ -29,12 +29,12 @@ export default function CompareTable({
   const sorted = [...rows].sort((a, b) => b.ctr - a.ctr);
 
   return (
-    <div className="rounded-xl border border-line bg-surface/30 p-4">
+    <div className="min-w-0 rounded-xl border border-line bg-surface/30 p-3 sm:p-4">
       <h2 className="text-lg font-semibold tracking-tight text-fg">
         Landing page comparison
       </h2>
       {crossDomain ? (
-        <p className="mb-3 mt-1 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-sm text-amber-300">
+        <p className="mb-3 mt-1 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-sm text-amber-800 dark:text-amber-300">
           Cross-domain comparison — traffic sources differ, this is not a
           controlled A/B test.
         </p>
@@ -94,7 +94,7 @@ export default function CompareTable({
                   <td
                     className={`px-3 py-2.5 text-right tabular-nums ${
                       isLeader
-                        ? "font-semibold text-emerald-300"
+                        ? "font-semibold text-emerald-800 dark:text-emerald-300"
                         : "text-fg-muted"
                     }`}
                   >
@@ -116,7 +116,7 @@ export default function CompareTable({
                   </td>
                   <td className="px-3 py-2.5">
                     {isLeader ? (
-                      <span className="inline-flex rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-xs font-semibold text-emerald-300">
+                      <span className="inline-flex rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-xs font-semibold text-emerald-800 dark:text-emerald-300">
                         leader
                       </span>
                     ) : (

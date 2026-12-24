@@ -18,7 +18,7 @@ import {
 } from "../../services/tools/sms";
 import { useInView } from "react-intersection-observer";
 import { ErrorMessages } from "../../models";
-import Swal from "sweetalert2";
+import Swal from "../ui/swal";
 
 type SelectServiceProps = {
   tariffs: UseInfiniteQueryResult<
@@ -99,8 +99,7 @@ function SelectService({
   };
   return (
     <section
-      className="relative w-max rounded-lg border border-line  bg-panel 
- p-5 drop-shadow-xl"
+      className="relative w-full max-w-[26.625rem] rounded-lg border border-line bg-panel p-3 drop-shadow-xl sm:p-5"
     >
       {tariffs.isFetchingNextPage && (
         <div
@@ -128,7 +127,7 @@ function SelectService({
         />
         <IoSearchCircleSharp className="text-super-main-color absolute bottom-0 left-2 top-0 m-auto text-3xl" />
       </SearchField>
-      <ul className="  flex h-96 w-96 flex-col gap-2 overflow-auto px-5">
+      <ul className="flex h-96 w-full flex-col gap-2 overflow-auto sm:px-5">
         {tariffs.isLoading
           ? [...Array(8)].map((list, index) => {
               return (
@@ -174,7 +173,7 @@ function SelectService({
                         onClick={() =>
                           handleRequestNumber({ service_slug: value.slug })
                         }
-                        className="rounded-lg bg-blue-500/20 px-2 py-1 text-sm
+                        className="min-h-10 rounded-lg bg-blue-500/20 px-2 py-1 text-sm
                font-semibold text-blue-700 dark:text-blue-400 transition duration-100 hover:bg-blue-300 active:scale-105"
                       >
                         ${value.price}

@@ -1,7 +1,7 @@
 import React, { Fragment } from "react";
 import { DefinedQueryObserverResult } from "@tanstack/react-query";
 import { ResponseGetProvincesInCountryService } from "../../services/tools/postcode";
-import { Combobox, Transition } from "@headlessui/react";
+import { Combobox, Transition } from "../ui/combobox";
 import { FaAngleDown, FaCheck } from "react-icons/fa6";
 import { Country } from "./postcode";
 interface ProvinceInput {
@@ -58,9 +58,9 @@ function ProvinceInput({
         });
       }}
     >
-      <div className="relative mt-1 ">
+      <div className="relative mt-1 w-full">
         <label>Select A Province Or State</label>
-        <div className="relative w-80 cursor-default text-left shadow-md ">
+        <div className="relative w-full cursor-default text-left shadow-md">
           <Combobox.Input
             name="province"
             className="w-full appearance-none rounded-md border-none bg-panel py-5 pl-3 pr-10 text-sm leading-5 text-fg ring-2 ring-line-strong focus:bg-icon-color focus:text-black"
@@ -69,7 +69,7 @@ function ProvinceInput({
             }}
             onChange={handleChangeQueryPostcode}
           />
-          <Combobox.Button className="absolute inset-y-0 right-0 flex items-center pr-2">
+          <Combobox.Button className="absolute inset-y-0 right-0 flex w-10 items-center justify-center">
             <FaAngleDown />
           </Combobox.Button>
         </div>

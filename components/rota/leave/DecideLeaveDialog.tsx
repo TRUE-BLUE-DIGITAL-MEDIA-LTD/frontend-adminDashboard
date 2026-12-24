@@ -96,7 +96,7 @@ export default function DecideLeaveDialog({ leave, approve, locations, onClose, 
         )}
         {approve && state === "loading" && <p className="text-sm text-fg-subtle">Checking for clashing shifts…</p>}
         {approve && state === "error" && (
-          <p role="alert" className="text-sm text-amber-500">
+          <p role="alert" className="text-sm text-amber-800 dark:text-amber-500">
             Could not check for clashing shifts. Existing shifts will be kept.
           </p>
         )}

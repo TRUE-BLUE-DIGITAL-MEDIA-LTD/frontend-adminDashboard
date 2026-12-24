@@ -1,7 +1,7 @@
 import { useState } from "react";
 import Countdown from "react-countdown";
 import { IoMdEye, IoMdEyeOff } from "react-icons/io";
-import Swal from "sweetalert2";
+import Swal from "../ui/swal";
 import { ErrorMessages, SmsGetatext, SmsGetatextMessage } from "../../models";
 import { useCompleteSmsGetatext } from "../../react-query/sms-getatext";
 
@@ -43,8 +43,6 @@ function SmsGetatextCard({ smsGetatext, onCancel }: Props) {
         text: "Are you sure you want to cancel this number?",
         icon: "warning",
         showCancelButton: true,
-        confirmButtonColor: "#3085d6",
-        cancelButtonColor: "#d33",
         confirmButtonText: "Yes, cancel it!",
       });
 
@@ -65,7 +63,7 @@ function SmsGetatextCard({ smsGetatext, onCancel }: Props) {
               +1 {smsGetatext.phoneNumber}
             </h3>
           </div>
-          <div className="flex w-full items-center justify-end gap-2">
+          <div className="flex w-full flex-wrap items-center justify-end gap-2">
             <h3 className="flex h-8 items-center justify-center rounded-sm bg-green-500/20 p-1 px-3 text-sm font-normal">
               <Countdown
                 date={new Date(smsGetatext.expireAt)}
@@ -89,17 +87,17 @@ function SmsGetatextCard({ smsGetatext, onCancel }: Props) {
               />
             </h3>
 
-            <div className="flex items-center justify-center gap-1">
+            <div className="flex flex-wrap items-center justify-center gap-1">
               <button
                 disabled={completeNumber.isPending}
                 onClick={handleCompleteSms}
-                className="flex h-8 items-center justify-center rounded-sm bg-blue-300 p-1 px-3 text-blue-700 dark:text-blue-400 disabled:bg-blue-500/20"
+                className="flex h-10 items-center justify-center rounded-sm bg-blue-300 p-1 px-3 text-blue-700 dark:bg-blue-500/20 dark:text-blue-400 disabled:bg-blue-500/20"
               >
                 {completeNumber.isPending ? "Loading..." : "Complete"}
               </button>
               <button
                 onClick={handleCancelSms}
-                className="flex h-8 items-center justify-center rounded-sm bg-red-300 p-1 px-3 text-red-700 dark:text-red-400"
+                className="flex h-10 items-center justify-center rounded-sm bg-red-300 p-1 px-3 text-red-700 dark:bg-red-500/20 dark:text-red-400"
               >
                 cancel
               </button>
@@ -120,7 +118,7 @@ function SmsGetatextCard({ smsGetatext, onCancel }: Props) {
             <ul className="flex max-h-40 flex-col overflow-auto">
               {smsGetatext.messages.map((sms) => {
                 return (
-                  <li key={sms.id} className="flex w-full flex-col gap-1 py-2 ">
+                  <li key={sms.id} className="flex w-full flex-col gap-1 break-words py-2">
                     <span>Code: {sms.text}</span>
                     <span>
                       Received: {new Date(sms.receviedAt).toLocaleString()}
@@ -137,10 +135,10 @@ function SmsGetatextCard({ smsGetatext, onCancel }: Props) {
           )}
         </div>
       )}
-      <div className="flex h-5 w-full justify-end ">
+      <div className="flex w-full justify-end">
         <button
           onClick={() => setTriggerHide((prev) => !prev)}
-          className="flex items-center justify-center gap-2 rounded-lg border p-1 px-2 hover:bg-hover hover:text-fg"
+          className="flex min-h-10 items-center justify-center gap-2 rounded-lg border p-1 px-3 hover:bg-hover hover:text-fg"
         >
           {triggerHide === false ? (
             <>

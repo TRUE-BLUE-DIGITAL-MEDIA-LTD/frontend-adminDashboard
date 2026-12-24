@@ -51,7 +51,7 @@ export default function ProfilePhotoField({ name, image, onChanged }: Props) {
         <button
           type="button"
           onClick={() => input.current?.click()}
-          className="inline-flex items-center gap-2 rounded-full border border-line px-4 py-2 text-sm font-semibold text-fg transition hover:bg-hover"
+          className="inline-flex min-h-10 items-center gap-2 rounded-full border border-line px-4 py-2 text-sm font-semibold text-fg transition hover:bg-hover"
         >
           <FiCamera /> Change photo
         </button>

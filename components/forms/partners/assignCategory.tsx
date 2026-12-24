@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import React, { useEffect, useState } from "react";
 import { Form } from "react-aria-components";
-import Swal from "sweetalert2";
+import Swal from "../../ui/swal";
 import { Category, ErrorMessages, Partner } from "../../../models";
 import { GetAllCategories } from "../../../services/admin/categories";
 import {
@@ -9,6 +9,7 @@ import {
   DeleteCategoryOnPartnerService,
   GetCategoryPartnerByPartnerIdService,
 } from "../../../services/categoryOnPartner";
+import { ModalOverlay } from "../../ui/modalOverlay";
 
 type AssignCategoryProps = {
   selectPartner: Partner;
@@ -197,21 +198,23 @@ function AssignCategory({
       });
     }
   };
+  const close = () => {
+    setTriggerAssignCategory(() => false);
+    document.body.style.overflow = "auto";
+  };
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 font-Poppins">
-      <Form className="relative z-10 flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-line bg-panel text-fg shadow-2xl">
-        <header className="flex shrink-0 items-center justify-between border-b border-line px-6 py-4">
+    <ModalOverlay onClose={close} className="z-50 flex items-center justify-center p-4 font-Poppins">
+      <Form className="relative z-10 flex max-h-[90dvh] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-line bg-panel text-fg shadow-2xl">
+        <header className="flex shrink-0 items-center justify-between border-b border-line px-4 sm:px-6 py-4">
           <div>
             <h2 className="text-lg font-semibold text-fg">Assign category</h2>
             <p className="text-xs text-fg-subtle">{selectPartner.name}</p>
           </div>
           <button
             type="button"
-            onClick={() => {
-              setTriggerAssignCategory(() => false);
-              document.body.style.overflow = "auto";
-            }}
-            className="rounded-lg px-2 py-1 text-fg-muted hover:bg-hover hover:text-fg"
+            onClick={close}
+            className="inline-flex min-h-10 min-w-10 shrink-0 items-center justify-center rounded-lg px-2 py-1 text-fg-muted hover:bg-hover hover:text-fg"
             aria-label="Close"
           >
             ✕
@@ -271,13 +274,10 @@ function AssignCategory({
         </div>
       </Form>
       <footer
-        onClick={() => {
-          setTriggerAssignCategory(() => false);
-          document.body.style.overflow = "auto";
-        }}
+        onClick={close}
         className="fixed inset-0 -z-10 bg-scrim"
       ></footer>
-    </div>
+    </ModalOverlay>
   );
 }
 

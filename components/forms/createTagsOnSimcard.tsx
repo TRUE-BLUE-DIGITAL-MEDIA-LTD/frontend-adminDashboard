@@ -1,16 +1,17 @@
 import React, { useEffect, useState } from "react";
 import { Button, Form, Input } from "react-aria-components";
 import { ErrorMessages, SimCard } from "../../models";
-import { Dropdown } from "primereact/dropdown";
+import { Dropdown } from "../ui/dropdown";
 import { Service, services } from "../../data/services";
 import Image from "next/image";
 import { blurDataURL } from "../../data/blurDataURL";
-import Swal from "sweetalert2";
+import Swal from "../ui/swal";
 import { CreateTagOnSimcardService } from "../../services/simCard/tag";
 import { UseQueryResult } from "@tanstack/react-query";
 import { ResponseGetSimCardByPageService } from "../../services/simCard/simCard";
 import { MdDashboardCustomize } from "react-icons/md";
 import { FaList } from "react-icons/fa6";
+import { ModalOverlay } from "../ui/modalOverlay";
 
 type CreateTagsOnSimcardProps = {
   setTrigger: React.Dispatch<React.SetStateAction<boolean>>;
@@ -74,11 +75,13 @@ function CreateTagsOnSimcard({
       inputRefCustom.current.focus();
     }
   }, [triggerCustom]);
+  const close = () => setTrigger(() => false);
+
   return (
-    <div className=" fixed bottom-0 left-0 right-0 top-0 z-50 flex h-screen w-screen items-center justify-center">
+    <ModalOverlay onClose={close} className="z-50 flex items-center justify-center p-4">
       <Form
         onSubmit={handleAddTag}
-        className="relative flex h-max w-96 flex-col  items-center justify-start 
+        className="relative flex h-max max-h-[90dvh] w-full max-w-sm flex-col overflow-y-auto items-center justify-start 
         gap-5 rounded-lg border  border-line bg-panel  
         p-5 drop-shadow-xl"
       >
@@ -95,8 +98,8 @@ function CreateTagsOnSimcard({
             <button
               type="button"
               onClick={() => setTriggerCustom(() => false)}
-              className="flex w-28 items-center justify-center gap-1 rounded-md bg-green-300
-           px-2 py-1 text-sm text-green-600 hover:bg-green-400"
+              className="flex min-h-10 w-28 items-center justify-center gap-1 rounded-md bg-green-300
+           px-2 py-1 text-sm text-green-950 hover:bg-green-400"
             >
               select <FaList />
             </button>
@@ -106,8 +109,8 @@ function CreateTagsOnSimcard({
               onClick={() => {
                 setTriggerCustom(() => true);
               }}
-              className="flex w-28 items-center justify-center gap-1 rounded-md bg-green-300
-           px-2 py-1 text-sm text-green-600 hover:bg-green-400"
+              className="flex min-h-10 w-28 items-center justify-center gap-1 rounded-md bg-green-300
+           px-2 py-1 text-sm text-green-950 hover:bg-green-400"
             >
               custom <MdDashboardCustomize />
             </button>
@@ -150,16 +153,16 @@ function CreateTagsOnSimcard({
             )}
           />
         </div>
-        <Button type="submit" className="main-button rounded-md py-1">
+        <Button type="submit" className="main-button min-h-10 rounded-md py-1">
           add
         </Button>
       </Form>
       <footer
-        onClick={() => setTrigger(() => false)}
-        className="fixed bottom-0 left-0 right-0 top-0 -z-10 m-auto h-screen w-screen
+        onClick={close}
+        className="fixed bottom-0 left-0 right-0 top-0 -z-10 m-auto 
         bg-scrim  "
       ></footer>
-    </div>
+    </ModalOverlay>
   );
 }
 

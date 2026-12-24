@@ -62,7 +62,6 @@ function TextEditor({ value, onChange, allowMenu = true }: Props) {
             input.click();
           },
           plugins: [
-            "contextmenu",
             "advlist",
             "autolink",
             "lists",

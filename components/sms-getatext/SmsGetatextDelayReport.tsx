@@ -1,5 +1,5 @@
 import { useState } from "react";
-import Swal from "sweetalert2";
+import Swal from "../ui/swal";
 import { getSmsGetatextDelayedReport } from "../../services/sms-getatext";
 import { toCsv } from "../../utils";
 
@@ -78,7 +78,7 @@ function SmsGetatextDelayReport() {
           type="date"
           value={from}
           onChange={(e) => setFrom(e.target.value)}
-          className="rounded-md border border-line px-2 py-1 text-sm"
+          className="min-h-10 rounded-md border border-line px-2 py-1 text-sm"
         />
       </label>
       <label className="flex flex-col text-xs text-fg-muted">
@@ -87,14 +87,14 @@ function SmsGetatextDelayReport() {
           type="date"
           value={to}
           onChange={(e) => setTo(e.target.value)}
-          className="rounded-md border border-line px-2 py-1 text-sm"
+          className="min-h-10 rounded-md border border-line px-2 py-1 text-sm"
         />
       </label>
       <button
         type="button"
         onClick={handleDownload}
         disabled={isLoading}
-        className="rounded-md bg-panel px-3 py-1.5 text-sm font-semibold text-fg hover:bg-hover disabled:opacity-50"
+        className="min-h-10 rounded-md bg-panel px-3 py-1.5 text-sm font-semibold text-fg hover:bg-hover disabled:opacity-50"
       >
         {isLoading ? "Preparing..." : "Download delay report (CSV)"}
       </button>

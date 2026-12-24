@@ -30,16 +30,16 @@ function Bar({
   const pct = total > 0 ? Math.round((count / total) * 100) : 0;
   return (
     <div className="mb-2 flex items-center gap-2 text-sm">
-      <span className="w-36 truncate text-fg-muted sm:w-44" title={label}>
+      <span className="w-24 shrink-0 truncate text-fg-muted sm:w-44" title={label}>
         {label}
       </span>
-      <div className="h-2.5 flex-1 rounded-full bg-panel-raised">
+      <div className="h-2.5 min-w-0 flex-1 rounded-full bg-panel-raised">
         <div
           className={`h-2.5 rounded-full ${color}`}
           style={{ width: `${pct}%` }}
         />
       </div>
-      <span className="w-24 shrink-0 text-right text-xs tabular-nums text-fg-subtle">
+      <span className="w-20 shrink-0 text-right text-xs sm:w-24 tabular-nums text-fg-subtle">
         {count} ({pct}%)
       </span>
     </div>
@@ -54,7 +54,7 @@ function Section({
   children: React.ReactNode;
 }) {
   return (
-    <div className="rounded-xl border border-line bg-surface/30 p-4">
+    <div className="min-w-0 rounded-xl border border-line bg-surface/30 p-3 sm:p-4">
       <h3 className="mb-3 text-sm font-semibold text-fg">{title}</h3>
       {children}
     </div>
@@ -108,7 +108,7 @@ export default function LanderDetailPanel({
 
   return (
     <div className="mt-1">
-      <h2 className="mb-1 text-xl font-semibold tracking-tight text-fg">
+      <h2 className="mb-1 text-xl font-semibold tracking-tight text-fg [overflow-wrap:anywhere]">
         {d.landingPageName ?? d.landingPageId}
       </h2>
       <p className="mb-4 text-sm text-fg-subtle">

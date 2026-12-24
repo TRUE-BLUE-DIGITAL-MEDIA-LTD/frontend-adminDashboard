@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { useRouter } from "next/router";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import {
   DeleteLandingPageService,
@@ -7,10 +6,11 @@ import {
   GetAllLandingPageService,
   RemoveDomainNameFromLandingPageService,
 } from "../../services/admin/landingPage";
-import Swal from "sweetalert2";
+import Swal from "../ui/swal";
 import Link from "next/link";
 import { loadingNumber } from "../../data/loadingNumber";
-import { Pagination, Skeleton } from "@mui/material";
+import { Pagination } from "../ui/pagination";
+import { Skeleton } from "../ui/skeleton";
 import SpinLoading from "../../components/loadings/spinLoading";
 import { BiCopyAlt, BiSolidMessageSquareEdit } from "react-icons/bi";
 import { MdDelete } from "react-icons/md";
@@ -28,7 +28,6 @@ interface handleDeleteLandingPageParams {
 export default function LandingPageLists() {
   const [page, setPage] = useState(1);
   const [isLoading, setIsLoading] = useState(false);
-  const router = useRouter();
 
   const landingPages = useQuery({
     queryKey: ["landingPages", page],
@@ -45,8 +44,6 @@ export default function LandingPageLists() {
       text: "You won't be able to revert this!",
       icon: "warning",
       showCancelButton: true,
-      confirmButtonColor: "#3085d6",
-      cancelButtonColor: "#d33",
       confirmButtonText: "Yes, delete it!",
     }).then(async (result) => {
       if (result.isConfirmed) {
@@ -76,8 +73,6 @@ export default function LandingPageLists() {
       text: "You won't be able to revert this!",
       icon: "warning",
       showCancelButton: true,
-      confirmButtonColor: "#3085d6",
-      cancelButtonColor: "#d33",
       confirmButtonText: "Yes, delete it!",
     }).then(async (result) => {
       if (result.isConfirmed) {
@@ -134,10 +129,10 @@ export default function LandingPageLists() {
         </Link>
       </header>
       <main className="mt-10 flex w-full flex-col items-center justify-center gap-5 pb-20  ">
-        <div className="lg:w-10/12 xl:w-9/12 ">
+        <div className="relative w-full overflow-x-auto px-3 lg:w-10/12 xl:w-9/12">
           <table className="w-full table-auto border-collapse">
             <thead className="h-14 border-b-2 border-line-strong font-bold text-blue-700 dark:text-blue-400   drop-shadow-md ">
-              <tr className="sticky top-0 z-40 bg-panel ">
+              <tr className="sticky top-0 z-10 bg-panel ">
                 <td className=" px-5">Name</td>
                 <td>Domain</td>
                 <td>Language</td>
