@@ -11,7 +11,7 @@ const config: Config = {
   theme: {
     extend: {
       fontFamily: {
-        Poppins: ["Poppins", "sans-serif"],
+        Poppins: ["var(--font-poppins)", "sans-serif"],
       },
       transitionProperty: {
         width: "width",
