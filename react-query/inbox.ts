@@ -7,6 +7,8 @@ import {
   MarkEmailReadService,
 } from "../services/admin/inbox";
 
+export const INBOX_PAGE_SIZE = 20;
+
 export const keyInbox = {
   mailboxes: ["inbox-mailboxes"] as const,
   emails: (mailboxId: string, page: number) =>
@@ -27,9 +29,10 @@ export function useInboxEmails(mailboxId: string | null, page: number) {
   return useQuery({
     queryKey: keyInbox.emails(mailboxId ?? "", page),
     queryFn: () =>
-      ListInboundEmailsService({ mailboxId: mailboxId!, page, limit: 20 }),
+      ListInboundEmailsService({ mailboxId: mailboxId!, page, limit: INBOX_PAGE_SIZE }),
     enabled: !!mailboxId,
     staleTime: 30 * 1000,
+    refetchInterval: 60 * 1000, // in step with the unread counts
   });
 }
 
