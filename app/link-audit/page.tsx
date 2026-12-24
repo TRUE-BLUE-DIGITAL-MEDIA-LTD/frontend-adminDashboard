@@ -33,10 +33,10 @@ const STATUS_OPTIONS: { label: string; value: string }[] = [
 ];
 
 const statusPillClass: Record<LinkAuditStatus, string> = {
-  OK: "border-emerald-500/30 bg-emerald-500/10 text-emerald-300",
-  MISMATCH: "border-rose-500/30 bg-rose-500/10 text-rose-300",
-  ERROR: "border-rose-500/40 bg-rose-500/15 text-rose-200",
-  NO_SMARTLINK: "border-amber-500/30 bg-amber-500/10 text-amber-300",
+  OK: "border-emerald-500/30 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300",
+  MISMATCH: "border-rose-500/30 bg-rose-500/10 text-rose-800 dark:text-rose-300",
+  ERROR: "border-rose-500/40 bg-rose-500/15 text-rose-800 dark:text-rose-200",
+  NO_SMARTLINK: "border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-300",
   UNASSIGNED: "border-line bg-panel-raised text-fg-muted",
 };
 
@@ -153,7 +153,7 @@ function Index({ user }: { user: User }) {
                   type="button"
                   disabled={bulkRunning}
                   onClick={runBulkFix}
-                  className="inline-flex items-center justify-center gap-2 min-h-10 rounded-full border border-rose-500/40 bg-rose-500/15 px-4 py-2 text-sm font-semibold text-rose-200 transition hover:bg-rose-500/25 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="inline-flex items-center justify-center gap-2 min-h-10 rounded-full border border-rose-500/40 bg-rose-500/15 px-4 py-2 text-sm font-semibold text-rose-800 dark:text-rose-200 transition hover:bg-rose-500/25 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <FiTool className="text-base" />
                   {bulkProgress
@@ -218,7 +218,7 @@ function Index({ user }: { user: User }) {
           </div>
 
           {bulkSummary && (
-            <div className="mx-4 mt-3 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-sm text-emerald-200 sm:mx-5">
+            <div className="mx-4 mt-3 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-sm text-emerald-800 dark:text-emerald-200 sm:mx-5">
               {bulkSummary}
             </div>
           )}

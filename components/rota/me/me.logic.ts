@@ -108,7 +108,7 @@ export const STATUS_LABEL: Record<RotaLeave["status"], string> = {
 };
 
 export const STATUS_CLASS: Record<RotaLeave["status"], string> = {
-  requested: "bg-amber-500/15 text-amber-500",
+  requested: "bg-amber-500/15 text-amber-800 dark:text-amber-500",
   approved: "bg-emerald-500/15 text-emerald-500",
   denied: "bg-rose-500/15 text-rose-500",
   cancelled: "bg-hover text-fg-muted",

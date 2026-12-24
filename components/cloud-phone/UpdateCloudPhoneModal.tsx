@@ -20,6 +20,7 @@ import {
   useUpdateCloudPhone,
 } from "../../react-query/cloud-phone";
 import ManageProxiesModal from "./ManageProxiesModal";
+import { ModalOverlay } from "../ui/modalOverlay";
 
 interface UpdateCloudPhoneModalProps {
   isOpen: boolean;
@@ -248,7 +249,7 @@ const UpdateCloudPhoneModal: React.FC<UpdateCloudPhoneModalProps> = ({
   if (!isOpen || !data) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-surface bg-opacity-50 p-3 backdrop-blur-sm">
+    <ModalOverlay onClose={onClose} closeOnEscape={!isUpdatePending && !isGpsPending} className="z-50 flex items-center justify-center overflow-y-auto bg-surface bg-opacity-50 p-3 backdrop-blur-sm">
       <div className="max-h-[90dvh] w-full max-w-3xl overflow-y-auto rounded-xl bg-panel p-4 shadow-2xl sm:p-6">
         <div className="mb-6 flex items-center justify-between">
           <h2 className="text-xl font-bold text-fg">Edit proxy</h2>
@@ -694,7 +695,7 @@ const UpdateCloudPhoneModal: React.FC<UpdateCloudPhoneModalProps> = ({
         isOpen={isManageProxiesOpen}
         onClose={() => setIsManageProxiesOpen(false)}
       />
-    </div>
+    </ModalOverlay>
   );
 };
 

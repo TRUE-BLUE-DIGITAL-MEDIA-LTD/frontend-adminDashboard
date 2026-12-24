@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { withLoader } from "../../../components/auth/withAuth";
+import { checkUser } from "../../../utils/auth/guard";
 import { GetAllPayslipByMonthsService } from "../../../services/admin/payslip";
 import { Deduction, Payslip } from "../../../models";
 import Image from "next/image";
@@ -410,12 +411,16 @@ function Index({
   );
 }
 
-export default withLoader(Index, async ({ params, searchParams }) => ({
-  props: {
-    payslips: await GetAllPayslipByMonthsService({
-      recordDate: decodeURIComponent(String(params.recordDate)),
-    }),
-    companySocialSecurity: searchParams.get("companySocialSecurity") ?? "",
-    consultingFee: searchParams.get("consultingFee") ?? "",
-  },
-}));
+export default withLoader(Index, async ({ token, pathname, params, searchParams }) => {
+  const session = await checkUser(token, pathname);
+  if ("redirect" in session) return session;
+  return {
+    props: {
+      payslips: await GetAllPayslipByMonthsService({
+        recordDate: decodeURIComponent(String(params.recordDate)),
+      }),
+      companySocialSecurity: searchParams.get("companySocialSecurity") ?? "",
+      consultingFee: searchParams.get("consultingFee") ?? "",
+    },
+  };
+});

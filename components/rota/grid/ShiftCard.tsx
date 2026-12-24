@@ -42,7 +42,7 @@ export default function ShiftCard({
             className={
               compact
                 ? "sr-only"
-                : "ml-auto shrink-0 rounded-full bg-amber-500/15 px-1.5 text-[10px] font-semibold uppercase tracking-wide text-amber-500"
+                : "ml-auto shrink-0 rounded-full bg-amber-500/15 px-1.5 text-[10px] font-semibold uppercase tracking-wide text-amber-800 dark:text-amber-500"
             }
           >
             Draft

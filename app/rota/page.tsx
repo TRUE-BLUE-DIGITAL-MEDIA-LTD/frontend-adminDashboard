@@ -148,7 +148,7 @@ function RotaPage({ user, me: serverMe }: Props) {
           />
 
           {canEdit && state.location?.isArchived && (
-            <div className="flex items-center gap-2 border-b border-amber-500/30 bg-amber-500/10 px-5 py-2.5 text-sm text-amber-500">
+            <div className="flex items-center gap-2 border-b border-amber-500/30 bg-amber-500/10 px-5 py-2.5 text-sm text-amber-800 dark:text-amber-500">
               <FiLock aria-hidden="true" className="shrink-0" size={14} />
               This location is archived, so its rota is read-only.
             </div>

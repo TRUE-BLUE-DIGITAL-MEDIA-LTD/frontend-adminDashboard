@@ -85,7 +85,7 @@ export default function ImageField({
             {uploading ? "Uploading…" : "Upload image"}
           </button>
           {error && (
-            <span role="alert" className="text-xs text-rose-400">
+            <span role="alert" className="text-xs text-rose-800 dark:text-rose-400">
               {error}
             </span>
           )}

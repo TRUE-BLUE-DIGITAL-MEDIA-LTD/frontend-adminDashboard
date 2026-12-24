@@ -5,6 +5,7 @@ import { ResetPasswordAccountService } from "../../../services/admin/account";
 import { Button } from "../../ui/button";
 import { TextField } from "../../ui/textField";
 import { Visibility, VisibilityOff } from "../../ui/icons";
+import { ModalOverlay } from "../../ui/modalOverlay";
 
 interface ResetPassword {
   setTriggerResetPassword: React.Dispatch<React.SetStateAction<boolean>>;
@@ -54,8 +55,13 @@ function ResetPassword({
       Swal.fire("error!", err.message?.toString(), "error");
     }
   };
+  const close = () => {
+    document.body.style.overflow = "auto";
+    setTriggerResetPassword(false);
+  };
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <ModalOverlay onClose={close} className="z-50 flex items-center justify-center p-4">
       <form
         className="relative z-10 flex max-h-[90dvh] w-full max-w-md flex-col overflow-hidden rounded-2xl border border-line bg-panel text-fg shadow-2xl"
         onSubmit={handleSubmit}
@@ -69,10 +75,7 @@ function ResetPassword({
           </div>
           <button
             type="button"
-            onClick={() => {
-              document.body.style.overflow = "auto";
-              setTriggerResetPassword(false);
-            }}
+            onClick={close}
             className="inline-flex min-h-10 min-w-10 shrink-0 items-center justify-center rounded-lg px-2 py-1 text-fg-muted hover:bg-hover hover:text-fg"
             aria-label="Close"
           >
@@ -107,10 +110,7 @@ function ResetPassword({
         <div className="flex shrink-0 items-center justify-end gap-3 border-t border-line px-4 sm:px-6 py-4">
           <button
             type="button"
-            onClick={() => {
-              document.body.style.overflow = "auto";
-              setTriggerResetPassword(false);
-            }}
+            onClick={close}
             className="min-h-10 rounded-full px-4 py-2 text-sm font-medium text-fg-muted transition hover:bg-hover hover:text-fg"
           >
             Cancel
@@ -124,13 +124,10 @@ function ResetPassword({
         </div>
       </form>
       <footer
-        onClick={() => {
-          document.body.style.overflow = "auto";
-          setTriggerResetPassword(false);
-        }}
+        onClick={close}
         className="fixed inset-0 -z-10 bg-scrim"
       ></footer>
-    </div>
+    </ModalOverlay>
   );
 }
 

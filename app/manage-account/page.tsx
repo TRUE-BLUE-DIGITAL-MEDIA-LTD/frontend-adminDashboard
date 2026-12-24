@@ -132,7 +132,7 @@ function Index({ user }: { user: User }) {
                     }}
                     className={`min-h-10 rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
                       view === "suspended"
-                        ? "bg-rose-500/20 text-rose-300"
+                        ? "bg-rose-500/20 text-rose-800 dark:text-rose-300"
                         : "text-fg-muted hover:text-fg"
                     }`}
                   >
@@ -254,7 +254,7 @@ function Index({ user }: { user: User }) {
                                 }}
                                 className={`inline-flex min-h-10 max-w-[10rem] items-center gap-1.5 truncate rounded-full border px-2.5 py-1 text-[11px] font-medium transition ${
                                   account.partner
-                                    ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20"
+                                    ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-500/20"
                                     : "border-line bg-panel-raised text-fg-muted hover:bg-hover"
                                 }`}
                                 title={
@@ -291,7 +291,7 @@ function Index({ user }: { user: User }) {
                                       email: account.email,
                                     })
                                   }
-                                  className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-indigo-300 transition hover:bg-indigo-500/10"
+                                  className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-indigo-800 dark:text-indigo-300 transition hover:bg-indigo-500/10"
                                 >
                                   <FiLogIn className="text-base" />
                                 </button>
@@ -302,7 +302,7 @@ function Index({ user }: { user: User }) {
                                     setTriggerResetPassword(() => true);
                                     document.body.style.overflow = "hidden";
                                   }}
-                                  className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-amber-300 transition hover:bg-amber-500/10"
+                                  className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-amber-800 dark:text-amber-300 transition hover:bg-amber-500/10"
                                 >
                                   <FiKey className="text-base" />
                                 </button>
@@ -320,7 +320,7 @@ function Index({ user }: { user: User }) {
                                       refetch: accounts.refetch,
                                     })
                                   }
-                                  className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-amber-300 transition hover:bg-amber-500/10 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent"
+                                  className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-amber-800 dark:text-amber-300 transition hover:bg-amber-500/10 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent"
                                 >
                                   <FiSmartphone className="text-base" />
                                 </button>
@@ -345,7 +345,7 @@ function Index({ user }: { user: User }) {
                                         refetch: accounts.refetch,
                                       })
                                     }
-                                    className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-rose-400 transition hover:bg-rose-500/10 hover:text-rose-300"
+                                    className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-rose-800 dark:text-rose-400 transition hover:bg-rose-500/10 hover:text-rose-900 dark:hover:text-rose-300"
                                   >
                                     <FiTrash2 className="text-base" />
                                   </button>
@@ -359,7 +359,7 @@ function Index({ user }: { user: User }) {
                                         refetch: accounts.refetch,
                                       })
                                     }
-                                    className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-emerald-400 transition hover:bg-emerald-500/10"
+                                    className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-emerald-800 dark:text-emerald-400 transition hover:bg-emerald-500/10"
                                   >
                                     <FiRotateCcw className="text-base" />
                                   </button>

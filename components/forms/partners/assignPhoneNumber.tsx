@@ -34,6 +34,7 @@ import { InputNumber } from "../../ui/inputNumber";
 import { Nullable } from "../../ui/types";
 import { ResponseGetSimCardByPageService } from "../../../services/simCard/simCard";
 import { IoMdPerson } from "react-icons/io";
+import { ModalOverlay } from "../../ui/modalOverlay";
 const availableSlot = ["available", "unavailable"];
 
 
@@ -276,10 +277,13 @@ function AssignPhoneNumber({
     }
   };
 
+  const close = () => {
+    setTriggerAssignNumber(() => false);
+    document.body.style.overflow = "auto";
+  };
+
   return (
-    <div
-      className="fixed inset-0 z-50 flex flex-col items-center justify-start gap-5 overflow-y-auto p-4 font-Poppins lg:flex-row lg:justify-center lg:overflow-visible"
-    >
+    <ModalOverlay onClose={close} label="Assign phone number" className="z-50 flex flex-col items-center justify-start gap-5 overflow-y-auto p-4 font-Poppins lg:flex-row lg:justify-center lg:overflow-visible">
       <div className="relative z-10 flex max-h-[35dvh] w-full max-w-md shrink-0 flex-col overflow-hidden rounded-2xl border border-line bg-panel text-fg shadow-2xl lg:h-[40rem] lg:max-h-[90dvh] lg:w-96 lg:shrink">
         <header className="shrink-0 border-b border-line px-5 py-4">
           <h2 className="text-sm font-semibold text-fg">
@@ -302,7 +306,7 @@ function AssignPhoneNumber({
                     "($1) $2-$3",
                   )}
                 </span>
-                <span className="rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">
+                <span className="rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-800 dark:text-emerald-300">
                   OWN
                 </span>
               </li>
@@ -339,10 +343,7 @@ function AssignPhoneNumber({
               </button>
               <button
                 type="button"
-                onClick={() => {
-                  setTriggerAssignNumber(() => false);
-                  document.body.style.overflow = "auto";
-                }}
+                onClick={close}
                 className="inline-flex min-h-10 min-w-10 shrink-0 items-center justify-center rounded-lg px-2 py-1 text-fg-muted hover:bg-hover hover:text-fg"
                 aria-label="Close"
               >
@@ -483,7 +484,7 @@ function AssignPhoneNumber({
                               })
                             }
                             type="button"
-                            className="group min-h-10 rounded-full border border-rose-500/40 bg-rose-500/20 px-3 py-1.5 text-xs font-semibold text-rose-300 transition hover:bg-rose-500/30"
+                            className="group min-h-10 rounded-full border border-rose-500/40 bg-rose-500/20 px-3 py-1.5 text-xs font-semibold text-rose-800 dark:text-rose-300 transition hover:bg-rose-500/30"
                           >
                             <span className="block group-hover:hidden [@media(hover:none)]:hidden">
                               Assigned
@@ -534,13 +535,10 @@ function AssignPhoneNumber({
       </Form>
 
       <footer
-        onClick={() => {
-          setTriggerAssignNumber(() => false);
-          document.body.style.overflow = "auto";
-        }}
+        onClick={close}
         className="fixed inset-0 -z-10 bg-scrim"
       ></footer>
-    </div>
+    </ModalOverlay>
   );
 }
 

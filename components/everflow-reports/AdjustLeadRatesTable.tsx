@@ -316,7 +316,7 @@ const AdjustLeadRatesTable = ({
                               className="transition-colors hover:bg-hover"
                             >
                               <td className="px-3 py-3 sm:px-5">
-                                <span className="inline-flex items-center rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-xs font-medium text-emerald-300">
+                                <span className="inline-flex items-center rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-xs font-medium text-emerald-800 dark:text-emerald-300">
                                   {rate.type}
                                 </span>
                               </td>
@@ -340,12 +340,12 @@ const AdjustLeadRatesTable = ({
                                 </td>
                               ) : null}
                               <td className="px-3 py-3 sm:px-5">
-                                <span className="inline-flex items-center rounded-full bg-sky-500/15 px-2.5 py-0.5 text-xs font-medium text-sky-300">
+                                <span className="inline-flex items-center rounded-full bg-sky-500/15 px-2.5 py-0.5 text-xs font-medium text-sky-800 dark:text-sky-300">
                                   {rate.targetCurrency}
                                 </span>
                               </td>
                               <td className="px-3 py-3 sm:px-5">
-                                <span className="inline-flex items-center rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-xs font-medium text-emerald-300">
+                                <span className="inline-flex items-center rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-xs font-medium text-emerald-800 dark:text-emerald-300">
                                   {rate.convertedCurrency}
                                 </span>
                               </td>
@@ -387,7 +387,7 @@ const AdjustLeadRatesTable = ({
                                     <button
                                       type="button"
                                       onClick={() => handleDelete(rate.id)}
-                                      className="flex h-10 w-10 items-center justify-center rounded-lg text-fg-muted transition-colors hover:bg-hover hover:text-rose-400"
+                                      className="flex h-10 w-10 items-center justify-center rounded-lg text-fg-muted transition-colors hover:bg-hover hover:text-rose-900 dark:hover:text-rose-400"
                                       title="Delete"
                                     >
                                       <FaTrash />

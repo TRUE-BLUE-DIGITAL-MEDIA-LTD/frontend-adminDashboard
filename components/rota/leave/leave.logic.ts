@@ -44,7 +44,7 @@ export type Tone = "ok" | "low" | "none";
 
 const TONE_CLASS: Record<Tone, string> = {
   ok: "text-emerald-500",
-  low: "text-amber-500",
+  low: "text-amber-800 dark:text-amber-500",
   none: "text-rose-500",
 };
 /** The single remainingTone -> theme colour mapping. */

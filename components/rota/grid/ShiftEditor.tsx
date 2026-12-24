@@ -85,32 +85,17 @@ export default function ShiftEditor({ locationId, timezone, person, date, shift,
   const timesLocked = !!shift && durationMinutes >= 1440;
 
   const startRef = useRef<HTMLInputElement>(null);
-  const busyRef = useRef(busy);
-  busyRef.current = busy;
-  const closeRef = useRef(onClose);
-  closeRef.current = onClose;
   const shiftId = shift?.id;
 
   useEffect(() => {
-    // Modal focus handling: focus Start on open, give focus back to the opener on close.
-    const opener = document.activeElement as HTMLElement | null;
     startRef.current?.focus();
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape" || busyRef.current) return;
-      if (document.querySelector(".swal2-popup:not(.swal2-toast)")) return; // a modal alert owns Escape; toasts do not
-      closeRef.current();
-    };
-    document.addEventListener("keydown", onKey);
     return () => {
-      document.removeEventListener("keydown", onKey);
+      // PopupLayout has already given focus back to the opener, unless the grid replaced it.
+      if (document.activeElement && document.activeElement !== document.body) return;
       const selector = shiftId
         ? '[data-shift-id="' + shiftId + '"]'
         : 'td[data-staff="' + person.id + '"][data-date="' + date + '"]';
-      const target =
-        opener && opener.isConnected && opener !== document.body
-          ? opener
-          : (document.querySelector(selector) as HTMLElement | null);
-      target?.focus();
+      document.querySelector<HTMLElement>(selector)?.focus();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -194,11 +179,8 @@ export default function ShiftEditor({ locationId, timezone, person, date, shift,
   const overnight = !timesLocked && TIME_RE.test(start) && TIME_RE.test(end) && end < start;
 
   return (
-    <PopupLayout shell={false} onClose={onClose}>
+    <PopupLayout shell={false} closeOnEscape={!busy} onClose={onClose}>
       <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="shift-editor-title"
         className="flex max-h-[90dvh] w-[calc(100vw-2rem)] max-w-md flex-col overflow-hidden rounded-2xl border border-line bg-panel text-fg shadow-2xl"
       >
         <header className="flex shrink-0 items-center justify-between gap-3 border-b border-line px-5 py-4 sm:px-6">
@@ -210,7 +192,7 @@ export default function ShiftEditor({ locationId, timezone, person, date, shift,
               {initials(person.name)}
             </span>
             <div className="min-w-0">
-              <h2 id="shift-editor-title" className="text-base font-semibold tracking-tight text-fg">
+              <h2 className="text-base font-semibold tracking-tight text-fg">
                 {editing ? "Edit shift" : "Add shift"}
               </h2>
               <p className="mt-0.5 truncate text-xs text-fg-muted">{person.name + " · " + dayLabel}</p>

@@ -18,6 +18,7 @@ import {
   useSetGps,
   useUpdateCloudPhone,
 } from "../../react-query/cloud-phone";
+import { ModalOverlay } from "../ui/modalOverlay";
 
 interface ChangeProxyModalProps {
   isOpen: boolean;
@@ -174,7 +175,7 @@ const ChangeProxyModal: React.FC<ChangeProxyModalProps> = ({
   if (!isOpen || !data) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-surface bg-opacity-50 p-3 backdrop-blur-sm">
+    <ModalOverlay onClose={onClose} closeOnEscape={!isUpdatePending && !isGpsPending} className="z-50 flex items-center justify-center overflow-y-auto bg-surface bg-opacity-50 p-3 backdrop-blur-sm">
       <div className="max-h-[90dvh] w-full max-w-2xl overflow-y-auto rounded-xl bg-panel p-4 shadow-2xl sm:p-6">
         <div className="mb-6 flex items-center justify-between">
           <h2 className="text-xl font-bold text-fg">Edit proxy</h2>
@@ -483,7 +484,7 @@ const ChangeProxyModal: React.FC<ChangeProxyModalProps> = ({
           </div>
         </form>
       </div>
-    </div>
+    </ModalOverlay>
   );
 };
 

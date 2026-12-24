@@ -18,6 +18,7 @@ import LanderDetailPanel from "../../components/analytics/LanderDetailPanel";
 import LanderTable from "../../components/analytics/LanderTable";
 import withAuth from "../../components/auth/withAuth";
 import DashboardLayout from "../../layouts/dashboardLayout";
+import { ModalOverlay } from "../../components/ui/modalOverlay";
 import { User } from "../../models";
 import { ListLanderAnalyticsService } from "../../services/admin/analytics";
 
@@ -225,7 +226,7 @@ function Index({ user }: { user: User }) {
           </div>
 
           {preset === "custom" && !range && (
-            <p className="px-4 py-2 text-sm text-amber-300 sm:px-5">
+            <p className="px-4 py-2 text-sm text-amber-800 dark:text-amber-300 sm:px-5">
               Pick a valid from/to date to load data.
             </p>
           )}
@@ -253,7 +254,7 @@ function Index({ user }: { user: User }) {
                   <button
                     type="button"
                     onClick={() => setCompareIds([])}
-                    className="min-h-10 rounded-full border border-line bg-panel-raised px-3 py-1 text-xs font-semibold text-fg-muted transition hover:border-rose-500/40 hover:bg-rose-500/10 hover:text-rose-200"
+                    className="min-h-10 rounded-full border border-line bg-panel-raised px-3 py-1 text-xs font-semibold text-fg-muted transition hover:border-rose-500/40 hover:bg-rose-500/10 hover:text-rose-900 dark:hover:text-rose-200"
                   >
                     Clear selection ({compareIds.length})
                   </button>
@@ -286,8 +287,10 @@ function Index({ user }: { user: User }) {
               )}
 
               {selected && range && (
-                <div
-                  className="fixed inset-0 z-50 flex items-center justify-center bg-scrim p-3 sm:p-4"
+                <ModalOverlay
+                  label="Landing page details"
+                  onClose={() => setSelected(null)}
+                  className="z-50 flex items-center justify-center bg-scrim p-3 sm:p-4"
                   onClick={() => setSelected(null)}
                 >
                   <div
@@ -311,7 +314,7 @@ function Index({ user }: { user: User }) {
                       live={isLive}
                     />
                   </div>
-                </div>
+                </ModalOverlay>
               )}
             </>
           )}

@@ -33,7 +33,7 @@ const ConversionsTable: React.FC<ConversionsTableProps> = ({
   const renderStatus = (status: string) => {
     const isApproved = status.toLowerCase() === "approved";
     const bgColor = isApproved ? "bg-emerald-500/15" : "bg-amber-500/15";
-    const textColor = isApproved ? "text-emerald-300" : "text-amber-200";
+    const textColor = isApproved ? "text-emerald-800 dark:text-emerald-300" : "text-amber-800 dark:text-amber-200";
 
     return (
       <span

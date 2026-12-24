@@ -131,7 +131,7 @@ function ListField({ label, shape, value, path, siteUrl, onChange }: ContentFiel
         type="button"
         aria-label={`Remove item ${i + 1}`}
         onClick={() => onChange(path, items.filter((_, index) => index !== i))}
-        className={`${iconButtonClass} hover:border-rose-400 hover:text-rose-400`}
+        className={`${iconButtonClass} hover:border-rose-400 hover:text-rose-900 dark:hover:text-rose-400`}
       >
         <FiTrash2 size={14} />
       </button>

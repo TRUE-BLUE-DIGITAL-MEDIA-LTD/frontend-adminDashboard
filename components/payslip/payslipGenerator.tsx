@@ -146,7 +146,7 @@ function PayslipGenerator() {
       <Toast ref={toast} />
       <header className="mt-6 flex flex-col items-center justify-center px-3 py-5 text-center md:mt-28">
         <h1 className="font-Poppins text-3xl font-semibold sm:text-4xl md:text-7xl">
-          <span className="text-icon-color">Pay</span>
+          <span className="text-cyan-800 dark:text-icon-color">Pay</span>
           <span>slip Generator</span>
         </h1>
       </header>

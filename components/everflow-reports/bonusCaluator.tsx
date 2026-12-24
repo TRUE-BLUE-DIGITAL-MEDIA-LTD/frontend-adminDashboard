@@ -56,7 +56,7 @@ function BonusCaluator({
                   ${rate.to}
                 </td>
                 <td
-                  className={`px-3 py-2 text-center text-sm ${rate.rate === 0.5 ? "font-semibold text-amber-300" : "font-normal text-fg"}`}
+                  className={`px-3 py-2 text-center text-sm ${rate.rate === 0.5 ? "font-semibold text-amber-800 dark:text-amber-300" : "font-normal text-fg"}`}
                 >
                   {rate.rate * 100 + "%"}
                 </td>
@@ -69,10 +69,10 @@ function BonusCaluator({
         {partnerPerformanceDayByDay.isLoading ? (
           <div className="flex h-9 min-w-60 animate-pulse items-center justify-center gap-2 rounded-full bg-panel-raised px-5 py-1"></div>
         ) : (
-          <div className="flex min-w-60 max-w-full flex-wrap items-center justify-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-500/15 px-5 py-2 text-xl font-semibold text-emerald-300">
+          <div className="flex min-w-60 max-w-full flex-wrap items-center justify-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-500/15 px-5 py-2 text-xl font-semibold text-emerald-800 dark:text-emerald-300">
             <RiMoneyDollarCircleFill />
             {summary.data?.payout.toLocaleString()}
-            <span className="text-sm font-normal text-emerald-400/80">
+            <span className="text-sm font-normal text-emerald-800 dark:text-emerald-400/80">
               Total Payout
             </span>
           </div>
@@ -83,13 +83,13 @@ function BonusCaluator({
         {partnerPerformanceDayByDay.isLoading ? (
           <div className="flex h-9 min-w-60 animate-pulse items-center justify-center gap-2 rounded-full bg-panel-raised px-5 py-1"></div>
         ) : (
-          <div className="flex min-w-60 max-w-full flex-wrap items-center justify-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/20 px-5 py-2 text-xl font-semibold text-emerald-200">
+          <div className="flex min-w-60 max-w-full flex-wrap items-center justify-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/20 px-5 py-2 text-xl font-semibold text-emerald-800 dark:text-emerald-200">
             <GrMoney />
             <NumberRunning
               n={partnerPerformanceDayByDay.data?.totalBonus as number}
             />
             $
-            <span className="text-sm font-normal text-emerald-300/80">
+            <span className="text-sm font-normal text-emerald-800 dark:text-emerald-300/80">
               Total Commission
             </span>
           </div>

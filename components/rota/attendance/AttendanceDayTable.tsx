@@ -28,7 +28,7 @@ type Props = {
 };
 
 const TONE_CLASS: Record<FlagTone, string> = {
-  warn: "bg-amber-500/15 text-amber-500",
+  warn: "bg-amber-500/15 text-amber-800 dark:text-amber-500",
   bad: "bg-rose-500/15 text-rose-500",
   muted: "bg-hover text-fg-muted",
 };

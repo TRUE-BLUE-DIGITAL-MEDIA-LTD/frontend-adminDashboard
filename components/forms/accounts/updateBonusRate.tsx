@@ -23,6 +23,7 @@ import {
   EditAccountService,
   ResponseGetAllAccountByPageService,
 } from "../../../services/admin/account";
+import { ModalOverlay } from "../../ui/modalOverlay";
 
 const bonusList: { title: BonusCalculatePeriod }[] = [
   {
@@ -231,8 +232,13 @@ function UpdateBonusRate({ setTrigger, user, accounts }: UpdateBonusRateProps) {
     }
   };
 
+  const close = () => {
+    setTrigger(() => false);
+    document.body.style.overflow = "auto";
+  };
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 font-Poppins">
+    <ModalOverlay onClose={close} className="z-50 flex items-center justify-center p-4 font-Poppins">
       <main className="relative z-10 flex max-h-[90dvh] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-line bg-panel text-fg shadow-2xl">
         <header className="flex shrink-0 items-center justify-between border-b border-line px-4 sm:px-6 py-4">
           <div>
@@ -245,17 +251,14 @@ function UpdateBonusRate({ setTrigger, user, accounts }: UpdateBonusRateProps) {
             <button
               type="button"
               onClick={handleResetRate}
-              className="inline-flex items-center gap-1 min-h-10 rounded-full border border-emerald-500/30 bg-emerald-500/15 px-3 py-1 text-xs text-emerald-300 transition hover:bg-emerald-500/25"
+              className="inline-flex items-center gap-1 min-h-10 rounded-full border border-emerald-500/30 bg-emerald-500/15 px-3 py-1 text-xs text-emerald-800 dark:text-emerald-300 transition hover:bg-emerald-500/25"
             >
               <BiReset />
               Reset
             </button>
             <button
               type="button"
-              onClick={() => {
-                setTrigger(() => false);
-                document.body.style.overflow = "auto";
-              }}
+              onClick={close}
               className="inline-flex min-h-10 min-w-10 shrink-0 items-center justify-center rounded-lg px-2 py-1 text-fg-muted hover:bg-hover hover:text-fg"
               aria-label="Close"
             >
@@ -349,7 +352,7 @@ function UpdateBonusRate({ setTrigger, user, accounts }: UpdateBonusRateProps) {
                         });
                       }}
                       type="button"
-                      className="min-h-10 rounded-full border border-rose-500/40 bg-rose-500/20 px-2 py-1 text-xs text-rose-300 hover:bg-rose-500/30"
+                      className="min-h-10 rounded-full border border-rose-500/40 bg-rose-500/20 px-2 py-1 text-xs text-rose-800 dark:text-rose-300 hover:bg-rose-500/30"
                     >
                       Delete
                     </button>
@@ -378,10 +381,7 @@ function UpdateBonusRate({ setTrigger, user, accounts }: UpdateBonusRateProps) {
           <div className="flex shrink-0 items-center justify-end gap-3 border-t border-line px-4 sm:px-6 py-4">
             <button
               type="button"
-              onClick={() => {
-                setTrigger(() => false);
-                document.body.style.overflow = "auto";
-              }}
+              onClick={close}
               className="min-h-10 rounded-full px-4 py-2 text-sm font-medium text-fg-muted transition hover:bg-hover hover:text-fg"
             >
               Cancel
@@ -396,13 +396,10 @@ function UpdateBonusRate({ setTrigger, user, accounts }: UpdateBonusRateProps) {
         </Form>
       </main>
       <footer
-        onClick={() => {
-          setTrigger(() => false);
-          document.body.style.overflow = "auto";
-        }}
+        onClick={close}
         className="fixed inset-0 -z-10 bg-scrim"
       ></footer>
-    </div>
+    </ModalOverlay>
   );
 }
 

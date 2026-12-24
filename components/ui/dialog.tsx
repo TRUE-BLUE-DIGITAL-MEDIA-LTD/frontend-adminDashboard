@@ -1,7 +1,7 @@
 "use client";
-import { useId, useLayoutEffect, useRef, type ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { useBackdropClick, useIsClient, useModal } from "./overlay";
+import { useBackdropClick, useHeadingName, useIsClient, useModal } from "./overlay";
 
 export type DialogCloseReason = "backdropClick" | "escapeKeyDown";
 
@@ -24,17 +24,9 @@ export function Dialog({ open, ...props }: DialogProps) {
 
 function OpenDialog({ onClose, fullWidth, maxWidth = "sm", children }: Omit<DialogProps, "open">) {
   const panelRef = useRef<HTMLDivElement>(null);
-  const headingId = useId();
   useModal(panelRef, { onEscape: (event) => onClose?.(event, "escapeKeyDown") });
   const backdrop = useBackdropClick((event) => onClose?.(event, "backdropClick"));
-
-  // The first heading names the dialog, whether it is a DialogTitle or the caller's own.
-  useLayoutEffect(() => {
-    const heading = panelRef.current?.querySelector("h1, h2, h3");
-    if (!heading) return;
-    heading.id ||= headingId;
-    panelRef.current?.setAttribute("aria-labelledby", heading.id);
-  }, [headingId]);
+  useHeadingName(panelRef);
 
   return (
     <div {...backdrop} className="fixed inset-0 z-[1000] flex items-center justify-center bg-scrim p-4">

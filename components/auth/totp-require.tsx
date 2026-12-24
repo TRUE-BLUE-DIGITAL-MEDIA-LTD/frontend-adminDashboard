@@ -47,7 +47,7 @@ function TotpRequire({ email }: { email: string }) {
       <h1 className="text-center text-lg font-semibold">
         Two Factor Authentication Required
       </h1>
-      <h2 className="flex items-center justify-center gap-1 text-icon-color">
+      <h2 className="flex items-center justify-center gap-1 text-cyan-800 dark:text-icon-color">
         using google authenticator{' '}
         <Image
           src={'/image/Google_Authenticator.png'}

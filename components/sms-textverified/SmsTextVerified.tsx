@@ -18,7 +18,7 @@ function SmsTextVerified({ user }: Props) {
   return (
     <>
       {selectSmsTextVerified && (
-        <PopupLayout onClose={() => setSelectSmsTextVerified(null)}>
+        <PopupLayout label="Phone number details" onClose={() => setSelectSmsTextVerified(null)}>
           <SelectNumber textverified={selectSmsTextVerified} />
         </PopupLayout>
       )}

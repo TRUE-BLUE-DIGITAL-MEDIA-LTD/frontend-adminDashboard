@@ -82,7 +82,7 @@ function RouteRow({
         />
         <span className="max-w-full truncate rounded-lg border border-line-strong bg-surface px-2.5 py-1 font-mono text-sm">
           <span className="text-fg-subtle">{domainName}</span>
-          <span data-testid="route-path" className="font-medium text-icon-color">
+          <span data-testid="route-path" className="font-medium text-cyan-800 dark:text-icon-color">
             {shownPath}
           </span>
         </span>

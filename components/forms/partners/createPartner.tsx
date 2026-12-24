@@ -13,6 +13,7 @@ import { ResponseGetAllAccountByPageService } from "../../../services/admin/acco
 import Swal from "../../ui/swal";
 import { ErrorMessages, Pagination, Partner, User } from "../../../models";
 import { CreatePartnerService } from "../../../services/admin/partner";
+import { ModalOverlay } from "../../ui/modalOverlay";
 
 
 type CreatePartnerProps = {
@@ -90,8 +91,13 @@ function CreatePartner({
       });
     }
   };
+  const close = () => {
+    document.body.style.overflow = "auto";
+    setTriggerCreateParter(() => false);
+  };
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 font-Poppins">
+    <ModalOverlay onClose={close} className="z-50 flex items-center justify-center p-4 font-Poppins">
       <Form
         onSubmit={handleSummitCreatePartner}
         className="relative z-10 flex max-h-[90dvh] w-full max-w-md flex-col overflow-hidden rounded-2xl border border-line bg-panel text-fg shadow-2xl"
@@ -103,10 +109,7 @@ function CreatePartner({
           </div>
           <button
             type="button"
-            onClick={() => {
-              document.body.style.overflow = "auto";
-              setTriggerCreateParter(() => false);
-            }}
+            onClick={close}
             className="inline-flex min-h-10 min-w-10 shrink-0 items-center justify-center rounded-lg px-2 py-1 text-fg-muted hover:bg-hover hover:text-fg"
             aria-label="Close"
           >
@@ -188,13 +191,10 @@ function CreatePartner({
         </div>
       </Form>
       <footer
-        onClick={() => {
-          document.body.style.overflow = "auto";
-          setTriggerCreateParter(() => false);
-        }}
+        onClick={close}
         className="fixed inset-0 -z-10 bg-scrim"
       ></footer>
-    </div>
+    </ModalOverlay>
   );
 }
 

@@ -16,7 +16,7 @@ export default function ClashingShifts({ shifts, locations, value, onChange, nam
   const tz = new Map(locations.map((l) => [l.id, l.timezone]));
   return (
     <fieldset className="flex flex-col gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-sm">
-      <legend className="px-1 text-xs font-semibold text-amber-500">
+      <legend className="px-1 text-xs font-semibold text-amber-800 dark:text-amber-500">
         {shifts.length} {shifts.length === 1 ? "shift clashes" : "shifts clash"} with this leave
       </legend>
       <ul className="max-h-32 overflow-y-auto text-fg-muted">

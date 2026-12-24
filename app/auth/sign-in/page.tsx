@@ -137,7 +137,7 @@ function SignIn() {
         </h1>
 
         <div className="flex flex-col items-center justify-center gap-1 ">
-          <h1 className="font-Poppins text-base font-medium text-icon-color md:text-lg">
+          <h1 className="font-Poppins text-base font-medium text-cyan-800 dark:text-icon-color md:text-lg">
             Sign In To Enter Dashboard
           </h1>
           <form className="flex w-full max-w-xs flex-col" onSubmit={handleSubmit}>
@@ -193,7 +193,7 @@ function SignIn() {
           </form>
         </div>
       </div>
-      <footer className="mb-4 font-Poppins text-xs text-icon-color">
+      <footer className="mb-4 font-Poppins text-xs text-cyan-800 dark:text-icon-color">
         <section className="flex min-h-5 flex-wrap items-center justify-center gap-1 px-4">
           <span className="text text-center">Oxyclick.com</span>
           <div className="h-1 w-1 rounded-full bg-icon-color"></div>

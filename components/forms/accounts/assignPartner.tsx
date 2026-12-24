@@ -19,6 +19,7 @@ import {
   AssignPartnerToUserService,
   UnAssignPartnerToUserService,
 } from "../../../services/admin/user";
+import { ModalOverlay } from "../../ui/modalOverlay";
 
 type AssignPartnerProps = {
   accounts: UseQueryResult<ResponseGetAllAccountByPageService, Error>;
@@ -116,8 +117,13 @@ function AssignPartner({
       });
     }
   };
+  const close = () => {
+    document.body.style.overflow = "auto";
+    setTriggerAssignPartner(() => false);
+  };
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 font-Poppins">
+    <ModalOverlay onClose={close} className="z-50 flex items-center justify-center p-4 font-Poppins">
       <Form className="relative z-10 flex max-h-[90dvh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-line bg-panel text-fg shadow-2xl">
         <header className="flex shrink-0 flex-col gap-3 border-b border-line px-4 sm:px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
@@ -142,10 +148,7 @@ function AssignPartner({
             </SearchField>
             <button
               type="button"
-              onClick={() => {
-                document.body.style.overflow = "auto";
-                setTriggerAssignPartner(() => false);
-              }}
+              onClick={close}
               className="inline-flex min-h-10 min-w-10 shrink-0 items-center justify-center rounded-lg px-2 py-1 text-fg-muted hover:bg-hover hover:text-fg"
               aria-label="Close"
             >
@@ -186,7 +189,7 @@ function AssignPartner({
                     {isAssigned ? (
                       <Button
                         onPress={handleUnassignPartnerToUser}
-                        className="min-h-10 shrink-0 rounded-full border border-rose-500/40 bg-rose-500/20 px-3 py-1.5 text-xs font-medium text-rose-300 transition hover:bg-rose-500/30"
+                        className="min-h-10 shrink-0 rounded-full border border-rose-500/40 bg-rose-500/20 px-3 py-1.5 text-xs font-medium text-rose-800 dark:text-rose-300 transition hover:bg-rose-500/30"
                       >
                         Unassign
                       </Button>
@@ -197,7 +200,7 @@ function AssignPartner({
                             partnerId: partner.id,
                           })
                         }
-                        className="min-h-10 shrink-0 rounded-full border border-emerald-500/30 bg-emerald-500/15 px-3 py-1.5 text-xs font-medium text-emerald-300 transition hover:bg-emerald-500/25"
+                        className="min-h-10 shrink-0 rounded-full border border-emerald-500/30 bg-emerald-500/15 px-3 py-1.5 text-xs font-medium text-emerald-800 dark:text-emerald-300 transition hover:bg-emerald-500/25"
                       >
                         Assign
                       </Button>
@@ -217,13 +220,10 @@ function AssignPartner({
         </div>
       </Form>
       <footer
-        onClick={() => {
-          document.body.style.overflow = "auto";
-          setTriggerAssignPartner(() => false);
-        }}
+        onClick={close}
         className="fixed inset-0 -z-10 bg-scrim"
       ></footer>
-    </div>
+    </ModalOverlay>
   );
 }
 

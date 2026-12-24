@@ -25,7 +25,7 @@ function SmsTextVerifiedHistory() {
         </h1>
       </header>
       {selectSmsTextVerified && (
-        <PopupLayout onClose={() => setSelectSmsTextVerified(null)}>
+        <PopupLayout label="Phone number details" onClose={() => setSelectSmsTextVerified(null)}>
           <SelectNumber textverified={selectSmsTextVerified} />
         </PopupLayout>
       )}

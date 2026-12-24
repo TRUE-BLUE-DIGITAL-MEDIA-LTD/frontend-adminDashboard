@@ -386,7 +386,7 @@ function SignUp() {
               <h1 className="font-Poppins text-xl font-semibold">
                 Check your email
               </h1>
-              <p className="mt-2 text-center font-Poppins text-sm text-icon-color">
+              <p className="mt-2 text-center font-Poppins text-sm text-cyan-800 dark:text-icon-color">
                 We sent a 6-digit code to <b className="break-all">{signUpData.email}</b>
               </p>
               <form
@@ -437,7 +437,7 @@ function SignUp() {
 
                 <section className="flex flex-col items-center gap-1 text-sm font-medium">
                   {resendIn > 0 ? (
-                    <span className="text-icon-color">
+                    <span className="text-cyan-800 dark:text-icon-color">
                       Resend in {resendIn}s
                     </span>
                   ) : (

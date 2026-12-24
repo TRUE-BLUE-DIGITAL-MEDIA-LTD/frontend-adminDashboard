@@ -15,6 +15,7 @@ import { ErrorMessages, Pagination, Partner, User } from "../../../models";
 import { useTopupWithOutOxypoint } from "../../../react-query";
 import { ResponseGetAllAccountByPageService } from "../../../services/admin/account";
 import { UpdatePartnerService } from "../../../services/admin/partner";
+import { ModalOverlay } from "../../ui/modalOverlay";
 
 type UpdatePartnerProps = {
   accounts: UseQueryResult<ResponseGetAllAccountByPageService, Error>;
@@ -124,8 +125,13 @@ function UpdatePartner({
       setTopup(0);
     }
   };
+  const close = () => {
+    document.body.style.overflow = "auto";
+    setTriggerUpdatePartner(() => false);
+  };
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 font-Poppins">
+    <ModalOverlay onClose={close} className="z-50 flex items-center justify-center p-4 font-Poppins">
       <Form
         onSubmit={handleSummitUpdatePartner}
         className="relative z-10 flex max-h-[90dvh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-line bg-panel text-fg shadow-2xl"
@@ -139,10 +145,7 @@ function UpdatePartner({
           </div>
           <button
             type="button"
-            onClick={() => {
-              document.body.style.overflow = "auto";
-              setTriggerUpdatePartner(() => false);
-            }}
+            onClick={close}
             className="inline-flex min-h-10 min-w-10 shrink-0 items-center justify-center rounded-lg px-2 py-1 text-fg-muted hover:bg-hover hover:text-fg"
             aria-label="Close"
           >
@@ -283,13 +286,10 @@ function UpdatePartner({
         </div>
       </Form>
       <footer
-        onClick={() => {
-          document.body.style.overflow = "auto";
-          setTriggerUpdatePartner(() => false);
-        }}
+        onClick={close}
         className="fixed inset-0 -z-10 bg-scrim"
       ></footer>
-    </div>
+    </ModalOverlay>
   );
 }
 

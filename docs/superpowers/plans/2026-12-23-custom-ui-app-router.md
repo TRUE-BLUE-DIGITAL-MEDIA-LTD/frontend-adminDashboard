@@ -28,16 +28,16 @@ Radius `rounded-lg` for controls and `rounded-xl` for popovers and dialogs, `bor
 
 ## Tasks
 
-- [ ] **1. UI kit** in `components/ui/`, each with `.dom.test.ts` tests:
+- [x] **1. UI kit** in `components/ui/`, each with `.dom.test.ts` tests:
   - `swal.tsx` (default export with `fire`, `showLoading`, `close`), `toast.tsx`, `snackbar.tsx`, `dialog.tsx`
   - `dropdown.tsx`, `multiSelect.tsx`, `combobox.tsx`, `popover.tsx`
   - `calendar.tsx`, `inputNumber.tsx`
   - `textField.tsx`, `button.tsx`, `pagination.tsx`, `skeleton.tsx`, `tabs.tsx`, `dataTable.tsx` and the small leftovers
-- [ ] **2. Tawk:** no bubble on any page. "Contact developer" in the profile dropdown opens the chat, on mobile too.
-- [ ] **3. Swap imports** by codemod, clean up `sx` leftovers, uninstall the packages. Gate: no imports left, types and tests pass.
-- [ ] **4. Responsive pass** per page area, checked in Playwright at 375, 768 and 1440 px.
-- [ ] **5. App Router:** `pages/` to `app/`, a client auth guard replacing `getServerSideProps`, `next/router` to `next/navigation`, Next 16.5.3, React 19.
-- [ ] **6. Final gate:** types, tests, lint, production build, Playwright sweep of every route in both themes.
+- [x] **2. Tawk:** no bubble on any page. "Contact developer" in the profile dropdown opens the chat, on mobile too.
+- [x] **3. Swap imports** by codemod, clean up `sx` leftovers, uninstall the packages. Gate: no imports left, types and tests pass.
+- [x] **4. Responsive pass** per page area, checked in Playwright at 375, 768 and 1440 px.
+- [x] **5. App Router:** `pages/` to `app/`, a client auth guard replacing `getServerSideProps`, `next/router` to `next/navigation`, Next 16.5.3, React 19.
+- [x] **6. Final gate:** types, tests, lint, production build, Playwright sweep of every route in both themes.
 
 ## Easy to break
 

@@ -1,31 +1,19 @@
-import { useEffect, useMemo } from "react";
+import { useMemo } from "react";
 import { sanitizeEmailHtml } from "../../utils/sanitizeEmailHtml";
+import { ModalOverlay } from "../ui/modalOverlay";
 
 type Props = {
   html: string;
   onClose: () => void;
 };
 
-// Same hand-rolled modal pattern as app/inbox/page.tsx: Esc closes,
-// click outside closes, page behind must not scroll.
 function EmailHtmlModal({ html, onClose }: Props) {
   const sanitized = useMemo(() => sanitizeEmailHtml(html), [html]);
 
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKeyDown);
-    document.body.style.overflow = "hidden";
-    return () => {
-      window.removeEventListener("keydown", onKeyDown);
-      document.body.style.overflow = "";
-    };
-  }, [onClose]);
-
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-scrim p-4"
+    <ModalOverlay
+      onClose={onClose}
+      className="z-50 flex items-center justify-center bg-scrim p-4"
       onClick={onClose}
     >
       <div
@@ -46,7 +34,7 @@ function EmailHtmlModal({ html, onClose }: Props) {
           dangerouslySetInnerHTML={{ __html: sanitized }}
         />
       </div>
-    </div>
+    </ModalOverlay>
   );
 }
 

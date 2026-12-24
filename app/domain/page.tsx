@@ -3,7 +3,7 @@
 import withAuth from "../../components/auth/withAuth";
 import { Pagination } from "../../components/ui/pagination";
 import { Skeleton } from "../../components/ui/skeleton";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Dropdown } from "../../components/ui/dropdown";
 import { useEffect, useState } from "react";
 import { Input, SearchField } from "react-aria-components";
@@ -35,6 +35,8 @@ import {
 import { GetPartnerByMangegerService } from "../../services/admin/partner";
 import SpinLoading from "../../components/loadings/spinLoading";
 
+const PARTNERS_KEY = ["partners-by-manager"];
+
 function Index({ user }: { user: User & { partner: Partner } }) {
   const searchParams = useSearchParams();
   // A repeated key counts as absent.
@@ -50,13 +52,19 @@ function Index({ user }: { user: User & { partner: Partner } }) {
   // from a /domain/[domainId] page restores the same view.
   const initialSearch = param("search") ?? focusDomainName;
   const initialPage = Math.max(1, Number(param("page")) || 1);
-  const restorePartnerId = param("partnerId");
   const [searchField, setSearchField] = useState<string>(initialSearch);
   const [page, setPage] = useState<number>(initialPage);
   const [sort, setSort] = useState<DomainListSort | undefined>(
     parseDomainListSort(param("sort")),
   );
-  const [selectPartner, setSelectPartner] = useState<Partner>();
+  const [partnerId, setPartnerId] = useState(param("partnerId"));
+  // Read from the cache because the query itself, below, waits for the first page of domains.
+  // Until the list is there nothing is selected; an unknown id falls back to the first entry.
+  const partnerList = useQueryClient().getQueryData<Partner[]>(PARTNERS_KEY);
+  const selectPartner =
+    (user.role !== "partner" &&
+      partnerList?.find((partner) => partner.id === partnerId)) ||
+    partnerList?.[0];
   const [totalPage, setTotalPage] = useState(1);
   const [triggerCreateDomain, setTriggerCreateDomain] =
     useState<boolean>(false);
@@ -144,24 +152,22 @@ function Index({ user }: { user: User & { partner: Partner } }) {
     if (searchField) query.search = searchField;
     if (page > 1) query.page = String(page);
     if (sort) query.sort = sort;
-    if (selectPartner?.id) query.partnerId = selectPartner.id;
+    const urlPartnerId = selectPartner?.id ?? partnerId;
+    if (urlPartnerId) query.partnerId = urlPartnerId;
     const search = new URLSearchParams(query).toString();
     window.history.replaceState(
       null,
       "",
       search ? `/domain?${search}` : "/domain",
     );
-  }, [searchField, page, sort, selectPartner?.id, focusDomainId]);
+  }, [searchField, page, sort, selectPartner?.id, partnerId, focusDomainId]);
 
   const partners = useQuery({
-    queryKey: ["partners-by-manager"],
+    queryKey: PARTNERS_KEY,
     queryFn: () =>
       GetPartnerByMangegerService().then((response) => {
         let addSeeAll = [...response];
-        if (user.role === "partner") {
-          setSelectPartner(() => response[0]);
-          return response;
-        }
+        if (user.role === "partner") return response;
         addSeeAll.unshift({
           isAllowUsingSmsBerry: true,
           isAllowUsingSmsGetatext: true,
@@ -270,12 +276,6 @@ function Index({ user }: { user: User & { partner: Partner } }) {
           isAllowOxySms: true,
         });
 
-        // Restore the partner picked before navigating away (?partnerId=),
-        // covering the pseudo entries (all / no-partner / no-landing-page).
-        const restored = restorePartnerId
-          ? addSeeAll.find((partner) => partner.id === restorePartnerId)
-          : undefined;
-        setSelectPartner(() => (restored ?? addSeeAll[0]) as Partner);
         return addSeeAll;
       }),
     enabled: domains.isSuccess,
@@ -359,7 +359,7 @@ function Index({ user }: { user: User & { partner: Partner } }) {
                 value={selectPartner}
                 onChange={(e) => {
                   setPage(1);
-                  setSelectPartner(() => e.value);
+                  setPartnerId(e.value?.id);
                 }}
                 itemTemplate={(
                   partner: Partner & {
@@ -397,7 +397,7 @@ function Index({ user }: { user: User & { partner: Partner } }) {
             <div className="h-full w-full overflow-auto">
               <table className="w-max min-w-full border-collapse text-left text-sm">
                 <thead className="border-b border-line text-[11px] font-semibold uppercase tracking-wide text-fg-subtle">
-                  <tr className="sticky top-0 z-40 bg-surface/95 backdrop-blur">
+                  <tr className="sticky top-0 z-10 bg-surface/95 backdrop-blur">
                     <th className="px-4 py-3.5 font-semibold">Domain Name</th>
                     <th className="px-3 py-3.5 font-semibold">Updated At</th>
                     <th className="px-3 py-3.5 font-semibold">Site Status</th>

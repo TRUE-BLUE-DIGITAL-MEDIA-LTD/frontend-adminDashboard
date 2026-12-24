@@ -36,20 +36,20 @@ import TextEditor from "../common/TextEditor";
 import SpinLoading from "../loadings/spinLoading";
 const priorityStyles = {
   Critical: {
-    wrapper: "border-red-700 bg-red-500/20 text-red-700 dark:text-red-400",
-    badge: "bg-red-300 text-red-700 dark:bg-red-500/20 dark:text-red-400",
+    wrapper: "border-red-700 bg-red-500/20 text-red-800 dark:text-red-400",
+    badge: "bg-red-300 text-red-950 dark:bg-red-500/20 dark:text-red-400",
   },
   High: {
-    wrapper: "border-orange-700 bg-orange-500/20 text-orange-700 dark:text-orange-400",
-    badge: "bg-orange-300 text-orange-700 dark:bg-orange-500/20 dark:text-orange-400",
+    wrapper: "border-orange-700 bg-orange-500/20 text-orange-800 dark:text-orange-400",
+    badge: "bg-orange-300 text-orange-950 dark:bg-orange-500/20 dark:text-orange-400",
   },
   Medium: {
-    wrapper: "border-yellow-700 bg-yellow-500/20 text-yellow-700 dark:text-yellow-400",
-    badge: "bg-yellow-300 text-yellow-700 dark:bg-yellow-500/20 dark:text-yellow-400",
+    wrapper: "border-yellow-700 bg-yellow-500/20 text-yellow-800 dark:text-yellow-400",
+    badge: "bg-yellow-300 text-yellow-950 dark:bg-yellow-500/20 dark:text-yellow-400",
   },
   Low: {
-    wrapper: "border-blue-700 bg-blue-500/20 text-blue-700 dark:text-blue-400",
-    badge: "bg-blue-300 text-blue-700 dark:bg-blue-500/20 dark:text-blue-400",
+    wrapper: "border-blue-700 bg-blue-500/20 text-blue-800 dark:text-blue-400",
+    badge: "bg-blue-300 text-blue-950 dark:bg-blue-500/20 dark:text-blue-400",
   },
 };
 type Props = {
@@ -163,22 +163,22 @@ function SimcardItem({
           / Serial number: {sim.number}
         </div>
         {sim.status === "active" ? (
-          <div className="w-max rounded-sm bg-green-600 px-2  text-xs text-green-100">
+          <div className="w-max rounded-sm bg-green-700 px-2  text-xs text-green-50">
             available
           </div>
         ) : (
-          <div className="w-max rounded-sm bg-red-600 px-2  text-xs text-red-100">
+          <div className="w-max rounded-sm bg-red-700 px-2  text-xs text-red-50">
             unavailable
           </div>
         )}
 
         {slotInUsed && (
-          <div className="w-max rounded-sm bg-panel-raised px-2  text-xs text-green-100">
+          <div className="w-max rounded-sm bg-panel-raised px-2  text-xs text-fg-muted">
             slot in used
           </div>
         )}
         {activeSimcards?.find((active) => active.id === sim.id) && (
-          <div className="w-max rounded-sm bg-green-600 px-2  text-xs text-green-100">
+          <div className="w-max rounded-sm bg-green-700 px-2  text-xs text-green-50">
             active
           </div>
         )}
@@ -199,7 +199,7 @@ function SimcardItem({
             onShowMessage();
           }}
           className="col-span-2 flex min-h-10 w-full items-center justify-center gap-1 rounded-md
-   bg-blue-300 px-5 py-2 text-sm text-blue-600 
+   bg-blue-300 px-5 py-2 text-sm text-blue-950 
         transition duration-100 hover:bg-blue-400"
         >
           View Message <Sms />
@@ -209,7 +209,7 @@ function SimcardItem({
             onActiveSimcard(sim.id);
           }}
           className="col-span-1 flex min-h-10 w-full items-center justify-center gap-1 rounded-md
-   bg-green-300 px-5 py-2 text-sm text-green-600 
+   bg-green-300 px-5 py-2 text-sm text-green-950 
         transition duration-100 hover:bg-green-400"
         >
           Activate
@@ -219,7 +219,7 @@ function SimcardItem({
             onDeactiveSimcard(sim.id);
           }}
           className="col-span-1 flex min-h-10 w-full items-center justify-center gap-1 rounded-md
-   bg-red-300 px-5 py-2 text-sm text-red-600 
+   bg-red-300 px-5 py-2 text-sm text-red-950 
         transition duration-100 hover:bg-red-400"
         >
           Release
@@ -404,7 +404,7 @@ bg-green-500/20 text-start font-semibold text-green-800 dark:text-green-400"
               onUpdateNoted({ content: note, simcardId: sim.id });
             }}
             className={`col-span-2 mt-2 flex min-h-10 w-full items-center justify-center gap-1
-     rounded-md bg-blue-300 px-5 py-2 text-blue-600 transition duration-150 hover:bg-blue-400`}
+     rounded-md bg-blue-300 px-5 py-2 text-blue-950 transition duration-150 hover:bg-blue-400`}
           >
             Save Note <IoSave />
           </button>
@@ -434,7 +434,7 @@ bg-green-500/20 text-start font-semibold text-green-800 dark:text-green-400"
             onAddTag();
           }}
           className="group z-20 col-span-1 flex min-h-10 w-10 items-center justify-center gap-1 
-     rounded-md bg-green-500/20 px-3 text-green-600 transition-width hover:w-32 hover:drop-shadow-md  active:scale-105"
+     rounded-md bg-green-500/20 px-3 text-green-800 dark:text-green-400 transition-width hover:w-32 hover:drop-shadow-md  active:scale-105"
         >
           <IoIosPricetags className="h-10" />
           <span className="hidden text-xs group-hover:block">add tag</span>

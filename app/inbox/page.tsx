@@ -9,6 +9,7 @@ import { formatSender } from "../../components/inbox/format";
 import MailboxSidebar from "../../components/inbox/MailboxSidebar";
 import withAuth from "../../components/auth/withAuth";
 import DashboardLayout from "../../layouts/dashboardLayout";
+import { ModalOverlay } from "../../components/ui/modalOverlay";
 import { User } from "../../models";
 import { useInboxEmails, useInboxMailboxes } from "../../react-query";
 
@@ -116,8 +117,10 @@ function Inbox({ user }: { user: User }) {
 
         {/* Detail overlay — same hand-rolled modal as app/analytics/page.tsx */}
         {selectedEmailId && (
-          <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-scrim p-3 sm:p-4"
+          <ModalOverlay
+            label="Email"
+            onClose={() => setSelectedEmailId(null)}
+            className="z-50 flex items-center justify-center bg-scrim p-3 sm:p-4"
             onClick={() => setSelectedEmailId(null)}
           >
             <div
@@ -134,7 +137,7 @@ function Inbox({ user }: { user: User }) {
               </button>
               <EmailDetailPanel emailId={selectedEmailId} />
             </div>
-          </div>
+          </ModalOverlay>
         )}
       </div>
     </DashboardLayout>

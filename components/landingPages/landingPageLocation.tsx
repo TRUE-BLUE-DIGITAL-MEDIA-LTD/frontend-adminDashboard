@@ -41,7 +41,7 @@ function LandingPageLocation({
         {domain ? (
           <div className="truncate font-mono">
             <span className="text-fg-subtle">{domain.name}</span>
-            <span className="font-medium text-icon-color">
+            <span className="font-medium text-cyan-800 dark:text-icon-color">
               {landingPagePathLabel(route, routeWildcard)}
             </span>
           </div>

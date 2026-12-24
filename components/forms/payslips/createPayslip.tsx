@@ -28,6 +28,7 @@ import {
 } from "../../../services/cloud-storage";
 import Image from "next/image";
 import TextEditor from "../../common/TextEditor";
+import { ModalOverlay } from "../../ui/modalOverlay";
 
 type CreatePayslipProps = {
   recordDate: Nullable<Date | null>;
@@ -200,8 +201,10 @@ function CreatePayslip({
       deductions: prev?.deductions?.filter((deduction) => deduction.id !== id),
     }));
   };
+  const close = () => setTriggerCreatePayslip(() => false);
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <ModalOverlay onClose={close} label="Create payslip" className="z-50 flex items-center justify-center p-4">
       <Form
         onSubmit={handleCreatePaySlip}
         className="max flex max-h-[calc(100dvh-2rem)] w-full flex-col items-center gap-5 overflow-y-auto rounded-lg bg-panel-raised p-3 sm:p-5 lg:mt-5 lg:w-8/12 ring-2  ring-line-strong "
@@ -420,7 +423,7 @@ function CreatePayslip({
                         type="button"
                         onClick={handleAddMoreDeduction}
                         className=" flex h-12 w-28 items-center justify-center gap-2
-             rounded-lg bg-green-300 text-xl text-green-600 ring-line-strong transition duration-100
+             rounded-lg bg-green-300 text-xl text-green-950 ring-line-strong transition duration-100
               hover:bg-green-400 focus:drop-shadow-lg active:scale-105
          active:ring-2"
                       >
@@ -435,7 +438,7 @@ function CreatePayslip({
                         handleDeleteDeduction({ id: deduction.id })
                       }
                       className=" flex h-12 w-28 items-center justify-center gap-2
-             rounded-lg bg-red-300 text-xl text-red-600 ring-line-strong transition duration-100
+             rounded-lg bg-red-300 text-xl text-red-950 ring-line-strong transition duration-100
               hover:bg-red-400 focus:drop-shadow-lg active:scale-105
          active:ring-2"
                     >
@@ -451,7 +454,7 @@ function CreatePayslip({
                 type="button"
                 onClick={handleAddMoreDeduction}
                 className=" flex h-12 w-28 items-center justify-center gap-2
-             rounded-lg bg-green-300 text-xl text-green-600 ring-line-strong transition duration-100
+             rounded-lg bg-green-300 text-xl text-green-950 ring-line-strong transition duration-100
               hover:bg-green-400 focus:drop-shadow-lg active:scale-105
          active:ring-2"
               >
@@ -534,10 +537,10 @@ function CreatePayslip({
         )}
       </Form>
       <footer
-        onClick={() => setTriggerCreatePayslip(() => false)}
+        onClick={close}
         className="fixed bottom-0 left-0 right-0 top-0 -z-10  bg-scrim "
       ></footer>
-    </div>
+    </ModalOverlay>
   );
 }
 

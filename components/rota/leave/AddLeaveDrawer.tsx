@@ -183,7 +183,7 @@ export default function AddLeaveDrawer({ staff, locations, onClose }: Props) {
             {result.created} leave {result.created === 1 ? "record" : "records"} added.
           </p>
           <div role="alert" className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3">
-            <p className="font-semibold text-amber-500">
+            <p className="font-semibold text-amber-800 dark:text-amber-500">
               {result.skipped.length} {result.skipped.length === 1 ? "person was" : "people were"} skipped
             </p>
             <ul className="mt-1 space-y-1 text-fg-muted">
@@ -327,20 +327,20 @@ export default function AddLeaveDrawer({ staff, locations, onClose }: Props) {
             />
           )}
           {current?.firstError && (
-            <p role="alert" className="text-sm text-amber-500">
+            <p role="alert" className="text-sm text-amber-800 dark:text-amber-500">
               {current.firstError}
             </p>
           )}
           {gate.needsAcknowledge && current && (
             <div role="alert" className="flex flex-col gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-sm">
               {failed.length > 0 && (
-                <p className="text-amber-500">
+                <p className="text-amber-800 dark:text-amber-500">
                   Clashes could not be checked for {failed.length} {failed.length === 1 ? "person" : "people"}:{" "}
                   {failed.map((id) => nameOf.get(id) ?? id).join(", ")}. Their shifts can only be kept.
                 </p>
               )}
               {overCap && (
-                <p className="text-amber-500">
+                <p className="text-amber-800 dark:text-amber-500">
                   Only the first {PREVIEW_MAX} of {selectedCount} selected were checked. Shifts can only be kept.
                 </p>
               )}

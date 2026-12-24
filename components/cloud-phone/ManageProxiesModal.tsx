@@ -4,6 +4,7 @@ import { ProxyItem } from "../../models/cloud-phone.model";
 import { useDeleteProxy, useGetProxies } from "../../react-query/cloud-phone";
 import Swal from "../ui/swal";
 import CreateUpdateProxyModal from "./CreateUpdateProxyModal";
+import { ModalOverlay } from "../ui/modalOverlay";
 
 interface ManageProxiesModalProps {
   isOpen: boolean;
@@ -60,7 +61,7 @@ const ManageProxiesModal: React.FC<ManageProxiesModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-surface bg-opacity-50 p-3">
+    <ModalOverlay onClose={onClose} className="z-50 flex items-center justify-center bg-surface bg-opacity-50 p-3">
       <div className="flex h-[80dvh] w-full max-w-4xl flex-col rounded-lg bg-panel p-3 shadow-lg sm:p-6">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-xl font-bold text-fg">
@@ -204,7 +205,7 @@ const ManageProxiesModal: React.FC<ManageProxiesModalProps> = ({
         onClose={() => setIsCreateUpdateOpen(false)}
         proxyToEdit={proxyToEdit}
       />
-    </div>
+    </ModalOverlay>
   );
 };
 

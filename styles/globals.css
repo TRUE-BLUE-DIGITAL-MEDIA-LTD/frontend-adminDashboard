@@ -85,7 +85,7 @@
 
 @layer components {
   .main-button {
-    @apply flex items-center justify-center gap-2 rounded-xl bg-green-400 p-3 ring-black 
+    @apply flex items-center justify-center gap-2 rounded-xl bg-green-400 p-3 text-green-950 ring-black 
     transition duration-100 hover:bg-green-500 active:scale-105 active:ring-2 active:drop-shadow-sm;
   }
 }

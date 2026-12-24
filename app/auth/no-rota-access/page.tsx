@@ -43,7 +43,7 @@ function NoRotaAccess() {
         <h1 className="font-Poppins text-xl font-semibold md:text-3xl">
           You don&apos;t have rota access
         </h1>
-        <p className="break-words font-Poppins text-base text-icon-color [overflow-wrap:anywhere] md:text-lg">
+        <p className="break-words font-Poppins text-base text-cyan-800 dark:text-icon-color [overflow-wrap:anywhere] md:text-lg">
           Your staff record is not active. Ask your manager or an admin to
           restore it.
         </p>
@@ -55,7 +55,7 @@ function NoRotaAccess() {
           Sign out
         </button>
       </div>
-      <footer className="mb-4 font-Poppins text-xs text-icon-color">
+      <footer className="mb-4 font-Poppins text-xs text-cyan-800 dark:text-icon-color">
         Oxyclick.com
       </footer>
     </div>

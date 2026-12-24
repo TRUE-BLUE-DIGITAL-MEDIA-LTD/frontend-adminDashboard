@@ -593,7 +593,7 @@ function SimCards({ user }: { user: User }) {
                 document.body.style.overflow = "hidden";
               }}
               className="flex min-h-10 w-full items-center justify-center gap-1 rounded-md
-                   bg-green-300 px-5 py-2 text-sm text-green-600 
+                   bg-green-300 px-5 py-2 text-sm text-green-950 
                     transition duration-100 hover:bg-green-400"
             >
               View Message
@@ -792,28 +792,28 @@ function SimCards({ user }: { user: User }) {
                 <button
                   onClick={() => setTriggerCreateNumber(true)}
                   className="flex min-h-10 items-center justify-center gap-1 rounded-md
-                   bg-green-300 px-5 py-2 text-green-600 drop-shadow-lg 
+                   bg-green-300 px-5 py-2 text-green-950 drop-shadow-lg 
             transition duration-100 hover:bg-green-400"
                 >
                   <FaFileExcel /> Add Number
                 </button>
                 <button
                   onClick={handleGenerateIMEI}
-                  className="min-h-10 rounded-md bg-green-300 px-5 py-2 text-green-600 drop-shadow-lg 
+                  className="min-h-10 rounded-md bg-green-300 px-5 py-2 text-green-950 drop-shadow-lg 
             transition duration-100 hover:bg-green-400"
                 >
                   Generate IMEI
                 </button>
                 <button
                   onClick={handleSycnSimcard}
-                  className="min-h-10 rounded-md bg-green-300 px-5 py-2 text-green-600 drop-shadow-lg 
+                  className="min-h-10 rounded-md bg-green-300 px-5 py-2 text-green-950 drop-shadow-lg 
             transition duration-100 hover:bg-green-400"
                 >
                   Sync Simcard
                 </button>
                 <button
                   onClick={() => setTriggerCreateDeviceUser(true)}
-                  className="min-h-10 rounded-md bg-green-300 px-5 py-2 text-green-600 drop-shadow-lg 
+                  className="min-h-10 rounded-md bg-green-300 px-5 py-2 text-green-950 drop-shadow-lg 
             transition duration-100 hover:bg-green-400"
                 >
                   Add Device User
@@ -848,7 +848,7 @@ function SimCards({ user }: { user: User }) {
                         onClick={() =>
                           handleDeleteDeviceUser({ deviceUserId: device.id })
                         }
-                        className="flex h-10 w-10 items-center justify-center rounded-md bg-red-300 text-sm text-red-600 drop-shadow-lg 
+                        className="flex h-10 w-10 items-center justify-center rounded-md bg-red-300 text-sm text-red-950 drop-shadow-lg 
             transition duration-100 hover:bg-red-400"
                       >
                         <MdDelete />
@@ -883,8 +883,8 @@ function SimCards({ user }: { user: User }) {
                             handleReadOld(device.portNumber);
                           }
                         }}
-                        className="h-10 w-max rounded-md bg-panel px-2 text-sm text-blue-600 ring-1 drop-shadow-lg 
-            transition duration-100 hover:bg-blue-400"
+                        className="h-10 w-max rounded-md bg-panel px-2 text-sm text-blue-700 ring-1 drop-shadow-lg 
+            transition duration-100 hover:bg-blue-400 hover:text-blue-950 dark:text-blue-300 dark:hover:text-blue-950"
                       >
                         Read old sims
                       </button>
@@ -896,7 +896,7 @@ function SimCards({ user }: { user: User }) {
                             handleReadNew(device.portNumber);
                           }
                         }}
-                        className="h-10 w-max rounded-md bg-blue-300 px-2 text-sm text-blue-600 drop-shadow-lg 
+                        className="h-10 w-max rounded-md bg-blue-300 px-2 text-sm text-blue-950 drop-shadow-lg 
             transition duration-100 hover:bg-blue-400"
                       >
                         Read New Sim

@@ -34,7 +34,7 @@ function Index({ user }: { user: User }) {
             <p className="px-5 py-8 text-sm text-fg-subtle">Loading sites…</p>
           )}
           {sites.isError && (
-            <p role="alert" className="px-5 py-8 text-sm text-rose-400">
+            <p role="alert" className="px-5 py-8 text-sm text-rose-800 dark:text-rose-400">
               Could not load the list of sites.
             </p>
           )}

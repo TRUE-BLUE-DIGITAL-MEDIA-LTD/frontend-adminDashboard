@@ -23,7 +23,7 @@ function Pending() {
         <h1 className="font-Poppins text-xl font-semibold md:text-3xl">
           Your account is waiting for approval
         </h1>
-        <p className="break-words font-Poppins text-base text-icon-color [overflow-wrap:anywhere] md:text-lg">
+        <p className="break-words font-Poppins text-base text-cyan-800 dark:text-icon-color [overflow-wrap:anywhere] md:text-lg">
           Thanks for signing up. An OxyClick admin needs to approve your
           account before you can sign in. We will let you know once it is
           ready.
@@ -35,7 +35,7 @@ function Pending() {
           Back to sign in
         </Link>
       </div>
-      <footer className="mb-4 font-Poppins text-xs text-icon-color">
+      <footer className="mb-4 font-Poppins text-xs text-cyan-800 dark:text-icon-color">
         Oxyclick.com
       </footer>
     </div>

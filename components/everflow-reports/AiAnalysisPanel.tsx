@@ -84,7 +84,7 @@ function AiAnalysisPanel({
     <div className="w-full rounded-2xl border border-line border-l-violet-500/40 bg-panel p-4 md:p-5">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <h2 className="flex flex-wrap items-center gap-2 text-lg font-semibold text-fg">
-          <BsStars className="text-violet-400" />
+          <BsStars className="text-violet-800 dark:text-violet-400" />
           AI Analysis
           <span className="text-sm font-normal text-fg-subtle">
             {analyzedRange.start} → {analyzedRange.end}
@@ -133,7 +133,7 @@ function AiAnalysisPanel({
       )}
 
       {!showLoading && analysis.isError && (
-        <h3 className="mt-4 font-semibold text-rose-400">
+        <h3 className="mt-4 font-semibold text-rose-800 dark:text-rose-400">
           {analysis.error?.message ?? "Analysis failed. Please try again."}
         </h3>
       )}

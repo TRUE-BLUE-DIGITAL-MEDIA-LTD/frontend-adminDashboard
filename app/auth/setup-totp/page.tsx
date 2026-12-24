@@ -86,7 +86,7 @@ function SetupTotp({ user }: { user: User }) {
             <h1 className="text-center text-lg font-semibold">
               Setup Two Factor Authentication
             </h1>
-            <h2 className="flex items-center justify-center gap-1 text-icon-color">
+            <h2 className="flex items-center justify-center gap-1 text-cyan-800 dark:text-icon-color">
               using google authenticator{" "}
               <Image
                 src={"/image/Google_Authenticator.png"}

@@ -44,7 +44,7 @@ export default function SetPasswordForm({ token }: { token: string | undefined }
         <Typography component="h1" variant="h5">
           Set your password
         </Typography>
-        <p className="text-center text-icon-color">
+        <p className="text-center text-cyan-800 dark:text-icon-color">
           This link is incomplete. Open the link from your invite email again.
         </p>
       </Shell>
@@ -57,7 +57,7 @@ export default function SetPasswordForm({ token }: { token: string | undefined }
         <Typography component="h1" variant="h5">
           Password set
         </Typography>
-        <p className="text-center text-icon-color">
+        <p className="text-center text-cyan-800 dark:text-icon-color">
           You will set up two-factor sign-in next.
         </p>
         <Link href="/auth/sign-in" className={BUTTON}>
@@ -132,7 +132,7 @@ export default function SetPasswordForm({ token }: { token: string | undefined }
           </p>
         )}
         {expired && (
-          <p className="mb-2 text-sm text-icon-color">
+          <p className="mb-2 text-sm text-cyan-800 dark:text-icon-color">
             Ask your manager to send a new invite.
           </p>
         )}

@@ -132,7 +132,7 @@ export default function LandingPageLists() {
         <div className="relative w-full overflow-x-auto px-3 lg:w-10/12 xl:w-9/12">
           <table className="w-full table-auto border-collapse">
             <thead className="h-14 border-b-2 border-line-strong font-bold text-blue-700 dark:text-blue-400   drop-shadow-md ">
-              <tr className="sticky top-0 z-40 bg-panel ">
+              <tr className="sticky top-0 z-10 bg-panel ">
                 <td className=" px-5">Name</td>
                 <td>Domain</td>
                 <td>Language</td>

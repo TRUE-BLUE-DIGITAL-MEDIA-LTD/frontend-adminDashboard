@@ -305,7 +305,7 @@ function Index({ user }: { user: User }) {
       <div className="flow-root min-h-screen w-full bg-surface text-fg">
         <div className="mt-20 flex w-full justify-start bg-surface">
           <div className="mx-4 w-full border-b-2 pb-2 pt-10 text-xl font-bold sm:mx-0 sm:ml-20 sm:pt-20 sm:text-2xl">
-            <span className="text-icon-color">U</span>pdate Landing Page
+            <span className="text-cyan-800 dark:text-icon-color">U</span>pdate Landing Page
           </div>
         </div>
         <EditorSection

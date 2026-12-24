@@ -441,7 +441,7 @@ function BulkUpdateExchangeRate({ onClose }: Props) {
         <section className="flex flex-col gap-3">
           <h3 className={sectionLabelClass}>Targeting</h3>
           {updateType === "once" && (
-            <div className="rounded-lg border border-amber-500/20 bg-amber-500/10 px-3 py-2.5 text-xs text-amber-200/90">
+            <div className="rounded-lg border border-amber-500/20 bg-amber-500/10 px-3 py-2.5 text-xs text-amber-800 dark:text-amber-200/90">
               Leave Smart Link empty to match any smart link.
             </div>
           )}

@@ -155,7 +155,7 @@ function Home({ user }: { user: User }) {
             })
           }
           aria-label="Duplicate landing page"
-          className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-3.5 py-2 text-sm font-medium text-emerald-300 transition hover:bg-emerald-500/20 active:scale-[0.98]"
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-3.5 py-2 text-sm font-medium text-emerald-800 dark:text-emerald-300 transition hover:bg-emerald-500/20 active:scale-[0.98]"
         >
           <BiCopyAlt className="text-lg" />
           <span className="hidden sm:inline">Duplicate</span>
@@ -176,7 +176,7 @@ function Home({ user }: { user: User }) {
             })
           }
           aria-label="Delete landing page"
-          className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-rose-500/40 bg-rose-500/10 px-3.5 py-2 text-sm font-medium text-rose-300 transition hover:bg-rose-500/20 active:scale-[0.98]"
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-rose-500/40 bg-rose-500/10 px-3.5 py-2 text-sm font-medium text-rose-800 dark:text-rose-300 transition hover:bg-rose-500/20 active:scale-[0.98]"
         >
           <MdDelete className="text-lg" />
           <span className="hidden sm:inline">Delete</span>
@@ -308,7 +308,7 @@ function Home({ user }: { user: User }) {
                               </span>
                               {landingPage?.category?.title && (
                                 <span className="inline-flex items-center gap-1 rounded-full bg-hover px-2.5 py-1">
-                                  <FiTag className="text-icon-color" />
+                                  <FiTag className="text-cyan-800 dark:text-icon-color" />
                                   {landingPage.category.title}
                                 </span>
                               )}

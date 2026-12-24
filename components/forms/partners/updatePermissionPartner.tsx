@@ -187,7 +187,7 @@ function UpdatePermissionPartner({ selectPartner, partners }: Props) {
                 });
                 await handleUpdatePermission(permission.slug, false);
               }}
-              className="flex w-full items-center justify-between gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-2.5 text-left text-sm text-emerald-300 transition hover:bg-emerald-500/20"
+              className="flex w-full items-center justify-between gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-2.5 text-left text-sm text-emerald-800 dark:text-emerald-300 transition hover:bg-emerald-500/20"
             >
               <span>{permission.title}</span>
               <MdCheck className="shrink-0" />

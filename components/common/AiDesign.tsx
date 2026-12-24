@@ -91,7 +91,7 @@ function AiDesign({ onSuccess, landingPageId }: AiDesignProps) {
           <h4 className="mb-2 text-xs font-semibold uppercase tracking-wider text-fg-subtle">
             AI is thinking...
           </h4>
-          <pre className="scrollbar-thin scrollbar-track-gray-800 scrollbar-thumb-gray-600 max-h-[300px] overflow-y-auto whitespace-pre-wrap break-words font-mono text-sm text-green-400">
+          <pre className="scrollbar-thin scrollbar-track-gray-800 scrollbar-thumb-gray-600 max-h-[300px] overflow-y-auto whitespace-pre-wrap break-words font-mono text-sm text-green-800 dark:text-green-400">
             {streamedResponse}
           </pre>
         </div>

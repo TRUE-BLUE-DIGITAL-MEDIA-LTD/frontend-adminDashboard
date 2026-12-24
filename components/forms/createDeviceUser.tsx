@@ -17,6 +17,7 @@ import { UseQueryResult } from "@tanstack/react-query";
 import { ResponseGetSimCardByPageService } from "../../services/simCard/simCard";
 import { Dropdown } from "../ui/dropdown";
 import { countries } from "../../data/country";
+import { ModalOverlay } from "../ui/modalOverlay";
 
 type CreateDeviceUserProps = {
   setTrigger: (value: boolean) => void;
@@ -90,11 +91,10 @@ function CreateDeviceUser({
       });
     }
   };
+  const close = () => setTrigger(false);
+
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 
-    font-Poppins"
-    >
+    <ModalOverlay onClose={close} label="Create Device User" className="z-50 flex items-center justify-center p-4 font-Poppins">
       <Form
         onSubmit={handleCreateDeviceUser}
         className="flex h-max max-h-[90dvh] w-full max-w-sm flex-col gap-5 overflow-y-auto rounded-lg border 
@@ -204,18 +204,18 @@ function CreateDeviceUser({
         </TextField>
         <Button
           type="submit"
-          className="min-h-10 shrink-0 rounded-md bg-green-300 p-2 text-green-600
+          className="min-h-10 shrink-0 rounded-md bg-green-300 p-2 text-green-950
          transition hover:bg-green-400 active:scale-105"
         >
           Create
         </Button>
       </Form>
       <footer
-        onClick={() => setTrigger(false)}
+        onClick={close}
         className="fixed bottom-0 left-0 right-0 top-0 -z-10 m-auto 
         bg-scrim backdrop-blur-md "
       ></footer>
-    </div>
+    </ModalOverlay>
   );
 }
 

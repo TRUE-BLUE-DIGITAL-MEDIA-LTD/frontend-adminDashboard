@@ -126,12 +126,12 @@ function AnnoucementTable() {
                 : annoucements.data?.data.map((annoucement) => {
                     const statusColor =
                       annoucement.status === "success"
-                        ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-300"
+                        ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300"
                         : annoucement.status === "warning"
-                          ? "border-amber-500/30 bg-amber-500/10 text-amber-300"
+                          ? "border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-300"
                           : annoucement.status === "error"
-                            ? "border-rose-500/30 bg-rose-500/10 text-rose-300"
-                            : "border-sky-500/30 bg-sky-500/10 text-sky-300";
+                            ? "border-rose-500/30 bg-rose-500/10 text-rose-800 dark:text-rose-300"
+                            : "border-sky-500/30 bg-sky-500/10 text-sky-800 dark:text-sky-300";
                     return (
                       <tr
                         key={annoucement.id}
@@ -146,7 +146,7 @@ function AnnoucementTable() {
                               {annoucement.description}
                             </p>
                             {currentAnnoucement.data?.id === annoucement.id && (
-                              <span className="mt-1 inline-flex items-center gap-1.5 text-[11px] text-sky-400">
+                              <span className="mt-1 inline-flex items-center gap-1.5 text-[11px] text-sky-800 dark:text-sky-400">
                                 Displaying
                                 <Ping />
                               </span>
@@ -188,7 +188,7 @@ function AnnoucementTable() {
                               disabled={loading}
                               title="Delete"
                               onClick={() => handleDelete(annoucement.id)}
-                              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-rose-400 transition hover:bg-rose-500/10 hover:text-rose-300 disabled:opacity-50"
+                              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-rose-800 dark:text-rose-400 transition hover:bg-rose-500/10 hover:text-rose-900 dark:hover:text-rose-300 disabled:opacity-50"
                             >
                               <FiTrash2 className="text-base" />
                             </button>

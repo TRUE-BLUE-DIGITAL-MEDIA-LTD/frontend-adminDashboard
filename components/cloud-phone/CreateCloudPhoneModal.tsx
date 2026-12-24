@@ -17,6 +17,7 @@ import {
 } from "../../react-query/cloud-phone";
 import ManageProxiesModal from "./ManageProxiesModal";
 import { REGIONS } from "../../data/cloud-phone.region";
+import { ModalOverlay } from "../ui/modalOverlay";
 
 interface CreateCloudPhoneModalProps {
   isOpen: boolean;
@@ -256,7 +257,7 @@ const CreateCloudPhoneModal: React.FC<CreateCloudPhoneModalProps> = ({
   console.log("mobileRegion:", region);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-surface bg-opacity-50 p-3 backdrop-blur-sm">
+    <ModalOverlay onClose={onClose} closeOnEscape={!isPending} className="z-50 flex items-center justify-center overflow-y-auto bg-surface bg-opacity-50 p-3 backdrop-blur-sm">
       <div className="max-h-[90dvh] w-full max-w-3xl overflow-y-auto rounded-xl bg-panel p-4 shadow-2xl sm:p-6">
         <div className="mb-6 flex items-center justify-between">
           <h2 className="text-xl font-bold text-fg">
@@ -824,7 +825,7 @@ const CreateCloudPhoneModal: React.FC<CreateCloudPhoneModalProps> = ({
         isOpen={isManageProxiesOpen}
         onClose={() => setIsManageProxiesOpen(false)}
       />
-    </div>
+    </ModalOverlay>
   );
 };
 

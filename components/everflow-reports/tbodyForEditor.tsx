@@ -207,12 +207,12 @@ function TbodyForEditor({
 
       <td className="px-2 ">{item.reporting.payout.toLocaleString()}</td>
       {partnerPerformanceDayByDay.isLoading ? (
-        <td className="animate-pulse px-2 font-bold text-amber-300">
+        <td className="animate-pulse px-2 font-bold text-amber-800 dark:text-amber-300">
           loading..
         </td>
       ) : (
         user.partner?.isAllowBonuSystem && (
-          <td className="px-2 font-bold text-amber-300 ">
+          <td className="px-2 font-bold text-amber-800 dark:text-amber-300 ">
             ${bonos?.bonus.toLocaleString()}
           </td>
         )

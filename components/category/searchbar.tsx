@@ -63,7 +63,7 @@ function Searchbar({ items, title, setQueryFilterLandingPages }: Searchbar) {
       onChange={(value: Searchbar["items"][0]) => handleOnChangeCombobox(value)}
     >
       <div className="relative mt-1 w-full min-w-0 font-Poppins sm:w-auto">
-        <label className="text-sm text-icon-color">{title}</label>
+        <label className="text-sm text-cyan-800 dark:text-icon-color">{title}</label>
         <div className="relative">
           <Combobox.Input
             className="w-full border-none appearance-none bg-panel-raised rounded-lg overflow-hidden outline-icon-color h-10 py-2 pl-3 pr-10 text-sm leading-5 text-fg "

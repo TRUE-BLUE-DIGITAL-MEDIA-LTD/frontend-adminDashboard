@@ -233,7 +233,7 @@ describe("ShiftEditor", () => {
     expect(onClose).not.toHaveBeenCalled();
   });
 
-  it("Escape still closes the editor while a toast shows, but not under a modal alert", () => {
+  it("Escape still closes the editor while a toast shows, but not under a modal alert", async () => {
     const esc = () => act(() => document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })));
     const toast = document.createElement("div");
     toast.className = "swal2-container swal2-top-end";
@@ -245,13 +245,11 @@ describe("ShiftEditor", () => {
     toast.remove();
     onClose.mockClear();
 
-    const modal = document.createElement("div");
-    modal.className = "swal2-container swal2-center";
-    modal.innerHTML = '<div class="swal2-popup"></div>';
-    document.body.appendChild(modal);
+    const { default: Swal } = await vi.importActual<typeof import("../../ui/swal")>("../../ui/swal");
+    await asyncAct(async () => void Swal.fire("Sure?"));
     esc();
     expect(onClose).not.toHaveBeenCalled();
-    modal.remove();
+    expect(q(".swal2-popup")).toBeNull();
   });
 
   it("returns focus to the opener when it unmounts", () => {

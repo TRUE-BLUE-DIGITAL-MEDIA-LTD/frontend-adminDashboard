@@ -9,6 +9,7 @@ import {
 } from "../../../services/admin/payslip";
 import { ErrorMessages } from "../../../models";
 import Swal from "../../ui/swal";
+import { ModalOverlay } from "../../ui/modalOverlay";
 type DuplicatePayslipProps = {
   setTriggerDuplicatePayslip: React.Dispatch<React.SetStateAction<boolean>>;
   currentRecordDate: Date;
@@ -58,8 +59,10 @@ function DuplicatePayslip({
       });
     }
   };
+  const close = () => setTriggerDuplicatePayslip(() => false);
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <ModalOverlay onClose={close} label="Duplicate payslip" className="z-50 flex items-center justify-center p-4">
       <Form
         onSubmit={handleDulicatePayslip}
         className="flex max-h-[90dvh] w-full max-w-sm flex-col overflow-y-auto items-center gap-5 rounded-lg bg-panel-raised p-5 ring-1 ring-line-strong"
@@ -87,16 +90,16 @@ function DuplicatePayslip({
         <Button
           type="submit"
           className="rounded-lg bg-blue-400 px-10 py-2 font-bold text-black ring-line-strong transition duration-150
-hover:bg-blue-600 active:scale-105 active:ring-2"
+hover:bg-blue-500 active:scale-105 active:ring-2"
         >
           Create
         </Button>
       </Form>
       <footer
-        onClick={() => setTriggerDuplicatePayslip(() => false)}
+        onClick={close}
         className="fixed bottom-0 left-0 right-0 top-0 -z-10  bg-scrim backdrop-blur-sm "
       ></footer>
-    </div>
+    </ModalOverlay>
   );
 }
 

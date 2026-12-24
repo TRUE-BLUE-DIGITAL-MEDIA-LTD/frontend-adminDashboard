@@ -711,7 +711,7 @@ function ParterReport({ user }: { user: User & { partner: Partner | null } }) {
         )}
 
         {paterPerfomaces.error && (
-          <h2 className="font-semibold text-rose-400 [overflow-wrap:anywhere]">
+          <h2 className="font-semibold text-rose-800 dark:text-rose-400 [overflow-wrap:anywhere]">
             {paterPerfomaces.error?.message}
           </h2>
         )}

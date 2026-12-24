@@ -196,7 +196,6 @@ function Spinner() {
   );
 }
 
-// The swal2-popup and swal2-toast class names are how ShiftEditor tells that a modal alert is open.
 function SwalToast({ alert: { options, loading } }: { alert: ActiveAlert }) {
   const title = toText(options.titleText || options.title);
   return (

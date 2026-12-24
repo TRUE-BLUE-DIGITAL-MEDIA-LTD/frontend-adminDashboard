@@ -54,7 +54,7 @@ function PartnerTable({ accounts, user }: PartnerProps) {
       "delete" +
       "</strong> <div>to confirm deleting</div>";
     const { value } = await Swal.fire({
-      title: "Delete Domain",
+      title: "Delete Partner",
       icon: "warning",
       input: "text",
       footer: "Please type this 'delete' to confirm deleting",
@@ -251,7 +251,7 @@ function PartnerTable({ accounts, user }: PartnerProps) {
                               setTriggerAssignNumber(() => true);
                               document.body.style.overflow = "hidden";
                             }}
-                            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-emerald-300 transition hover:bg-emerald-500/10"
+                            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-emerald-800 dark:text-emerald-300 transition hover:bg-emerald-500/10"
                           >
                             <MdPhone className="text-base" />
                           </button>
@@ -262,7 +262,7 @@ function PartnerTable({ accounts, user }: PartnerProps) {
                               setTriggerAssignDomain(() => true);
                               document.body.style.overflow = "hidden";
                             }}
-                            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-emerald-300 transition hover:bg-emerald-500/10"
+                            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-emerald-800 dark:text-emerald-300 transition hover:bg-emerald-500/10"
                           >
                             <MdLanguage className="text-base" />
                           </button>
@@ -273,7 +273,7 @@ function PartnerTable({ accounts, user }: PartnerProps) {
                               setTriggerAssignCategory(() => true);
                               document.body.style.overflow = "hidden";
                             }}
-                            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-emerald-300 transition hover:bg-emerald-500/10"
+                            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-emerald-800 dark:text-emerald-300 transition hover:bg-emerald-500/10"
                           >
                             <MdCategory className="text-base" />
                           </button>
@@ -310,7 +310,7 @@ function PartnerTable({ accounts, user }: PartnerProps) {
                                   name: partner.name,
                                 })
                               }
-                              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-rose-400 transition hover:bg-rose-500/10 hover:text-rose-300"
+                              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-rose-800 dark:text-rose-400 transition hover:bg-rose-500/10 hover:text-rose-900 dark:hover:text-rose-300"
                             >
                               <MdDelete className="text-base" />
                             </button>

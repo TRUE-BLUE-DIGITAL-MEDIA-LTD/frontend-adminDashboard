@@ -25,6 +25,7 @@ import {
   ResponseGetSimCardMessageService,
   UpdateSimCardService,
 } from "../../services/simCard/simCard";
+import { ModalOverlay } from "../ui/modalOverlay";
 
 type ShowMessageProps = {
   setTriggerShowMessage: React.Dispatch<React.SetStateAction<boolean>>;
@@ -135,8 +136,35 @@ function ShowMessage({
     debouncedNoteRef.current = content;
   };
 
+  const close = () => {
+    if (saving === false) {
+      setTriggerShowMessage(false);
+      if (messageTracking?.length > 0) {
+        Promise.allSettled(
+          messageTracking.map((msg) =>
+            UpdateMessageOnSimcardService({
+              query: {
+                messageOnSimcardId: msg.id,
+              },
+              body: { isRead: true },
+            }),
+          ),
+        );
+        message.refetch();
+      }
+      if (focusNote.current) {
+        focusNote.current.classList.remove("ring-2");
+      }
+      document.body.style.overflow = "auto";
+    } else {
+      if (focusNote.current) {
+        focusNote.current.classList.add("ring-2");
+      }
+    }
+  };
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center font-Poppins">
+    <ModalOverlay onClose={close} className="z-50 flex items-center justify-center font-Poppins">
       <main
         className="relative grid h-[80dvh] w-[calc(100%-1.5rem)] grid-cols-1 content-start gap-5 overflow-y-auto rounded-lg border
          border-line bg-panel p-3 drop-shadow-xl sm:p-5 lg:h-96
@@ -169,18 +197,18 @@ function ShowMessage({
             {simCard.isLoading ? (
               <div className="h-8 w-20 animate-pulse rounded-md bg-panel-raised"></div>
             ) : simCard.data?.simCard.status === "active" ? (
-              <div className="w-max rounded-sm bg-green-600 px-2   text-green-100">
+              <div className="w-max rounded-sm bg-green-700 px-2   text-green-50">
                 active
               </div>
             ) : (
-              <div className="w-max rounded-sm bg-red-600 px-2   text-red-100">
+              <div className="w-max rounded-sm bg-red-700 px-2   text-red-50">
                 inactive
               </div>
             )}
             {simCard.isLoading ? (
               <div className="h-8 w-full animate-pulse rounded-md bg-panel-raised"></div>
             ) : (
-              <div className="rounded-sm border border-blue-400 bg-blue-500 px-2  text-white">
+              <div className="rounded-sm border border-blue-400 bg-blue-600 px-2  text-white">
                 last update at{" "}
                 {moment(simCard.data?.simCard.updateAt).format(
                   "DD/MM/YYYY HH:mm:ss",
@@ -362,7 +390,6 @@ function ShowMessage({
                   automatic_uploads: true,
                   file_picker_types: "image",
                   plugins: [
-                    "contextmenu",
                     "advlist",
                     "autolink",
                     "lists",
@@ -461,7 +488,7 @@ function ShowMessage({
                               ).format("DD MMMM YYYY HH:mm:ss")}{" "}
                             </span>
                             <span
-                              className={`w-max rounded-sm ${msg.isRead ? "bg-green-600" : "bg-panel-raised"}  px-2 text-xs text-white`}
+                              className={`w-max rounded-sm ${msg.isRead ? "bg-green-700 text-white" : "bg-panel-raised text-fg-muted"}  px-2 text-xs`}
                             >
                               {msg.isRead ? "Read" : "Unread"}
                             </span>
@@ -482,35 +509,10 @@ function ShowMessage({
       </main>
 
       <footer
-        onClick={() => {
-          if (saving === false) {
-            setTriggerShowMessage(false);
-            if (messageTracking?.length > 0) {
-              Promise.allSettled(
-                messageTracking.map((msg) =>
-                  UpdateMessageOnSimcardService({
-                    query: {
-                      messageOnSimcardId: msg.id,
-                    },
-                    body: { isRead: true },
-                  }),
-                ),
-              );
-              message.refetch();
-            }
-            if (focusNote.current) {
-              focusNote.current.classList.remove("ring-2");
-            }
-            document.body.style.overflow = "auto";
-          } else {
-            if (focusNote.current) {
-              focusNote.current.classList.add("ring-2");
-            }
-          }
-        }}
+        onClick={close}
         className="fixed inset-0 -z-10 bg-scrim"
       ></footer>
-    </div>
+    </ModalOverlay>
   );
 }
 

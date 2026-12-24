@@ -34,15 +34,15 @@ const POLL_MS = 5000;
 const publishChip: Record<Exclude<PublishState, "idle">, { label: string; className: string }> = {
   publishing: {
     label: "Publishing… usually a minute or two",
-    className: "border-amber-500/30 bg-amber-500/10 text-amber-300",
+    className: "border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-300",
   },
   live: {
     label: "Live on the site",
-    className: "border-emerald-500/30 bg-emerald-500/10 text-emerald-300",
+    className: "border-emerald-500/30 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300",
   },
   failed: {
     label: "Site build failed, the previous version is still live",
-    className: "border-rose-500/30 bg-rose-500/10 text-rose-300",
+    className: "border-rose-500/30 bg-rose-500/10 text-rose-800 dark:text-rose-300",
   },
 };
 
@@ -202,7 +202,7 @@ function SiteContentEditor({ user }: { user: User }) {
                   type="button"
                   disabled={busy}
                   onClick={() => saved && setContent(saved.content)}
-                  className="min-h-10 rounded-full border border-line px-4 py-2 text-sm font-semibold text-fg-muted transition hover:border-rose-400 hover:text-rose-400 disabled:opacity-50"
+                  className="min-h-10 rounded-full border border-line px-4 py-2 text-sm font-semibold text-fg-muted transition hover:border-rose-400 hover:text-rose-900 dark:hover:text-rose-400 disabled:opacity-50"
                 >
                   Discard changes
                 </button>
@@ -234,7 +234,7 @@ function SiteContentEditor({ user }: { user: User }) {
               <h2 className="text-sm font-semibold text-fg">Saved versions</h2>
               {versions.isLoading && <p className="mt-2 text-sm text-fg-subtle">Loading…</p>}
               {versions.isError && (
-                <p role="alert" className="mt-2 text-sm text-rose-400">
+                <p role="alert" className="mt-2 text-sm text-rose-800 dark:text-rose-400">
                   Could not load the saved versions.
                 </p>
               )}
@@ -266,7 +266,7 @@ function SiteContentEditor({ user }: { user: User }) {
 
           {loaded.isLoading && <p className="px-5 py-8 text-sm text-fg-subtle">Loading content…</p>}
           {loaded.isError && (
-            <p role="alert" className="px-5 py-8 text-sm text-rose-400">
+            <p role="alert" className="px-5 py-8 text-sm text-rose-800 dark:text-rose-400">
               {errorText(loaded.error)}
             </p>
           )}

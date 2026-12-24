@@ -65,7 +65,7 @@ export default function PendingRequests({ items, isLoading, error, onRetry, onDe
                   </span>
                 </span>
                 {exceedsRemaining(l, year) && (
-                  <span className="inline-flex rounded-full border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-xs font-semibold text-amber-500">
+                  <span className="inline-flex rounded-full border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-xs font-semibold text-amber-800 dark:text-amber-500">
                     Exceeds remaining
                   </span>
                 )}

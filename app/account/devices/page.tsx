@@ -7,9 +7,9 @@ import {
   RevokeTrustedDeviceService,
   TrustedDeviceItem,
 } from '../../../services/auth/trusted-devices';
+import withAuth from '../../../components/auth/withAuth';
 import DashboardLayout from '../../../layouts/dashboardLayout';
-import { useGetUser } from '../../../react-query';
-import SpinLoading from '../../../components/loadings/spinLoading';
+import { User } from '../../../models';
 
 function relativeFromNow(iso: string): string {
   const ms = new Date(iso).getTime() - Date.now();
@@ -23,8 +23,7 @@ function relativeFromNow(iso: string): string {
   return ms < 0 ? `${Math.round(abs / day)} d ago` : `in ${Math.round(abs / day)} d`;
 }
 
-export default function TrustedDevicesPage() {
-  const user = useGetUser();
+function TrustedDevicesPage({ user }: { user: User }) {
   const [devices, setDevices] = useState<TrustedDeviceItem[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -63,16 +62,8 @@ export default function TrustedDevicesPage() {
     }
   };
 
-  if (!user.data) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-surface">
-        <SpinLoading />
-      </div>
-    );
-  }
-
   return (
-    <DashboardLayout user={user.data}>
+    <DashboardLayout user={user}>
       <div className="min-h-screen w-full bg-surface font-Poppins text-fg">
         <div className="mx-auto max-w-3xl px-4 py-6 sm:px-6 sm:py-10">
           <p className="text-xs font-semibold uppercase tracking-[0.14em] text-main-color">
@@ -140,3 +131,5 @@ export default function TrustedDevicesPage() {
     </DashboardLayout>
   );
 }
+
+export default withAuth(TrustedDevicesPage);

@@ -61,7 +61,7 @@ function SmsGetatextAccountCard({ account, user }: Props) {
       <button
         onClick={handleActiveAccount}
         disabled={account.isActive}
-        className="min-h-10 shrink-0 rounded-md bg-blue-500 px-3 py-1 font-semibold text-white drop-shadow-md transition hover:bg-blue-600 disabled:bg-panel-raised"
+        className="min-h-10 shrink-0 rounded-md bg-blue-600 px-3 py-1 font-semibold text-white drop-shadow-md transition hover:bg-blue-700 disabled:bg-panel-raised disabled:text-fg-muted"
       >
         {account.isActive ? "Active" : "Set Active"}
       </button>

@@ -7,12 +7,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const act = (React as any).act as (cb: () => unknown) => Promise<void>;
 
 const mocks = vi.hoisted(() => ({
+  token: "t" as string | undefined,
+  getUser: vi.fn(),
   getPayslips: vi.fn(),
   replace: vi.fn(),
   search: "",
 }));
 
-vi.mock("nookies", () => ({ parseCookies: () => ({ access_token: "t" }) }));
+vi.mock("nookies", () => ({ parseCookies: () => (mocks.token ? { access_token: mocks.token } : {}) }));
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ replace: mocks.replace }),
   usePathname: () => "/payslip/2026-12-14T17%3A00%3A00.000Z",
@@ -25,7 +27,7 @@ vi.mock("next/image", () => ({
 vi.mock("../../services/admin/payslip", () => ({
   GetAllPayslipByMonthsService: mocks.getPayslips,
 }));
-vi.mock("../../services/admin/user", () => ({ GetUser: vi.fn() }));
+vi.mock("../../services/admin/user", () => ({ GetUser: mocks.getUser }));
 vi.mock("../../services/rota/staff", () => ({ GetRotaMeService: vi.fn() }));
 
 import PayslipPage from "../../app/payslip/[recordDate]/page";
@@ -55,6 +57,8 @@ beforeEach(() => {
   // Rows must already be in the document when printing starts.
   print = vi.fn(() => expect(host.textContent).toContain("Somchai"));
   window.print = print as unknown as () => void;
+  mocks.token = "t";
+  mocks.getUser.mockReset().mockResolvedValue({ id: "u1", role: "admin", TOTPenable: true, partner: {} });
   mocks.search = "consultingFee=500&companySocialSecurity=750";
   mocks.getPayslips.mockReset().mockResolvedValue([payslip]);
   host = document.createElement("div");
@@ -88,6 +92,18 @@ async function open() {
 }
 
 describe("payslip page", () => {
+  it("sends a signed-out visitor away without asking for payslips", async () => {
+    mocks.token = undefined;
+    const leave = vi.fn();
+    vi.stubGlobal("location", { replace: leave });
+    await open();
+    vi.unstubAllGlobals();
+    expect(leave).toHaveBeenCalledWith("https://home.oxyclick.com");
+    expect(mocks.getPayslips).not.toHaveBeenCalled();
+    expect(print).not.toHaveBeenCalled();
+    expect(host.textContent).not.toContain("Could not load");
+  });
+
   it("loads the month from the decoded route and prints once", async () => {
     await open();
     expect(mocks.getPayslips).toHaveBeenLastCalledWith({ recordDate: "2026-12-14T17:00:00.000Z" });

@@ -1,5 +1,5 @@
 "use client";
-import { useLayoutEffect, useRef, useState, useSyncExternalStore, type RefObject } from "react";
+import { useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type RefObject } from "react";
 
 /* Shared behaviour of modal overlays: stacking, Escape, focus trap, focus return, scroll lock.
    Stacking order: Dialog z-[1000], Swal z-[1500], Toast and Snackbar z-[1600]. */
@@ -94,6 +94,17 @@ export function useModal(ref: RefObject<HTMLElement | null>, options: ModalOptio
       if (opener?.isConnected && opener !== document.body) opener.focus({ preventScroll: true });
     };
   }, [ref, opener, ownsEscape]);
+}
+
+/** Names the dialog after its first heading, whether that is ours or the caller's own. */
+export function useHeadingName(ref: RefObject<HTMLElement | null>) {
+  const headingId = useId();
+  useLayoutEffect(() => {
+    const heading = ref.current?.querySelector("h1, h2, h3");
+    if (!heading) return;
+    heading.id ||= headingId;
+    ref.current?.setAttribute("aria-labelledby", heading.id);
+  }, [ref, headingId]);
 }
 
 /** Backdrop props: only a press that starts and ends on the backdrop counts, not a text selection dragged out. */

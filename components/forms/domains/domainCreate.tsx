@@ -6,6 +6,7 @@ import { ResponseGetAllDomainsByPage } from "../../../services/admin/domain";
 import Swal from "../../ui/swal";
 import { TextField } from "../../ui/textField";
 import SpinLoading from "../../loadings/spinLoading";
+import { ModalOverlay } from "../../ui/modalOverlay";
 interface DomainCreate {
   setTriggerCreateDomain: React.Dispatch<React.SetStateAction<boolean>>;
   domains: UseQueryResult<ResponseGetAllDomainsByPage, Error>;
@@ -47,8 +48,13 @@ function DomainCreate({ setTriggerCreateDomain, domains }: DomainCreate) {
       Swal.fire("error!", err.message?.toString(), "error");
     }
   };
+  const close = () => {
+    setTriggerCreateDomain(() => false);
+    document.body.style.overflow = "auto";
+  };
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 font-Poppins">
+    <ModalOverlay onClose={close} label="Create domain" closeOnEscape={!isLoading} className="z-50 flex items-center justify-center p-4 font-Poppins">
       <main className="flex h-max max-h-[90dvh] w-full max-w-sm flex-col items-center overflow-y-auto justify-start gap-5 rounded-lg bg-panel p-4">
         <h3 className="text-lg font-bold text-main-color">Fill Information</h3>
         <TextField
@@ -78,13 +84,10 @@ function DomainCreate({ setTriggerCreateDomain, domains }: DomainCreate) {
         )}
       </main>
       <footer
-        onClick={() => {
-          setTriggerCreateDomain(() => false);
-          document.body.style.overflow = "auto";
-        }}
+        onClick={close}
         className="fixed bottom-0 left-0 right-0 top-0 -z-10 m-auto  bg-scrim "
       ></footer>
-    </div>
+    </ModalOverlay>
   );
 }
 

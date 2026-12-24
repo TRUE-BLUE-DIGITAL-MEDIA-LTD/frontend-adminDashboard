@@ -11,6 +11,7 @@ import { UseQueryResult } from "@tanstack/react-query";
 import { ResponseGetSimCardByPageService } from "../../services/simCard/simCard";
 import { MdDashboardCustomize } from "react-icons/md";
 import { FaList } from "react-icons/fa6";
+import { ModalOverlay } from "../ui/modalOverlay";
 
 type CreateTagsOnSimcardProps = {
   setTrigger: React.Dispatch<React.SetStateAction<boolean>>;
@@ -74,8 +75,10 @@ function CreateTagsOnSimcard({
       inputRefCustom.current.focus();
     }
   }, [triggerCustom]);
+  const close = () => setTrigger(() => false);
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <ModalOverlay onClose={close} className="z-50 flex items-center justify-center p-4">
       <Form
         onSubmit={handleAddTag}
         className="relative flex h-max max-h-[90dvh] w-full max-w-sm flex-col overflow-y-auto items-center justify-start 
@@ -96,7 +99,7 @@ function CreateTagsOnSimcard({
               type="button"
               onClick={() => setTriggerCustom(() => false)}
               className="flex min-h-10 w-28 items-center justify-center gap-1 rounded-md bg-green-300
-           px-2 py-1 text-sm text-green-600 hover:bg-green-400"
+           px-2 py-1 text-sm text-green-950 hover:bg-green-400"
             >
               select <FaList />
             </button>
@@ -107,7 +110,7 @@ function CreateTagsOnSimcard({
                 setTriggerCustom(() => true);
               }}
               className="flex min-h-10 w-28 items-center justify-center gap-1 rounded-md bg-green-300
-           px-2 py-1 text-sm text-green-600 hover:bg-green-400"
+           px-2 py-1 text-sm text-green-950 hover:bg-green-400"
             >
               custom <MdDashboardCustomize />
             </button>
@@ -155,11 +158,11 @@ function CreateTagsOnSimcard({
         </Button>
       </Form>
       <footer
-        onClick={() => setTrigger(() => false)}
+        onClick={close}
         className="fixed bottom-0 left-0 right-0 top-0 -z-10 m-auto 
         bg-scrim  "
       ></footer>
-    </div>
+    </ModalOverlay>
   );
 }
 

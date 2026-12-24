@@ -15,7 +15,7 @@ type Props = {
 };
 
 const STATUS_TONE: Record<LeaveStatus, string> = {
-  requested: "border-amber-500/30 bg-amber-500/10 text-amber-500",
+  requested: "border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-500",
   approved: "border-emerald-500/30 bg-emerald-500/10 text-emerald-500",
   denied: "border-rose-500/30 bg-rose-500/10 text-rose-500",
   cancelled: "border-line text-fg-subtle",

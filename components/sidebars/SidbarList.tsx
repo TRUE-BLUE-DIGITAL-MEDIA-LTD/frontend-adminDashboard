@@ -37,7 +37,7 @@ function SidbarList({ isSelect, list, badge }: Props) {
             <span
               data-sidebar-badge
               aria-label={`${badge} pending leave ${badge === 1 ? "request" : "requests"}`}
-              className="ml-auto rounded-full bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-amber-500"
+              className="ml-auto rounded-full bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-amber-800 dark:text-amber-500"
             >
               {badge}
             </span>

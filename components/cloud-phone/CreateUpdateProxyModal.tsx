@@ -5,6 +5,7 @@ import {
   UpdateProxyDto,
 } from "../../models/cloud-phone.model";
 import { useCreateProxy, useUpdateProxy } from "../../react-query/cloud-phone";
+import { ModalOverlay } from "../ui/modalOverlay";
 
 interface CreateUpdateProxyModalProps {
   isOpen: boolean;
@@ -87,7 +88,7 @@ const CreateUpdateProxyModal: React.FC<CreateUpdateProxyModalProps> = ({
   const isPending = isCreating || isUpdating;
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-surface bg-opacity-50 p-3">
+    <ModalOverlay onClose={onClose} closeOnEscape={!isPending} className="z-[60] flex items-center justify-center bg-surface bg-opacity-50 p-3">
       <div className="max-h-full w-full max-w-md overflow-y-auto rounded-lg bg-panel p-4 shadow-lg sm:p-6">
         <h2 className="mb-4 text-xl font-bold text-fg">
           {proxyToEdit ? "Update Proxy" : "Create Proxy"}
@@ -179,7 +180,7 @@ const CreateUpdateProxyModal: React.FC<CreateUpdateProxyModalProps> = ({
           </div>
         </form>
       </div>
-    </div>
+    </ModalOverlay>
   );
 };
 
