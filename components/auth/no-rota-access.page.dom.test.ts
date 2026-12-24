@@ -48,6 +48,7 @@ it("ends the developer chat and signs out", () => {
   signOut();
   expect(mocks.end).toHaveBeenCalledTimes(1);
   expect(mocks.destroyCookie).toHaveBeenCalledWith(null, "access_token", { path: "/" });
+  expect(mocks.destroyCookie).toHaveBeenCalledWith(null, "impersonate_access_token", { path: "/" });
   expect(mocks.removeQueries).toHaveBeenCalled();
   expect(mocks.push).toHaveBeenCalledWith("/auth/sign-in");
   expect(mocks.assign).not.toHaveBeenCalled();

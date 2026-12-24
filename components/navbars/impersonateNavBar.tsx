@@ -6,7 +6,7 @@ import { User } from "../../models";
 import Swal from "../ui/swal";
 
 type ImpresonateNavBarProps = {
-  impersonateUser: UseQueryResult<User | undefined, Error>;
+  impersonateUser: UseQueryResult<User | null, Error>;
 };
 function ImpersonateNavBar({ impersonateUser }: ImpresonateNavBarProps) {
   const handleStopImpersonate = async ({ email }: { email: string }) => {
@@ -26,7 +26,7 @@ function ImpersonateNavBar({ impersonateUser }: ImpresonateNavBarProps) {
         maxAge: 30 * 24 * 60 * 60, // Cookie expiration time in seconds (e.g., 30 days)
         path: "/", // Cookie path (can be adjusted based on your needs)
       });
-      destroyCookie(null, "impersonate_access_token");
+      destroyCookie(null, "impersonate_access_token", { path: "/" });
 
       window.location.reload();
       Swal.fire({

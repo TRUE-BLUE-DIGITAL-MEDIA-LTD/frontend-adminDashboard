@@ -33,7 +33,7 @@ function DashboardNavbar({
     queryFn: () => {
       const cookies = parseCookies();
       const impersonate_access_token = cookies.impersonate_access_token;
-      if (!impersonate_access_token) return;
+      if (!impersonate_access_token) return null;
       return GetImpersonateUser({ impersonate_access_token });
     },
   });
@@ -81,6 +81,8 @@ function DashboardNavbar({
   const signOut = () => {
     const chatInPage = endDeveloperChat();
     destroyCookie(null, "access_token", { path: "/" });
+    // Otherwise the next person on this browser could switch back to the admin.
+    destroyCookie(null, "impersonate_access_token", { path: "/" });
     queryClient.removeQueries();
 
     // Only a full page load removes a loaded chat widget completely.

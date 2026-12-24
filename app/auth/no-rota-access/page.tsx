@@ -17,6 +17,8 @@ function NoRotaAccess() {
   const signOut = () => {
     const chatInPage = endDeveloperChat();
     destroyCookie(null, "access_token", { path: "/" });
+    // Otherwise the next person on this browser could switch back to the admin.
+    destroyCookie(null, "impersonate_access_token", { path: "/" });
     queryClient.removeQueries();
     // Only a full page load removes a loaded chat widget completely.
     if (chatInPage) {
