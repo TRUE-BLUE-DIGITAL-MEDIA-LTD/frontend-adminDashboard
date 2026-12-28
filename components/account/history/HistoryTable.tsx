@@ -1,31 +1,8 @@
 import moment from "moment";
 import Image from "next/image";
-import type { ReactNode } from "react";
-import { BiCategoryAlt, BiImages } from "react-icons/bi";
-import { BsDeviceSsdFill } from "react-icons/bs";
-import { FaUserFriends } from "react-icons/fa";
-import {
-  FaListCheck,
-  FaMoneyBillTrendUp,
-  FaPager,
-  FaTags,
-  FaUser,
-} from "react-icons/fa6";
-import { FcSms } from "react-icons/fc";
-import { GiPayMoney } from "react-icons/gi";
-import { GrDomain } from "react-icons/gr";
-import {
-  MdDomain,
-  MdEmail,
-  MdOutlineConnectWithoutContact,
-  MdOutlineMoneyOff,
-  MdSimCard,
-} from "react-icons/md";
 import type { HistoryRecord, User } from "../../../models";
 import { getRandomSlateShade, getSlateColorStyle } from "../../../utils/random";
-import type { ActionListKey } from "./historyActions";
-
-type ActionMethodKey = "create" | "update" | "delete" | "get";
+import { getActionDisplay } from "./historyActions";
 
 type Props = {
   isLoading: boolean;
@@ -76,50 +53,7 @@ export default function HistoryTable({ isLoading, records }: Props) {
                 );
               })
             : records.map((record, index) => {
-                const action: ActionListKey = record.action.split(
-                  ".",
-                )[0] as ActionListKey;
-
-                const method: ActionMethodKey = record.action.split(
-                  ".",
-                )[1] as ActionMethodKey;
-
-                let icon: ReactNode = <FaUser />;
-                if (action === "user") {
-                  icon = <FaUser />;
-                } else if (action === "partner") {
-                  icon = <FaUserFriends />;
-                } else if (action === "bonus-rate") {
-                  icon = <FaMoneyBillTrendUp />;
-                } else if (action === "responsibility-on-partner") {
-                  icon = <MdDomain />;
-                } else if (action === "category") {
-                  icon = <BiCategoryAlt />;
-                } else if (action === "category-on-partner") {
-                  icon = <FaListCheck />;
-                } else if (action === "deduction-on-payslip") {
-                  icon = <MdOutlineMoneyOff />;
-                } else if (action === "device-user") {
-                  icon = <BsDeviceSsdFill />;
-                } else if (action === "domain") {
-                  icon = <GrDomain />;
-                } else if (action === "email") {
-                  icon = <MdEmail />;
-                } else if (action === "image-library") {
-                  icon = <BiImages />;
-                } else if (action === "landing-page") {
-                  icon = <FaPager />;
-                } else if (action === "message-on-simcard") {
-                  icon = <FcSms />;
-                } else if (action === "payslip") {
-                  icon = <GiPayMoney />;
-                } else if (action === "simcard") {
-                  icon = <MdSimCard />;
-                } else if (action === "simcard-on-partner") {
-                  icon = <MdOutlineConnectWithoutContact />;
-                } else if (action === "tag-on-simcard") {
-                  icon = <FaTags />;
-                }
+                const { icon, className } = getActionDisplay(record.action);
                 return (
                   <tr
                     key={index}
@@ -161,9 +95,7 @@ export default function HistoryTable({ isLoading, records }: Props) {
                     </td>
                     <td className="block md:table-cell">
                       <section
-                        className={`flex items-center gap-2
-                    ${method === "create" ? "text-green-800 dark:text-green-400" : method === "get" ? "text-blue-800 dark:text-blue-400" : method === "update" ? "text-yellow-600" : "text-red-800 dark:text-red-400"} 
-                    `}
+                        className={`flex items-center gap-2 ${className}`}
                       >
                         {icon} <span>{record.action}</span>
                       </section>
