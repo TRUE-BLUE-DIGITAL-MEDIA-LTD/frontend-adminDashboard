@@ -1,8 +1,11 @@
+export type InboxFolder = "inbox" | "spam";
+
 export interface MailboxSummary {
   id: string;
   localPart: string;
   label: string | null;
   unreadCount: number;
+  unreadSpamCount: number;
   lastReceivedAt: string | null;
 }
 
@@ -19,6 +22,9 @@ export interface InboundEmailRow {
   fromName: string | null;
   subject: string | null;
   isRead: boolean;
+  /** Not set on mail stored before the spam filter; that mail belongs in the inbox. */
+  isSpam?: boolean | null;
+  spamReasons?: string[];
   sizeBytes: number;
 }
 

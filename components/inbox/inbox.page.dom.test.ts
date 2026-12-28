@@ -11,6 +11,7 @@ const mocks = vi.hoisted(() => ({
   emails: vi.fn(),
   email: vi.fn(),
   markRead: vi.fn(),
+  setSpam: vi.fn(),
 }));
 
 vi.mock("nookies", () => ({ parseCookies: () => ({ access_token: "t" }) }));
@@ -49,16 +50,24 @@ vi.mock("../../services/admin/inbox", () => ({
   ListInboundEmailsService: mocks.emails,
   GetInboundEmailService: mocks.email,
   MarkEmailReadService: mocks.markRead,
+  SetEmailSpamService: mocks.setSpam,
   EnableMailService: vi.fn(),
 }));
 
 import InboxPage from "../../app/inbox/page";
 
-const mailbox = (id: string, localPart: string, unreadCount: number, lastReceivedAt: string) => ({
+const mailbox = (
+  id: string,
+  localPart: string,
+  unreadCount: number,
+  lastReceivedAt: string,
+  unreadSpamCount = 0,
+) => ({
   id,
   localPart,
   label: null,
   unreadCount,
+  unreadSpamCount,
   lastReceivedAt,
 });
 const row = (id: string, subject: string) => ({
@@ -93,7 +102,7 @@ beforeEach(() => {
       {
         domainId: "d2",
         domainName: "new.example",
-        mailboxes: [mailbox("m2", "hello", 2, "2026-12-01"), mailbox("m3", "sales", 0, "2026-02-01")],
+        mailboxes: [mailbox("m2", "hello", 2, "2026-12-01", 4), mailbox("m3", "sales", 0, "2026-02-01")],
       },
     ],
   });
@@ -110,6 +119,7 @@ beforeEach(() => {
     attachments: [],
   }));
   mocks.markRead.mockReset().mockResolvedValue({});
+  mocks.setSpam.mockReset().mockResolvedValue({});
   host = document.createElement("div");
   document.body.appendChild(host);
   root = createRoot(host);
@@ -157,7 +167,7 @@ describe("inbox page", () => {
   it("starts in the mailbox with the newest mail and opens its domain", async () => {
     await open();
     expect(window.location.search).toBe("?mailbox=m2");
-    expect(mocks.emails).toHaveBeenCalledWith({ mailboxId: "m2", page: 1, limit: 20 });
+    expect(mocks.emails).toHaveBeenCalledWith({ mailboxId: "m2", folder: "inbox", page: 1, limit: 20 });
     const nav = host.querySelector("nav")!;
     expect(button("hello", nav).getAttribute("aria-current")).toBe("true");
     expect(button("info", nav)).toBeUndefined();
@@ -188,7 +198,7 @@ describe("inbox page", () => {
     await open("/inbox?mailbox=m2");
     expect(host.textContent).toContain("1–2 of 45");
     await click(button("Next page"));
-    expect(mocks.emails).toHaveBeenLastCalledWith({ mailboxId: "m2", page: 2, limit: 20 });
+    expect(mocks.emails).toHaveBeenLastCalledWith({ mailboxId: "m2", folder: "inbox", page: 2, limit: 20 });
     expect(host.textContent).toContain("21–22 of 45");
   });
 
@@ -233,5 +243,146 @@ describe("inbox page", () => {
     expect(shadow.querySelector("script")).toBeNull();
     expect(shadow.querySelector("a")?.getAttribute("target")).toBe("_blank");
     expect(host.querySelector("style")).toBeNull();
+  });
+});
+
+describe("spam folder", () => {
+  const SCAM_HTML =
+    '<style>p{color:red}</style><h1 style="color:red">Update your payment method</h1>' +
+    '<a href="https://script.google.com/x"><img src="https://img.example/logo.png">Pay</a>' +
+    '<img src="https://script.google.com/x?open=1" width="1" height="1">';
+  const detail = (over: object = {}) => ({
+    ...row("e1", "Act now"),
+    fromAddress: "billing@openai.com",
+    toAddress: "hello@new.example",
+    localPart: "hello",
+    textBody: null,
+    htmlBody: SCAM_HTML,
+    isSpam: true,
+    spamReasons: ["listed_link_host", "a_newer_code"],
+    attachments: [
+      {
+        id: "a1",
+        filename: "invoice.pdf",
+        contentType: "application/pdf",
+        sizeBytes: 3,
+        downloadUrl: "https://files.example/invoice.pdf",
+      },
+    ],
+    ...over,
+  });
+  const folders = () => host.querySelector('[role="group"][aria-label="Folder"]')!;
+  const paper = () =>
+    Array.from(host.querySelectorAll("article div")).find((el) => el.shadowRoot)!.shadowRoot!;
+  const expectNothingLoads = () => {
+    expect(paper().textContent).toContain("Update your payment method");
+    expect(paper().querySelector("img, style, a, [href], [src], [style]")).toBeNull();
+    expect(host.querySelector("article a, article [href], article [src]")).toBeNull();
+  };
+
+  it("switches folder through the URL and shows the unread spam count", async () => {
+    await open("/inbox?mailbox=m2&page=2&email=e1");
+    expect(button("Inbox", folders()).getAttribute("aria-pressed")).toBe("true");
+    expect(button("Spam", folders()).textContent).toContain("4 unread");
+    await click(button("Spam", folders()));
+    expect(window.location.search).toBe("?mailbox=m2&folder=spam");
+    expect(mocks.emails).toHaveBeenLastCalledWith({ mailboxId: "m2", folder: "spam", page: 1, limit: 20 });
+    await click(button("Next page"));
+    expect(window.location.search).toBe("?mailbox=m2&folder=spam&page=2");
+    await click(button("Inbox", folders()));
+    expect(window.location.search).toBe("?mailbox=m2");
+  });
+
+  it("returns to the inbox when the mailbox changes", async () => {
+    await open("/inbox?mailbox=m2&folder=spam");
+    await click(button("sales", host.querySelector("nav")!));
+    expect(window.location.search).toBe("?mailbox=m3");
+  });
+
+  it("says so when there is no spam", async () => {
+    mocks.emails.mockResolvedValue({
+      data: [],
+      meta: { total: 0, lastPage: 1, currentPage: 1, prev: null, next: null },
+    });
+    await open("/inbox?mailbox=m3&folder=spam");
+    expect(host.textContent).toContain("No spam");
+  });
+
+  it("shows spam as text only, with the reasons in plain words", async () => {
+    mocks.email.mockResolvedValue(detail());
+    await open("/inbox?mailbox=m2&folder=spam&email=e1");
+    expectNothingLoads();
+    const banner = host.querySelector('section[aria-label="Spam"]')!;
+    expect(banner.textContent).toContain("scammers often use");
+    expect(banner.querySelectorAll("li")).toHaveLength(1);
+    expect(host.querySelector("article")!.textContent).toContain("invoice.pdf");
+  });
+
+  it("is just as strict when spam is opened from an inbox link", async () => {
+    mocks.email.mockResolvedValue(detail());
+    await open("/inbox?mailbox=m2&email=e1");
+    expectNothingLoads();
+  });
+
+  it("releases spam without ever showing it as normal mail, then closes it", async () => {
+    mocks.email.mockResolvedValue(detail());
+    await open("/inbox?mailbox=m2&folder=spam");
+    await click(button("First"));
+    expect(window.location.search).toBe("?mailbox=m2&folder=spam&email=e1");
+
+    // Every state the email passes through, not only the last one.
+    const images: number[] = [];
+    const article = host.querySelector("article")!;
+    const watcher = new MutationObserver(() => images.push(paper().querySelectorAll("img").length));
+    watcher.observe(article, { subtree: true, childList: true, attributes: true });
+    watcher.observe(paper(), { subtree: true, childList: true });
+    vi.spyOn(window.history, "back").mockImplementation(() => {}); // Back is slow in real browsers
+    const listCalls = mocks.emails.mock.calls.length;
+
+    await click(button("Not spam"));
+    expect(mocks.setSpam).toHaveBeenCalledWith({ emailId: "e1", isSpam: false });
+    expectNothingLoads();
+    expect(images.every((count) => count === 0)).toBe(true);
+    expect((button("Not spam") as HTMLButtonElement).disabled).toBe(true);
+    expect(mocks.emails.mock.calls.length).toBeGreaterThan(listCalls);
+    expect(window.history.back).toHaveBeenCalledTimes(1);
+    watcher.disconnect();
+
+    vi.mocked(window.history.back).mockRestore();
+    await act(() => window.history.back());
+    await settle(30);
+    expect(window.location.search).toBe("?mailbox=m2&folder=spam");
+    expect(host.querySelector("article")).toBeNull();
+  });
+
+  it("marks an inbox email as spam, closes it, and reopens it as spam", async () => {
+    // isSpam is not set on mail stored before the filter: it is ordinary inbox mail.
+    mocks.email.mockResolvedValue(detail({ isSpam: undefined, spamReasons: undefined }));
+    await open("/inbox?mailbox=m2&email=e1");
+    expect(host.querySelector('section[aria-label="Spam"]')).toBeNull();
+    expect(paper().querySelector("img")).not.toBeNull();
+    expect(host.querySelector("article a")?.getAttribute("href")).toBe("https://files.example/invoice.pdf");
+
+    await click(button("Mark as spam"));
+    expect(mocks.setSpam).toHaveBeenCalledWith({ emailId: "e1", isSpam: true });
+    expect(window.location.search).toBe("?mailbox=m2");
+    expect(host.querySelector("article")).toBeNull();
+
+    // The refetch never answers, so this is the copy the browser already had.
+    mocks.email.mockReturnValue(new Promise(() => {}));
+    await click(button("First"));
+    expectNothingLoads();
+    expect(button("Not spam")).toBeDefined();
+  });
+
+  it("keeps the email open and says so when moving it fails", async () => {
+    mocks.email.mockResolvedValue(detail());
+    mocks.setSpam.mockRejectedValueOnce(new Error("offline"));
+    await open("/inbox?mailbox=m2&folder=spam&email=e1");
+    await click(button("Not spam"));
+    expect(host.querySelector('article [role="alert"]')?.textContent).toContain("Couldn't move this email");
+    expect(window.location.search).toBe("?mailbox=m2&folder=spam&email=e1");
+    expect((button("Not spam") as HTMLButtonElement).disabled).toBe(false);
+    expectNothingLoads();
   });
 });

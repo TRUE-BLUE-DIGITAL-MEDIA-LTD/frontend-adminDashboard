@@ -1,5 +1,6 @@
 import { Fragment } from "react";
 import { MdChevronLeft, MdChevronRight } from "react-icons/md";
+import { InboxFolder } from "../../models";
 import { INBOX_PAGE_SIZE, useInboxEmails } from "../../react-query";
 import { Skeleton } from "../ui/skeleton";
 import { formatDayGroup, formatRowTime, formatSender } from "./format";
@@ -8,6 +9,7 @@ import SenderAvatar from "./SenderAvatar";
 
 interface MessageListProps {
   mailboxId: string;
+  folder: InboxFolder;
   page: number;
   selectedEmailId: string | null;
   onSelectEmail: (emailId: string) => void;
@@ -17,15 +19,16 @@ interface MessageListProps {
 const pagerButton =
   "flex h-11 w-11 items-center justify-center rounded-lg text-2xl hover:bg-hover disabled:cursor-default disabled:opacity-35 disabled:hover:bg-transparent";
 
-/** One page of a mailbox, newest first, grouped by day. */
+/** One page of a mailbox folder, newest first, grouped by day. */
 export default function MessageList({
   mailboxId,
+  folder,
   page,
   selectedEmailId,
   onSelectEmail,
   onChangePage,
 }: MessageListProps) {
-  const emails = useInboxEmails(mailboxId, page);
+  const emails = useInboxEmails(mailboxId, folder, page);
 
   if (emails.isLoading) {
     return (
@@ -61,19 +64,24 @@ export default function MessageList({
   const { data: rows, meta } = emails.data;
   const first = (page - 1) * INBOX_PAGE_SIZE + 1;
   const now = new Date();
+  const empty =
+    folder === "spam"
+      ? { title: "No spam", text: "Mail that looks like a scam goes here." }
+      : {
+          title: "No messages yet",
+          text: "New mail sent to this address will appear here.",
+        };
 
   return (
     <>
       {/* A new key per page starts every page at the top. */}
       <div
-        key={`${mailboxId}-${page}`}
+        key={`${mailboxId}-${folder}-${page}`}
         className="min-h-0 flex-1 overflow-y-auto overscroll-contain"
       >
         {rows.length === 0 ? (
-          <InboxState title={page > 1 ? "Nothing on this page" : "No messages yet"}>
-            {page > 1
-              ? "Go back to see earlier results."
-              : "New mail sent to this address will appear here."}
+          <InboxState title={page > 1 ? "Nothing on this page" : empty.title}>
+            {page > 1 ? "Go back to see earlier results." : empty.text}
           </InboxState>
         ) : (
           rows.map((email, index) => {
