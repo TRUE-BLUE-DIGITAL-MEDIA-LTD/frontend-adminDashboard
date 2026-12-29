@@ -6,18 +6,31 @@ import { MdChevronLeft, MdClose, MdOutlineInbox } from "react-icons/md";
 import withAuth from "../../components/auth/withAuth";
 import EmailDetailPanel from "../../components/inbox/EmailDetailPanel";
 import InboxState from "../../components/inbox/InboxState";
-import MailboxSidebar from "../../components/inbox/MailboxSidebar";
+import MailboxSidebar, {
+  UnreadBadge,
+} from "../../components/inbox/MailboxSidebar";
 import MessageList from "../../components/inbox/MessageList";
 import { ModalOverlay } from "../../components/ui/modalOverlay";
 import DashboardLayout from "../../layouts/dashboardLayout";
-import { User } from "../../models";
+import { InboxFolder, User } from "../../models";
 import { useGetLatestAnnouncement, useInboxMailboxes } from "../../react-query";
 
-type InboxLocation = { mailbox: string; page?: number; email?: string | null };
+type InboxLocation = {
+  mailbox: string;
+  folder?: InboxFolder;
+  page?: number;
+  email?: string | null;
+};
 
-/** The open mailbox and email live in the URL, so the browser's Back button closes an email. */
+const FOLDERS: { value: InboxFolder; label: string }[] = [
+  { value: "inbox", label: "Inbox" },
+  { value: "spam", label: "Spam" },
+];
+
+/** The open mailbox, folder and email live in the URL, so the browser's Back button closes an email. */
 function navigate(to: InboxLocation, method: "pushState" | "replaceState") {
   const params = new URLSearchParams({ mailbox: to.mailbox });
+  if (to.folder === "spam") params.set("folder", to.folder);
   if (to.page && to.page > 1) params.set("page", String(to.page));
   if (to.email) params.set("email", to.email);
   window.history[method](null, "", `/inbox?${params}`);
@@ -26,6 +39,7 @@ function navigate(to: InboxLocation, method: "pushState" | "replaceState") {
 function Inbox({ user }: { user: User }) {
   const params = useSearchParams();
   const mailboxId = params?.get("mailbox") || null;
+  const folder: InboxFolder = params?.get("folder") === "spam" ? "spam" : "inbox";
   const emailId = params?.get("email") || null;
   const page = Math.max(1, Math.floor(Number(params?.get("page"))) || 1);
 
@@ -80,24 +94,33 @@ function Inbox({ user }: { user: User }) {
     navigate({ mailbox: id }, "pushState");
   };
 
+  const selectFolder = (next: InboxFolder) => {
+    if (!mailboxId || next === folder) return;
+    openedFromList.current = false;
+    navigate({ mailbox: mailboxId, folder: next }, "pushState");
+  };
+
   const selectEmail = (id: string) => {
     if (!mailboxId || id === emailId) return;
     // Moving between emails replaces the entry: one Back always returns to the list.
     if (!emailId) openedFromList.current = true;
     navigate(
-      { mailbox: mailboxId, page, email: id },
+      { mailbox: mailboxId, folder, page, email: id },
       emailId ? "replaceState" : "pushState",
     );
   };
 
   const closeEmail = () => {
     if (openedFromList.current) window.history.back();
-    else if (mailboxId) navigate({ mailbox: mailboxId, page }, "replaceState");
+    else if (mailboxId)
+      navigate({ mailbox: mailboxId, folder, page }, "replaceState");
   };
 
   const group = domains?.find((d) => d.mailboxes.some((m) => m.id === mailboxId));
   const mailbox = group?.mailboxes.find((m) => m.id === mailboxId);
   const hasNoMail = domains?.every((d) => d.mailboxes.length === 0) ?? false;
+  const unreadSpam = mailbox?.unreadSpamCount ?? 0;
+  const unread = folder === "spam" ? unreadSpam : (mailbox?.unreadCount ?? 0);
 
   const sidebar = (
     <MailboxSidebar
@@ -152,22 +175,45 @@ function Inbox({ user }: { user: User }) {
               </h2>
               {mailbox && (
                 <p className="text-[13px] text-fg-muted">
-                  {mailbox.unreadCount > 0
-                    ? `${mailbox.unreadCount} unread`
-                    : "All read"}
+                  {unread > 0 ? `${unread} unread` : "All read"}
                 </p>
               )}
             </div>
           </div>
+          {mailboxId && (
+            <div
+              role="group"
+              aria-label="Folder"
+              className="flex shrink-0 gap-1 border-b p-1.5"
+            >
+              {FOLDERS.map(({ value, label }) => (
+                <button
+                  key={value}
+                  type="button"
+                  aria-pressed={folder === value}
+                  onClick={() => selectFolder(value)}
+                  className={`flex min-h-11 flex-1 items-center justify-center gap-2 rounded-lg px-3 text-sm ${
+                    folder === value
+                      ? "bg-blue-500/10 font-semibold text-blue-700 dark:text-blue-400"
+                      : "text-fg-muted hover:bg-hover"
+                  }`}
+                >
+                  {label}
+                  {value === "spam" && <UnreadBadge count={unreadSpam} />}
+                </button>
+              ))}
+            </div>
+          )}
           {mailboxId ? (
             <MessageList
               mailboxId={mailboxId}
+              folder={folder}
               page={page}
               selectedEmailId={emailId}
               onSelectEmail={selectEmail}
               onChangePage={(next) =>
                 navigate(
-                  { mailbox: mailboxId, page: next, email: emailId },
+                  { mailbox: mailboxId, folder, page: next, email: emailId },
                   "replaceState",
                 )
               }
@@ -209,7 +255,7 @@ function Inbox({ user }: { user: User }) {
             className="min-h-0 flex-1 overflow-y-auto overscroll-contain"
           >
             {emailId ? (
-              <EmailDetailPanel emailId={emailId} />
+              <EmailDetailPanel emailId={emailId} onClose={closeEmail} />
             ) : (
               <InboxState title="No email selected">
                 Choose a message from the list to read it here.

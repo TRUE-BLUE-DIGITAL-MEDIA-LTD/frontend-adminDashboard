@@ -12,7 +12,7 @@ interface MailboxSidebarProps {
   onSelectMailbox: (mailboxId: string) => void;
 }
 
-function UnreadBadge({ count }: { count: number }) {
+export function UnreadBadge({ count }: { count: number }) {
   if (count === 0) return null;
   return (
     <span className="shrink-0 rounded-full bg-blue-600 px-2 py-0.5 text-xs font-semibold text-white">

@@ -4,6 +4,7 @@ import {
   InboundEmailDetail,
   InboundEmailRow,
   InboxDomainGroup,
+  InboxFolder,
 } from "../../models";
 
 const base = () => `${process.env.NEXT_PUBLIC_SERVER_URL}/admin/inbound-mail`;
@@ -29,6 +30,7 @@ export async function ListMailboxesService(params: {
 
 export async function ListInboundEmailsService(params: {
   mailboxId: string;
+  folder: InboxFolder;
   page?: number;
   limit?: number;
 }): Promise<{
@@ -72,6 +74,23 @@ export async function MarkEmailReadService(
     const { data } = await axios.patch(
       `${base()}/emails/${emailId}/read`,
       {},
+      auth(),
+    );
+    return data;
+  } catch (err: any) {
+    console.log(err);
+    throw err.response?.data ?? err;
+  }
+}
+
+export async function SetEmailSpamService(input: {
+  emailId: string;
+  isSpam: boolean;
+}): Promise<InboundEmailRow> {
+  try {
+    const { data } = await axios.patch(
+      `${base()}/emails/${input.emailId}/spam`,
+      { isSpam: input.isSpam },
       auth(),
     );
     return data;
