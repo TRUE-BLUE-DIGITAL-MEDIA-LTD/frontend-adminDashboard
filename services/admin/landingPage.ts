@@ -439,8 +439,10 @@ export async function TranslateLandingPageService(
     },
   );
   if (!response.ok) {
-    const text = await response.text().catch(() => "");
-    throw new globalThis.Error(text || "Translate request failed");
+    const body = await response.json().catch(() => null);
+    throw new globalThis.Error(
+      body?.message?.toString() || "Translate request failed",
+    );
   }
   if (!response.body) throw new globalThis.Error("No response body");
 

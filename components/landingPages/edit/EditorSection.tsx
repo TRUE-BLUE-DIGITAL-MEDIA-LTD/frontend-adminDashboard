@@ -5,7 +5,10 @@ import {
   useState,
 } from "react";
 import { OxyEditor, type OxyEditorRef } from "@/editor";
-import { TranslateAllDialog } from "@/editor/react/TranslateAllDialog";
+import {
+  TranslateAllDialog,
+  type TranslateProgress,
+} from "@/editor/react/TranslateAllDialog";
 import type {
   LandingPage,
   Language,
@@ -57,9 +60,7 @@ export default function EditorSection({
   const [translateDialogOpen, setTranslateDialogOpen] = useState(false);
   const [importDialogOpen, setImportDialogOpen] = useState(false);
   const [translateProgress, setTranslateProgress] = useState<
-    Partial<
-      Record<Language, { processed: number; total: number; failed?: string }>
-    >
+    Partial<Record<Language, TranslateProgress>>
   >({});
 
   return (
@@ -153,6 +154,7 @@ export default function EditorSection({
           progress={translateProgress}
           onTranslate={async ({ sourceLanguage, targetLanguages, scope }) => {
             setTranslateProgress({});
+            let notSaved = false;
             // Pull the editor's live HTML so the backend translates against
             // the current canvas — picks up edits the user hasn't saved yet.
             // `exportHtml` is callback-based, so wrap it in a Promise.
@@ -200,21 +202,34 @@ export default function EditorSection({
                     ...p,
                     [e.lang]: {
                       processed: (p[e.lang as Language]?.processed ?? 0) + 1,
-                      total: p[e.lang as Language]?.total ?? 0,
                     },
                   }));
+                } else if (e.type === "language-complete") {
+                  setTranslateProgress((p) => ({
+                    ...p,
+                    [e.lang]: { processed: e.count ?? 0, done: true },
+                  }));
+                } else if (e.type === "language-error" && e.lang === "*") {
+                  // Not one language: the server could not save the run.
+                  notSaved = true;
                 } else if (e.type === "language-error") {
                   setTranslateProgress((p) => ({
                     ...p,
                     [e.lang]: {
                       processed: p[e.lang as Language]?.processed ?? 0,
-                      total: p[e.lang as Language]?.total ?? 0,
                       failed: e.message ?? "failed",
                     },
                   }));
                 }
               },
             });
+            // Before the refetch, which would replace the new strings with the
+            // saved ones; here they can still be saved with the page.
+            if (notSaved) {
+              throw new Error(
+                "Translated, but the translations could not be saved. Close this and click update to save them with the page.",
+              );
+            }
             await landingPage.refetch();
           }}
         />
